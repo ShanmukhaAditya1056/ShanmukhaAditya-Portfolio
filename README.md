@@ -96,6 +96,7 @@ If you host the client separately (Vercel, Netlify):
 | Floating petal artwork | `client/public/assets/petal.png` (one transparent PNG; count/size/speed live in `PortfolioFloralBackground.jsx`) |
 | Project cards, Live Demo / GitHub links | `shared/projects.json` (`demoUrl`, `repoUrl`; empty = greyed-out "coming soon") |
 | Extra project cards pulled from GitHub | add the `portfolio` topic to any public repo on the account in `profile.js`. Its name becomes the title (`ai-threat-scanner` → *AI Threat Scanner*), its other topics become the tech pills (primary language if none), its description the summary, its Homepage the Live Demo link. Curated projects always stay first (`client/src/lib/githubProjects.js`) |
+| SEO: title, description, Open Graph / Twitter tags, canonical URL | `client/index.html`. The JSON-LD and the no-JavaScript page copy are generated at build time from `profile.js`, `experienceData.js` and `shared/projects.json` by `client/seo.plugin.js` (its `SITE_URL` sets the domain). Also update the domain in `client/public/robots.txt` and `client/public/sitemap.xml`. Social preview image: `client/public/og-preview.png` (1200×630) |
 | Colours, card/chip styling | `client/src/index.css` (`@theme` block) |
 | Element positions on the desktop canvas | the `box(x, y, w, h)` calls in each section (canvas units) |
 
