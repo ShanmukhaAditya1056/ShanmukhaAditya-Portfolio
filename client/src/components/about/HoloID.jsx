@@ -181,15 +181,14 @@ export default function HoloID({ reduced = false }) {
     <div className="hid" ref={stage}>
       <div className="hid__scene" onPointerMove={onMove} onPointerLeave={onLeave} onPointerUp={onUp} onPointerCancel={onUp}>
         <motion.div className="hid__strap" style={{ rotate: sz, transformOrigin: '50% 0%' }} aria-hidden="true" />
-        <motion.button
-          type="button"
+        {/* Pointer-only: the Flip button below is the keyboard and screen-reader control, so the card is decorative. */}
+        <motion.div
           ref={card}
           className={`hid__card ${granted ? 'is-granted' : ''} ${scanning ? 'is-scanning' : ''}`}
           style={{ transform, '--hx': hx, '--hy': hy, '--gx': gx, '--gy': gy, '--seal': seal }}
           onPointerDown={onDown}
           onClick={doFlip}
-          aria-pressed={flipped}
-          aria-label={flipped ? 'ID card, back side. Press to flip to the front.' : 'ID card, front side. Press to flip to the back.'}
+          aria-hidden="true"
         >
           {/* FRONT */}
           <span className="hid__face hid__front" aria-hidden={flipped}>
@@ -260,7 +259,7 @@ export default function HoloID({ reduced = false }) {
           <span className="hid__holo" aria-hidden="true" />
           <span className="hid__glare" aria-hidden="true" />
           <span className="hid__beam" aria-hidden="true" />
-        </motion.button>
+        </motion.div>
       </div>
 
       <div className="hid__console">

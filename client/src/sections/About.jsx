@@ -100,10 +100,12 @@ export default function About() {
     const q = gsap.utils.selector(el);
 
     const counters = q('[data-count]');
+    const showCounts = () => counters.forEach((c) => (c.textContent = String(c.dataset.count).padStart(2, '0')));
     if (reduced) {
-      counters.forEach((c) => (c.textContent = String(c.dataset.count).padStart(2, '0')));
+      showCounts();
       return undefined;
     }
+    window.addEventListener('beforeprint', showCounts); // printed before the table scrolled in: real numbers, not 00
 
     // Grid spotlight follows the cursor (CSS vars, set without re-rendering)
     const setX = gsap.quickTo(el, '--mx', { duration: 0.5, ease: 'power3' });
@@ -180,6 +182,7 @@ export default function About() {
 
     return () => {
       el.removeEventListener('pointermove', onMove);
+      window.removeEventListener('beforeprint', showCounts);
       ctx.revert();
     };
   }, [reduced]);

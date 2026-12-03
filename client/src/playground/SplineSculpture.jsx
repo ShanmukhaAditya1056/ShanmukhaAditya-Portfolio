@@ -83,7 +83,7 @@ function LocalSculpture() {
         <button type="button" className="pg-btn" onClick={reset}>
           <RotateCcw className="size-4" aria-hidden="true" /> Reset view
         </button>
-        <span className="text-[12px] text-ivory/55">Local fallback. No Spline scene is configured.</span>
+        <span className="text-[12px] text-ivory/75">Local fallback. No Spline scene is configured.</span>
       </div>
     </div>
   );

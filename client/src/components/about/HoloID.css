@@ -55,10 +55,6 @@
 .hid__card:active {
   cursor: grabbing;
 }
-.hid__card:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 6px;
-}
 
 .hid__face {
   position: absolute;

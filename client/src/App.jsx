@@ -3,9 +3,12 @@ import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import SiteNav from './components/SiteNav.jsx';
 import CommandPalette, { OPEN_INTRO_EVENT } from './components/CommandPalette.jsx';
+import Shortcuts from './components/Shortcuts.jsx';
+import SitePet from './components/pet/SitePet.jsx';
 import Footer from './components/Footer.jsx';
+import { CASE_STUDIES } from './data/caseStudies.js';
 import { profile } from './data/profile.js';
-import { useLocation } from './lib/router.jsx';
+import { registerPreload, useLocation } from './lib/router.jsx';
 import { OPEN_RESUME_EVENT } from './lib/resume.js';
 import Hero from './sections/Hero.jsx';
 
@@ -13,19 +16,14 @@ import Hero from './sections/Hero.jsx';
 import IntroLoader from './components/IntroLoader.jsx'; // static: it must cover the page on first paint
 const HomeRest = lazy(() => import('./sections/HomeRest.jsx')); // About → Contact, mounted in stages
 const CaseStudy = lazy(() => import('./pages/CaseStudy.jsx'));
-const Playground = lazy(() => import('./pages/Playground.jsx'));
-const Gallery = lazy(() => import('./pages/Gallery.jsx'));
+const loadPlayground = () => import('./pages/Playground.jsx');
+const loadGallery = () => import('./pages/Gallery.jsx'); // Babylon.js, about 250 KB gzipped
+const Playground = lazy(loadPlayground);
+const Gallery = lazy(loadGallery);
+registerPreload({ '/playground': loadPlayground, '/gallery': loadGallery });
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const loadResume = () => import('./components/resume/ResumeViewer.jsx');
 const ResumeViewer = lazy(loadResume);
-
-export const CASE_STUDIES = {
-  'mulegraph-ai': 'MuleGraph AI',
-  devtrack: 'DevTrack',
-  'cyberguard-ai': 'CyberGuard AI',
-  'multi-college-library': 'Multi-College Library',
-  'hybrid-crypto-framework': 'Hybrid Cryptographic Framework',
-};
 
 /** Layer 1: one fixed blueprint grid behind every page (styles in index.css → .site-bg). */
 function SiteBackground() {
@@ -41,7 +39,7 @@ const TITLES = {
 function resolve(path) {
   if (path === '/') return { name: 'home' };
   const m = path.match(/^\/projects\/([\w-]+)$/);
-  if (m && CASE_STUDIES[m[1]]) return { name: 'case', slug: m[1], title: `${CASE_STUDIES[m[1]]} case study | ${profile.name}` };
+  if (m && CASE_STUDIES[m[1]]) return { name: 'case', slug: m[1], title: `${CASE_STUDIES[m[1]].name} case study | ${profile.name}` };
   if (path === '/playground') return { name: 'playground' };
   if (path === '/gallery') return { name: 'gallery' };
   return { name: 'notfound', title: `Page not found | ${profile.name}` };
@@ -140,10 +138,17 @@ export default function App() {
       <SiteBackground />
       <SiteNav route={route.name} />
       <CommandPalette />
+      <Shortcuts />
       <main id="main">
         <Suspense fallback={<RouteFallback />}>{page}</Suspense>
       </main>
       {route.name !== 'gallery' && <Footer onReplayIntro={() => setIntroRun((r) => r + 1)} />}
+      {route.name !== 'gallery' && <SitePet />}
+      <div className="print-block" aria-hidden="true">
+        <span>{profile.name}</span>
+        <span>Portfolio · drawing set</span>
+        <span>{window.location.host}</span>
+      </div>
       {resumeOpen && (
         <Suspense fallback={null}>
           <ResumeViewer onClose={() => setResumeOpen(false)} />

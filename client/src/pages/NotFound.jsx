@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { ArrowLeft, FolderGit2 } from 'lucide-react';
 import { Link, useLocation } from '../lib/router.jsx';
+import { petReact } from '../lib/pet.js';
 import './NotFound.css';
 
 /**
@@ -8,6 +10,9 @@ import './NotFound.css';
  */
 export default function NotFound() {
   const { path } = useLocation();
+  useEffect(() => {
+    petReact('confused');
+  }, [path]);
   const checked = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
 
   return (

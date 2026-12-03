@@ -89,11 +89,11 @@ function StageTrack({ current, onSelect, baseId }) {
                     : 'border-white/12 hover:border-white/35'
               }`}
             >
-              <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${reached ? 'bg-gold/20 text-gold-soft' : 'bg-white/8 text-ivory/55'}`}>
+              <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${reached ? 'bg-gold/20 text-gold-soft' : 'bg-white/8 text-ivory/75'}`}>
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-ivory/55">{s.kind}</span>
+                <span className="block font-mono text-[10.5px] uppercase tracking-[0.12em] text-ivory/75">{s.kind}</span>
                 <span className="block font-mono text-[13px] font-semibold text-ivory">{s.id}</span>
               </span>
             </button>
@@ -150,16 +150,16 @@ export function TraceabilityPanel({ demoUrl }) {
 
       <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${current}`} aria-live="polite" className="mt-6 rounded-xl border border-white/15 bg-[#000091]/70 px-4 py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/55">{stage.kind}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/75">{stage.kind}</span>
           <span className="font-mono text-[13px] font-bold text-ivory">{stage.id}</span>
           <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold" style={{ color: STATUS_COLOR[stage.status], borderColor: `${STATUS_COLOR[stage.status]}80` }}>
             <CheckCircle2 className="size-3" aria-hidden="true" /> {stage.status}
           </span>
         </div>
         <h3 className="mt-1.5 text-[17px] font-bold leading-snug text-ivory">{stage.title}</h3>
-        <p className="mt-0.5 text-[12.5px] text-ivory/60">{stage.meta}</p>
+        <p className="mt-0.5 text-[12.5px] text-ivory/75">{stage.meta}</p>
         <p className="mt-2 text-[14px] leading-relaxed text-ivory/85">{stage.detail}</p>
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[11.5px] text-ivory/55">
+        <p className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[11.5px] text-ivory/75">
           Trace:
           {STAGES.slice(0, current + 1).map((s, i) => (
             <span key={s.id} className="flex items-center gap-1.5">
@@ -177,7 +177,7 @@ export function TraceabilityPanel({ demoUrl }) {
             Open DevTrack Live Demo
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-          <span className="text-[12px] text-ivory/50">The live demo needs a sign-in; these records are samples.</span>
+          <span className="text-[12px] text-ivory/75">The live demo needs a sign-in; these records are samples.</span>
         </div>
       )}
     </div>

@@ -4,7 +4,7 @@ import { Box, Command, Download, FileText, Sparkles } from 'lucide-react';
 import { navItems, profile } from '../data/profile.js';
 import useScrollSpy from '../hooks/useScrollSpy.js';
 import { goToSection, Link } from '../lib/router.jsx';
-import { isPaper, setPaper } from '../lib/paperMode.js';
+import { isPaper, PAPER_CHANGE_EVENT, setPaper } from '../lib/paperMode.js';
 import { onResumeLinkClick } from '../lib/resume.js';
 import { LogoMark } from './Logo.jsx';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
@@ -341,7 +341,12 @@ function MenuOverlay({ active, origin, onRequestClose, closingRef, panelRef }) {
 /** Blueprint / paper switch (see lib/paperMode.js). Hidden while the menu is open. */
 function PaperToggle() {
   const [paper, setPaperState] = useState(isPaper);
-  const toggle = () => setPaper(!paper) && setPaperState(!paper);
+  useEffect(() => {
+    const sync = () => setPaperState(isPaper());
+    window.addEventListener(PAPER_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(PAPER_CHANGE_EVENT, sync);
+  }, []);
+  const toggle = () => setPaper(!paper);
   return (
     <button
       type="button"

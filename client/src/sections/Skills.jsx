@@ -311,7 +311,7 @@ function Circuit({ selected, onSelect }) {
               tabIndex={0}
               role="button"
               aria-pressed={zoom === g.title}
-              aria-label={`${g.title}: ${g.skills.length} skills. ${zoom === g.title ? 'Zoom out' : 'Zoom in'}`}
+              aria-label={`${SHORT[g.title]} U${skillGroups.indexOf(g) + 1} · ${g.skills.length} PINS: ${g.title}, ${g.skills.length} skills. ${zoom === g.title ? 'Zoom out' : 'Zoom in'}`}
               onPointerEnter={() => onSelect({ group: g.title, skill: null })}
               onFocus={() => onSelect({ group: g.title, skill: null })}
               onClick={guard(() => zoomTo(zoom === g.title ? null : g.title))}
@@ -326,7 +326,7 @@ function Circuit({ selected, onSelect }) {
               <rect x={c.x - c.w / 2} y={c.y - c.h / 2} width={c.w} height={c.h} />
               <circle cx={c.x - c.w / 2 + 12} cy={c.y - c.h / 2 + 12} r="4" className="sk__notch" />
               <text x={c.x} y={c.y - 4} textAnchor="middle" className="sk__chip-t">
-                {SHORT[g.title]}
+                {SHORT[g.title]}{' '}
               </text>
               <text x={c.x} y={c.y + 18} textAnchor="middle" className="sk__chip-k">
                 U{skillGroups.indexOf(g) + 1} · {g.skills.length} PINS

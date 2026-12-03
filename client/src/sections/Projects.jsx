@@ -12,6 +12,7 @@ import TransferExplorer from '../components/projects/TransferExplorer.jsx';
 import Traceability from '../components/projects/Traceability.jsx';
 import { projectArchitecture } from '../data/projectArchitectureData.js';
 import usePortfolioProjects from '../hooks/usePortfolioProjects.js';
+import { CASE_STUDY_PATH } from '../data/caseStudies.js';
 import './About.css'; // shared blueprint sheet styles (panels, heading)
 import './Projects.css';
 import HalftoneFigure from '../components/HalftoneFigure.jsx';
@@ -25,14 +26,6 @@ const FILTERS = [
 ];
 const CATEGORY_LABEL = { fullstack: 'Full-Stack', cyber: 'Security' };
 
-/** Shareable case study pages, one per project. */
-export const CASE_STUDY_PATH = {
-  'mulegraph-ai': '/projects/mulegraph-ai',
-  'devtrack-se-platform': '/projects/devtrack',
-  'cyberguard-ai': '/projects/cyberguard-ai',
-  'multi-college-library': '/projects/multi-college-library',
-  'hybrid-crypto-framework': '/projects/hybrid-crypto-framework',
-};
 
 /** Interactive previews: the featured sheet's primary action. */
 const PREVIEWS = {
@@ -438,8 +431,8 @@ export default function Projects() {
           </div>
 
           <footer className="pj__nav">
-            <button type="button" className="pj__btn" onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Previous drawing">
-              <ArrowLeft aria-hidden="true" /> Prev
+            <button type="button" className="pj__btn" onClick={() => go(idx - 1)} disabled={idx === 0}>
+              <ArrowLeft aria-hidden="true" /> Prev<span className="sr-only"> drawing</span>
             </button>
             <div className="pj__progress" aria-hidden="true">
               <span>
@@ -451,8 +444,8 @@ export default function Projects() {
                 ))}
               </span>
             </div>
-            <button type="button" className="pj__btn" onClick={() => go(idx + 1)} disabled={idx === last} aria-label="Next drawing">
-              Next <ArrowRight aria-hidden="true" />
+            <button type="button" className="pj__btn" onClick={() => go(idx + 1)} disabled={idx === last}>
+              Next<span className="sr-only"> drawing</span> <ArrowRight aria-hidden="true" />
             </button>
           </footer>
           <p className="sr-only" aria-live="polite">

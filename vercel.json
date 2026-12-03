@@ -1,3 +1,10 @@
 {
-  "rewrites": [{ "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/projects/mulegraph-ai", "destination": "/projects/mulegraph-ai.html" },
+    { "source": "/projects/devtrack", "destination": "/projects/devtrack.html" },
+    { "source": "/projects/cyberguard-ai", "destination": "/projects/cyberguard-ai.html" },
+    { "source": "/projects/multi-college-library", "destination": "/projects/multi-college-library.html" },
+    { "source": "/projects/hybrid-crypto-framework", "destination": "/projects/hybrid-crypto-framework.html" },
+    { "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }
+  ]
 }

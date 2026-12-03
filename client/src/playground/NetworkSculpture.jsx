@@ -174,7 +174,7 @@ export default function NetworkSculpture() {
         <button type="button" onClick={replay} className="pg-btn">
           <RotateCcw className="size-4" aria-hidden="true" /> Replay
         </button>
-        <span className="ml-1 font-mono text-[12px] text-ivory/60" data-theatre-position={position.toFixed(2)}>
+        <span className="ml-1 font-mono text-[12px] text-ivory/75" data-theatre-position={position.toFixed(2)}>
           Sequence {position.toFixed(1)}s / {SEQ_LENGTH}s
         </span>
       </div>

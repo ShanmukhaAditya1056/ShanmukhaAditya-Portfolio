@@ -3,14 +3,21 @@
  *  - JSON-LD (Person + WebSite + ItemList of projects) injected into <head>
  *  - a static, semantic copy of the page injected into #root, so crawlers that don't run
  *    JavaScript still read the name, bio, skills, experience and projects.
+ *  - after the build, one HTML file per case study (dist/projects/<slug>.html) with its own title,
+ *    description, canonical URL, share card (public/og/<slug>.png) and static copy, plus dist/sitemap.xml.
+ *    Link previews (LinkedIn, WhatsApp, X) never run JavaScript, so they only see these.
+ *    vercel.json must rewrite each /projects/<slug> to its file; the build fails if one is missing.
  * React's createRoot() replaces #root on mount. For JS visitors the static copy is visually
  * hidden (screen-reader-only styles); with JS disabled a <noscript> style shows it.
  * Data comes from the same files the React app renders, so nothing drifts.
  * The email address is never included (see profile.emailParts / lib/contactEmail.js).
  */
 import fs from 'node:fs';
+import path from 'node:path';
 import { profile, skillGroups } from './src/data/profile.js';
 import { workExperience, education } from './src/data/experienceData.js';
+import { CASE_STUDIES } from './src/data/caseStudies.js';
+import { projectArchitecture } from './src/data/projectArchitectureData.js';
 
 export const SITE_URL = 'https://shanmukhaaditya-portfolio.vercel.app';
 const JOB_TITLE = 'Full-Stack MERN Developer & Cybersecurity Engineer';
@@ -112,9 +119,101 @@ function staticPage() {
 const STYLES = `<style>.seo-static{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}</style>
     <noscript><style>.seo-static{position:static;width:auto;height:auto;margin:0 auto;max-width:860px;padding:96px 24px;overflow:visible;clip:auto;white-space:normal;color:#fff;font-family:Montserrat,system-ui,sans-serif;line-height:1.6}.seo-static a{color:#f3efea}</style></noscript>`;
 
+/** Case study pages: route, head values and static copy, from the same data the React page renders. */
+function caseStudyPages() {
+  return Object.entries(CASE_STUDIES).map(([slug, s]) => {
+    const p = projects.find((x) => x.id === s.projectId);
+    const arch = projectArchitecture[p.id];
+    const links = [p.repoUrl && link(p.repoUrl, 'Source code on GitHub'), p.demoUrl && link(p.demoUrl, 'Live demo'), '<a href="/">Portfolio home</a>'].filter(Boolean);
+    const body = `<div class="seo-static">
+      <header><p>Case study · ${esc(profile.name)}</p><h1>${esc(s.name)}</h1><p>${esc(arch.tagline)} ${esc(p.outcome)}</p></header>
+      <main>
+        <section><h2>Problem</h2>${s.problem.map((t) => `<p>${esc(t)}</p>`).join('')}</section>
+        <section><h2>My contribution</h2><ul>${s.contribution.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><p>Tech stack: ${esc(p.stack.join(', '))}</p></section>
+        <section><h2>Technical decision: ${esc(s.decisionTitle)}</h2><p>${esc(arch.decisions[s.decisionIndex])}</p></section>
+        <section><h2>Architecture</h2><ol>${arch.nodes.map((n) => `<li>${esc(n.label)}: ${esc(n.detail)}</li>`).join('')}</ol></section>
+        <section><h2>Links</h2><ul>${links.map((l) => `<li>${l}</li>`).join('')}</ul></section>
+      </main>
+      <footer><p>© ${new Date().getFullYear()} ${esc(profile.name)}. Enable JavaScript for the interactive case study.</p></footer>
+    </div>`;
+    return {
+      path: `/projects/${slug}`,
+      title: `${s.name} case study | ${profile.name}`,
+      description: p.outcome,
+      image: `/og/${slug}.png`,
+      imageAlt: `${s.name} case study by ${profile.name}: blueprint-style card with the project's architecture`,
+      body,
+    };
+  });
+}
+
+/** Swap one head tag's value; every tag must be found exactly once, so a template change fails the build. */
+function setTag(html, pattern, value, label) {
+  const re = new RegExp(pattern);
+  if (!re.test(html)) throw new Error(`[seo] ${label} not found in index.html`);
+  return html.replace(re, (m, pre, _old, post) => `${pre}${value}${post}`);
+}
+
+function pageHtml(base, page) {
+  const url = abs(page.path);
+  const meta = (attr, name) => `(<meta\\s+${attr}="${name}"\\s+content=")([^"]*)("\\s*/>)`;
+  let html = base;
+  html = setTag(html, '(<title>)([^<]*)(</title>)', esc(page.title), 'title');
+  html = setTag(html, meta('name', 'description'), esc(page.description), 'description');
+  html = setTag(html, '(<link rel="canonical" href=")([^"]*)(")', url, 'canonical');
+  html = setTag(html, meta('property', 'og:type'), 'article', 'og:type');
+  html = setTag(html, meta('property', 'og:url'), url, 'og:url');
+  for (const [attr, prefix] of [['property', 'og'], ['name', 'twitter']]) {
+    html = setTag(html, meta(attr, `${prefix}:title`), esc(page.title), `${prefix}:title`);
+    html = setTag(html, meta(attr, `${prefix}:description`), esc(page.description), `${prefix}:description`);
+    html = setTag(html, meta(attr, `${prefix}:image`), abs(page.image), `${prefix}:image`);
+    html = setTag(html, meta(attr, `${prefix}:image:alt`), esc(page.imageAlt), `${prefix}:image:alt`);
+  }
+  const home = staticPage();
+  if (!html.includes(home)) throw new Error('[seo] static copy not found in index.html');
+  return html.replace(home, page.body);
+}
+
+function sitemap(paths) {
+  const day = new Date().toISOString().slice(0, 10);
+  const urls = paths.map(([p, priority]) => `  <url>\n    <loc>${abs(p)}</loc>\n    <lastmod>${day}</lastmod>\n    <priority>${priority}</priority>\n  </url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+/** Every page file needs its rewrite in vercel.json (client/ and repo root, whichever exist). */
+function checkRewrites(pages) {
+  for (const file of ['vercel.json', '../vercel.json']) {
+    const url = new URL(file, import.meta.url);
+    if (!fs.existsSync(url)) continue;
+    const { rewrites = [] } = JSON.parse(fs.readFileSync(url, 'utf8'));
+    for (const page of pages) {
+      if (!rewrites.some((r) => r.source === page.path && r.destination === `${page.path}.html`))
+        throw new Error(`[seo] ${file} is missing the rewrite ${page.path} -> ${page.path}.html`);
+    }
+  }
+}
+
 export default function seoPlugin() {
+  let outDir = 'dist';
   return {
     name: 'portfolio-seo',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const indexFile = path.join(outDir, 'index.html');
+      if (!fs.existsSync(indexFile)) return; // dev server / SSR builds
+      const pages = caseStudyPages();
+      checkRewrites(pages);
+      const base = fs.readFileSync(indexFile, 'utf8');
+      for (const page of pages) {
+        const file = path.join(outDir, `${page.path}.html`);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, pageHtml(base, page));
+      }
+      const paths = [['/', '1.0'], ...pages.map((p) => [p.path, '0.8']), ['/playground', '0.5'], ['/gallery', '0.5']];
+      fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap(paths));
+    },
     transformIndexHtml(html) {
       if (!html.includes('<div id="root"></div>')) throw new Error('[seo] #root not found in index.html');
       return html

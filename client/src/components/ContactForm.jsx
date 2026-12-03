@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import api from '../lib/api.js';
 import { suggestEmail } from '../lib/emailTypos.js';
 import SuccessCheck from './SuccessCheck.jsx';
+import { petReact } from '../lib/pet.js';
 
 const INITIAL = { name: '', email: '', subject: '', message: '', company_website: '' };
 
@@ -238,6 +239,7 @@ export default function ContactForm({ children }) {
       setErrors({});
       setSuggestion(null);
       setStatus({ type: 'success', ref: makeRef() });
+      petReact('celebrate');
     } catch (err) {
       const res = err.response;
       setStatus({

@@ -87,6 +87,9 @@ if (fs.existsSync(clientDist)) {
     // A missing file (e.g. /resume.pdf before it is added) should 404, not return the SPA shell.
     if (path.extname(req.path)) return res.status(404).type('text').send('Not found');
     res.set('Cache-Control', 'no-cache');
+    // Case studies have their own prebuilt page (titles and share cards for link previews; seo.plugin.js).
+    const page = path.join(clientDist, `${req.path}.html`);
+    if (/^\/projects\/[\w-]+$/.test(req.path) && fs.existsSync(page)) return res.sendFile(page);
     return res.sendFile(path.join(clientDist, 'index.html'));
   });
 }

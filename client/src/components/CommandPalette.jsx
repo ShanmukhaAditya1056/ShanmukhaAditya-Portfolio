@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Home, KeyRound, Layers, Library, Lightbulb, Mail, Network, PenLine, Route, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Footprints, Home, Keyboard, KeyRound, Layers, Library, Lightbulb, Mail, Network, PenLine, Route, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { profile } from '../data/profile.js';
 import { openResume } from '../lib/resume.js';
@@ -10,12 +10,15 @@ import { projectArchitecture } from '../data/projectArchitectureData.js';
 import localProjects from '../../../shared/projects.json';
 import { assembleEmail } from '../lib/contactEmail.js';
 import { goToSection, navigate } from '../lib/router.jsx';
+import { PET_TOGGLE_EVENT, PET_TOUR_EVENT } from '../lib/pet.js';
 
 /* ---------- events shared with the navbar and project cards ---------- */
 
 export const OPEN_PALETTE_EVENT = 'portfolio:open-command-palette';
 export const OPEN_ARCHITECTURE_EVENT = 'portfolio:open-architecture';
 export const OPEN_INTRO_EVENT = 'portfolio:open-intro';
+/** Opens the keyboard legend (components/Shortcuts.jsx). */
+export const OPEN_SHORTCUTS_EVENT = 'portfolio:open-shortcuts';
 
 /** Open the palette from anywhere (site menu, etc.). */
 export const openCommandPalette = () => window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT));
@@ -55,6 +58,30 @@ function buildCommands() {
         keywords: 'resume cv pdf download',
         Icon: FileText,
         run: openResume,
+      },
+      {
+        id: 'shortcuts',
+        label: 'Keyboard Shortcuts',
+        hint: 'Press L anywhere',
+        keywords: 'keys hotkeys legend keyboard help',
+        Icon: Keyboard,
+        run: () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT)),
+      },
+      {
+        id: 'pet-tour',
+        label: 'Take the Site Tour',
+        hint: 'Compass walks you through every section',
+        keywords: 'tour guide walkthrough compass pet help',
+        Icon: Footprints,
+        run: () => window.dispatchEvent(new Event(PET_TOUR_EVENT)),
+      },
+      {
+        id: 'pet',
+        label: 'Show or Hide the Compass Pet',
+        hint: 'The little compass in the corner',
+        keywords: 'pet mascot buddy companion compass hide show',
+        Icon: Compass,
+        run: () => window.dispatchEvent(new Event(PET_TOGGLE_EVENT)),
       },
       {
         id: 'copy-email',
@@ -299,9 +326,8 @@ export default function CommandPalette() {
                 type="button"
                 onClick={close}
                 className="shrink-0 rounded-md border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/70 transition hover:bg-white/20 hover:text-white"
-                aria-label="Close command palette"
               >
-                ESC
+                ESC<span className="sr-only"> (close command palette)</span>
               </button>
             </div>
 

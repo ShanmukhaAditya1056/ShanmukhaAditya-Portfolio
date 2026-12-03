@@ -32,11 +32,18 @@ export function useLocation() {
 }
 
 /** <a> that navigates client-side for same-origin paths; modified clicks and new tabs behave natively. */
+const preloaders = {};
+/** Heavy pages register their code loaders here, so a Link can start the download on hover or focus. */
+export const registerPreload = (map) => Object.assign(preloaders, map);
+export const preloadRoute = (to) => preloaders[to]?.();
+
 export function Link({ to, onClick, target, ...props }) {
   return (
     <a
       href={to}
       target={target}
+      onPointerEnter={() => preloadRoute(to)}
+      onFocus={() => preloadRoute(to)}
       onClick={(e) => {
         onClick?.(e);
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || target) return;

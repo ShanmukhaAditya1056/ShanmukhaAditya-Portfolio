@@ -4,6 +4,7 @@ import { profile } from '../data/profile.js';
 import { onResumeLinkClick } from '../lib/resume.js';
 import { useContactEmail } from '../lib/contactEmail.js';
 import { Link, goToSection } from '../lib/router.jsx';
+import { OPEN_SHORTCUTS_EVENT } from './CommandPalette.jsx';
 import { LogoMark } from './Logo.jsx';
 import '../sections/About.css'; // shared blueprint sheet styles (grid, cursor lens)
 import './Footer.css';
@@ -178,6 +179,11 @@ export default function Footer({ onReplayIntro }) {
               <li>
                 <button type="button" onClick={onReplayIntro}>
                   Replay intro
+                </button>
+              </li>
+              <li className="ft__kbd">
+                <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))}>
+                  Keyboard shortcuts
                 </button>
               </li>
             </ul>

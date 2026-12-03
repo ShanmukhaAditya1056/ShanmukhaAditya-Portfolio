@@ -1,12 +1,15 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { ArrowLeft, Play, X } from 'lucide-react';
-import { Link, navigate } from '../lib/router.jsx';
+import { Link, navigate, preloadRoute } from '../lib/router.jsx';
 
 /**
  * Playground: small, working creative-frontend experiments. Each engine is a separate chunk that
  * loads only when its Launch button is pressed. One experiment runs at a time: launching another
- * unmounts (and disposes) the current one; Close does the same and returns focus to Launch.
+ * unmounts (and disposes) the current one; Close does the same and returns focus to Launch. Pointing at (or
+ * focusing) a Launch button starts the download early.
  */
+const loadNetwork = () => import('../playground/NetworkSculpture.jsx');
+const loadSculpture = () => import('../playground/SplineSculpture.jsx');
 const EXPERIMENTS = [
   {
     id: 'network',
@@ -14,7 +17,8 @@ const EXPERIMENTS = [
     tools: ['Three.js', 'React Three Fiber', 'Theatre.js'],
     about: 'A glass torus knot wrapped in a node network. Three.js supplies the geometry and physical materials, React Three Fiber renders the scene, and a Theatre.js sequence flies the camera.',
     controls: 'Play, pause and replay the camera sequence.',
-    Component: lazy(() => import('../playground/NetworkSculpture.jsx')),
+    Component: lazy(loadNetwork),
+    preload: loadNetwork,
   },
   {
     id: 'sculpture',
@@ -22,7 +26,8 @@ const EXPERIMENTS = [
     tools: ['Spline (slot)', 'CSS 3D fallback'],
     about: 'A slot for an interactive Spline scene. No Spline scene ships with this site yet, so it runs a local sculpture of stacked blue rings you can turn by dragging or with the arrow keys.',
     controls: 'Drag or arrow keys to rotate, reset view.',
-    Component: lazy(() => import('../playground/SplineSculpture.jsx')),
+    Component: lazy(loadSculpture),
+    preload: loadSculpture,
   },
   {
     id: 'gallery',
@@ -31,6 +36,7 @@ const EXPERIMENTS = [
     about: 'A separately loaded Babylon.js room with three project stations. Orbit the floor, pick a station, then exit back to the portfolio.',
     controls: 'Opens on its own page with station buttons and an exit link.',
     route: '/gallery',
+    preload: () => preloadRoute('/gallery'),
   },
 ];
 
@@ -64,20 +70,27 @@ function Experiment({ exp, active, onLaunch, onClose }) {
             <X className="size-4" aria-hidden="true" /> Close demo
           </button>
         ) : (
-          <button ref={launchRef} type="button" className="btn-cyan rounded-full px-4 py-2 text-[14px]" onClick={() => (exp.route ? navigate(exp.route) : onLaunch(exp.id))}>
+          <button
+            ref={launchRef}
+            type="button"
+            className="btn-cyan rounded-full px-4 py-2 text-[14px]"
+            onPointerEnter={exp.preload}
+            onFocus={exp.preload}
+            onClick={() => (exp.route ? navigate(exp.route) : onLaunch(exp.id))}
+          >
             <Play className="size-4" aria-hidden="true" /> {exp.route ? 'Enter gallery' : 'Launch'}
             <span className="sr-only"> {exp.title}</span>
           </button>
         )}
       </div>
       <p className="type-body mt-3 text-[14.5px]">{exp.about}</p>
-      <p className="mt-1.5 text-[13px] text-ivory/55">Controls: {exp.controls}</p>
+      <p className="mt-1.5 text-[13px] text-ivory/75">Controls: {exp.controls}</p>
       {active && Component && (
         <div className="mt-4" aria-live="polite">
           <Suspense
             fallback={
               <div className="grid aspect-[16/10] place-items-center rounded-xl border border-white/12 bg-[#000091]" role="status">
-                <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/60">Loading {exp.tools[0]}…</span>
+                <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/75">Loading {exp.tools[0]}…</span>
               </div>
             }
           >

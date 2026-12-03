@@ -51,7 +51,7 @@ function AccountList({ selected, onSelect }) {
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: RISK[a.risk].color }} />
             <span className="min-w-0">
               <span className="block font-mono text-[12px] font-semibold leading-tight text-white">{a.id}</span>
-              <span className="hidden text-[11px] leading-tight text-white/60 md:block">{a.role}</span>
+              <span className="hidden text-[11px] leading-tight text-white/75 md:block">{a.role}</span>
             </span>
           </button>
         );
@@ -74,13 +74,13 @@ function Details({ account, onSelect }) {
           </span>
         </div>
         <p className="mt-0.5 text-[13px] text-white/70">{account.role}</p>
-        <p className="mt-1 flex items-center gap-1.5 font-mono text-[11.5px] text-ivory/55">
+        <p className="mt-1 flex items-center gap-1.5 font-mono text-[11.5px] text-ivory/75">
           <Fingerprint className="size-3.5" aria-hidden="true" /> Device {account.device}
         </p>
       </div>
 
       <div>
-        <h4 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ivory/55">Outgoing transfers ({out.length})</h4>
+        <h4 className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-ivory/75">Outgoing transfers ({out.length})</h4>
         {out.length ? (
           <ul className="mt-1.5 flex flex-col gap-1">
             {out.map((t) => (
@@ -89,22 +89,22 @@ function Details({ account, onSelect }) {
                   type="button"
                   onClick={() => onSelect(t.to)}
                   className="group flex w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-left transition hover:border-[#F2F2F2]/60"
-                  aria-label={`${inr(t.amount)} to ${t.to} at ${t.time}. Select ${t.to}`}
+                  aria-label={`${t.to} ${inr(t.amount)} ${t.time}: transfer to ${t.to}. Select it`}
                 >
                   <span className="flex items-center gap-1.5 font-mono text-[12px] text-white">
                     <ArrowRight className="size-3.5 text-[#F2F2F2]" aria-hidden="true" />
                     {t.to}
-                  </span>
-                  <span className="font-mono text-[12px] text-[#F2F2F2]">{inr(t.amount)}</span>
-                  <span className="font-mono text-[11px] text-white/45">{t.time}</span>
+                  </span>{' '}
+                  <span className="font-mono text-[12px] text-[#F2F2F2]">{inr(t.amount)}</span>{' '}
+                  <span className="font-mono text-[11px] text-white/75">{t.time}</span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-1.5 text-[13px] text-white/60">No outgoing transfers in this sample.</p>
+          <p className="mt-1.5 text-[13px] text-white/75">No outgoing transfers in this sample.</p>
         )}
-        <p className="mt-2 text-[12px] text-ivory/55">
+        <p className="mt-2 text-[12px] text-ivory/75">
           Incoming: {inc.length} transfer{inc.length === 1 ? '' : 's'}
           {inc.length ? `, ${inr(inc.reduce((s, t) => s + t.amount, 0))} total` : ''}
         </p>
@@ -136,7 +136,7 @@ export function TransferExplorerPanel() {
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <SampleBadge />
-        <span className="text-[12px] text-ivory/55">All accounts, amounts and alerts are invented to illustrate the patterns MuleGraph detects.</span>
+        <span className="text-[12px] text-ivory/75">All accounts, amounts and alerts are invented to illustrate the patterns MuleGraph detects.</span>
       </div>
       <div className="grid gap-4 md:grid-cols-[170px_minmax(0,1fr)_270px]">
         <div className="order-2 md:order-1">

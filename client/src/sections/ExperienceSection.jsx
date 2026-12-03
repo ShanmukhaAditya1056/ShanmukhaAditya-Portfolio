@@ -536,11 +536,9 @@ function MissionDial({ active, onSelect, showWork, reduced }) {
           type="button"
           className="ex__dial-hub"
           onClick={() => go(now)}
-          aria-label={`Selected ${label}. Jump to now`}
+          aria-label={`${Math.floor(sel / 12)} ${MONTHS[sel % 12]} ${rel}, selected. Jump to now`}
         >
-          <b>{Math.floor(sel / 12)}</b>
-          <span>{MONTHS[sel % 12].toUpperCase()}</span>
-          <em>{rel}</em>
+          <b>{Math.floor(sel / 12)}</b> <span>{MONTHS[sel % 12].toUpperCase()}</span> <em>{rel}</em>
         </button>
       </div>
 

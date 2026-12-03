@@ -3,6 +3,8 @@
  * the choice is saved per browser and restored before first paint by public/theme-init.js.
  */
 const KEY = 'sa-theme';
+/** Fired on window after the mode changes (the nav toggle listens, so the P shortcut keeps it in sync). */
+export const PAPER_CHANGE_EVENT = 'portfolio:paper-change';
 const root = () => document.documentElement;
 export const isPaper = () => root().classList.contains('paper');
 
@@ -14,6 +16,7 @@ function apply(on) {
   } catch {
     /* storage blocked: the switch still works for this visit */
   }
+  window.dispatchEvent(new Event(PAPER_CHANGE_EVENT));
 }
 
 let rolling = false;

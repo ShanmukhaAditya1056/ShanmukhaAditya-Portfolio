@@ -1,0 +1,152 @@
+/* Keyboard legend (components/Shortcuts.jsx): a small drawing sheet. Hermes palette only. */
+.kb {
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  position: fixed;
+  inset: 0;
+  z-index: 85; /* over the menu and dialogs, under the command palette */
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  color: #F2F2F2;
+}
+.kb__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 145 / 0.7);
+}
+.kb__sheet {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 22px 24px 18px;
+  border: 1px solid rgb(242 242 242 / 0.55);
+  background-color: #0000C2;
+  background-image:
+    linear-gradient(rgb(242 242 242 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  box-shadow: 0 30px 70px rgb(0 0 145 / 0.6);
+  animation: kb-in 0.2s ease-out both;
+}
+@keyframes kb-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.kb__tick {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid #F2F2F2;
+}
+.kb__tick--tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.kb__tick--br {
+  right: -1px;
+  bottom: -1px;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+}
+.kb__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgb(242 242 242 / 0.3);
+}
+.kb__head h2 {
+  font-weight: 900;
+  font-size: 22px;
+  text-transform: uppercase;
+}
+.kb__head h2 span {
+  display: block;
+  margin-bottom: 4px;
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+}
+.kb__close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgb(242 242 242 / 0.5);
+  color: #F2F2F2;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.kb__close:hover,
+.kb__close:focus-visible {
+  border-color: #F2F2F2;
+  background: rgb(242 242 242 / 0.1);
+}
+.kb__close svg {
+  width: 16px;
+  height: 16px;
+}
+.kb__list {
+  display: grid;
+  margin-top: 6px;
+}
+.kb__list > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed rgb(242 242 242 / 0.2);
+}
+.kb__list dd {
+  font-size: 14.5px;
+}
+.kb__list--go {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+.kb__list--go > div {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.kb__keys {
+  display: inline-flex;
+  gap: 4px;
+}
+.kb kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid #F2F2F2;
+  box-shadow: 0 2px 0 #F2F2F2;
+  background: #000091;
+  font: 500 12px var(--mono);
+  color: #F2F2F2;
+}
+.kb__k,
+.kb__foot {
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.kb__k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.kb__foot {
+  margin-top: 16px;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb__sheet {
+    animation: none;
+  }
+}

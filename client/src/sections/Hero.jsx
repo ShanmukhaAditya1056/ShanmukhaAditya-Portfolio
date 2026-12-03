@@ -1,13 +1,11 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { animate as anime, stagger as aStagger } from 'animejs';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Send, FileText } from 'lucide-react';
 import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
 import { profile, skillGroups } from '../data/profile.js';
 import { onResumeLinkClick } from '../lib/resume.js';
-import { createBlueprintGrid } from '../lib/blueprintGrid.js';
 import './Hero.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -130,7 +128,7 @@ function Magnetic({ children }) {
 
 /**
  * Blueprint hero. Layers: OGL grid (z0) → portrait figure with drafting overlay (z1) → copy (z2) → crosshair (z3).
- * Entrance (GSAP timeline + Anime.js counters) waits for the intro curtain to roll away.
+ * Entrance (GSAP timeline and counters) waits for the intro curtain to roll away.
  * prefers-reduced-motion: everything is shown in its final state, nothing loops.
  */
 export default function Hero() {
@@ -141,9 +139,20 @@ export default function Hero() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     const q = gsap.utils.selector(el);
-    const grid = createBlueprintGrid(el, { reducedMotion: reduced });
-    if (grid) el.classList.add('has-gl');
     const cleanups = [];
+
+    // The WebGL grid (and its OGL library) loads in its own chunk so it never delays first paint; the CSS grid
+    // shows until it's ready. If the entrance already played, it draws itself in on arrival.
+    let grid = null;
+    let gone = false;
+    let revealOnLoad = false;
+    import('../lib/blueprintGrid.js').then(({ createBlueprintGrid }) => {
+      if (gone) return;
+      grid = createBlueprintGrid(el, { reducedMotion: reduced });
+      if (!grid) return;
+      el.classList.add('has-gl');
+      if (revealOnLoad) gsap.to(grid.uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
+    });
 
     // Live local time in the title block
     const clock = q('[data-clock]')[0];
@@ -167,6 +176,7 @@ export default function Hero() {
         ...TERMINAL.slice(-4).map((l) => Object.assign(document.createElement('div'), { className: l.startsWith('$') ? 'bp__cmd' : 'bp__out', textContent: l }))
       );
       return () => {
+        gone = true;
         cleanups.forEach((f) => f());
         grid?.destroy();
       };
@@ -190,6 +200,7 @@ export default function Hero() {
       ctx.add(() => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         if (grid) tl.to(grid.uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' }, 0);
+        else revealOnLoad = true;
         tl.set(q('.bp__tag'), { autoAlpha: 1 }, 0.1)
           .add(decode(q('.bp__tag')[0], q('.bp__tag')[0].dataset.text, 0.9), 0.1)
           .to(q('.bp__char'), { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.045 }, 0.2)
@@ -205,12 +216,12 @@ export default function Hero() {
           .call(() => {
             const { w, h } = dims();
             const n = { w: 0, h: 0 };
-            // Anime.js counters for the dimension labels
-            anime(n, {
+            // counters for the dimension labels
+            gsap.to(n, {
               w,
               h,
-              duration: 1400,
-              ease: 'outExpo',
+              duration: 1.4,
+              ease: 'expo.out',
               onUpdate: () => {
                 q('[data-dim="w"]')[0].textContent = `W ${pad(Math.round(n.w))} PX`;
                 q('[data-dim="h"]')[0].textContent = `H ${pad(Math.round(n.h))} PX`;
@@ -225,9 +236,12 @@ export default function Hero() {
           .add(decode(q('.bp__status-v')[0], 'IDENTITY VERIFIED', 0.8), 2)
           .call(() => cleanups.push(runTerminal(q('.bp__term-body')[0])), null, 1.2);
 
-        // Pulsing anchor pins (Anime.js)
-        const pins = anime(q('.bp__pin-ring'), { scale: [1, 2.6], opacity: [0.9, 0], duration: 1800, delay: aStagger(260), loop: true, ease: 'outQuad' });
-        cleanups.push(() => pins.revert());
+        // Pulsing anchor pins
+        gsap.fromTo(
+          q('.bp__pin-ring'),
+          { scale: 1, opacity: 0.9 },
+          { scale: 2.6, opacity: 0, duration: 1.8, ease: 'power1.out', transformOrigin: '50% 50%', stagger: { each: 0.26, repeat: -1 } }
+        );
 
         // Roles: decode to the next one every few seconds
         const roleEl = q('.bp__role')[0];
@@ -297,6 +311,7 @@ export default function Hero() {
       window.removeEventListener(INTRO_DONE_EVENT, onDone);
       cancelAnimationFrame(frame);
       clearTimeout(fallback);
+      gone = true;
       cleanups.forEach((f) => f());
       ctx.revert();
       grid?.destroy();

@@ -1,0 +1,95 @@
+/* ---- Print: the portfolio comes out as a drawing set. One A3 landscape sheet per home section (the classic
+   drawing-sheet size, wide enough for the desktop layout; printers scale it to A4), in whichever
+   finish is on screen (blueprint or paper), with a title block in the corner of every sheet. Scroll reveals
+   that haven't played yet are finished first, and the sheet size is set, in src/lib/print.js (only while the
+   résumé viewer is closed: that prints itself on A4, see ResumeViewer.css). ---- */
+.print-block {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* screen furniture */
+  .brand-home,
+  .rail,
+  .corner,
+  .intro,
+  [data-rht-toaster],
+  footer.ft {
+    display: none !important;
+  }
+
+  /* every section starts on a new sheet; the request form stays in one piece */
+  #about,
+  #skills,
+  #experience,
+  #projects,
+  #contact {
+    break-before: page;
+  }
+  .ct__panel {
+    break-inside: avoid;
+  }
+  /* the sheet is taller than a screen and these paddings are vh-based: screen-sized gaps instead */
+  .ab__wrap {
+    padding-top: 64px;
+    padding-bottom: 48px;
+  }
+  /* likewise the hero name, which would grow and wrap */
+  .bp__name {
+    font-size: 5.2vw;
+  }
+
+  /* print ignores 3D back-face hiding: the ID card's turned-away face would print mirrored over the front */
+  .hid__face[aria-hidden='true'] {
+    display: none;
+  }
+
+  /* the scroll-lit bio prints fully lit */
+  .ab__word {
+    opacity: 1 !important;
+  }
+
+  /* the project deck deals every card, one under another, instead of a stack showing only the top one */
+  .pj__deck {
+    gap: 28px;
+    overflow: visible;
+    padding-block: 16px;
+  }
+  .pj__deck .pj__sheet {
+    grid-area: auto;
+    transform: none;
+    translate: none;
+    filter: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    break-inside: avoid;
+  }
+
+  /* title block, bottom right of every sheet (fixed elements repeat on each printed page) */
+  .print-block {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    border-top: 1px solid #F2F2F2;
+    border-left: 1px solid #F2F2F2;
+    background: #000091;
+    color: #F2F2F2;
+    font: 600 10px/1 'JetBrains Mono', ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .print-block > span {
+    padding: 7px 12px;
+  }
+  .print-block > span + span {
+    border-left: 1px solid rgb(242 242 242 / 0.45);
+  }
+}

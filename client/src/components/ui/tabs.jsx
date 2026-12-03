@@ -24,5 +24,5 @@ export const TabsTrigger = forwardRef(function TabsTrigger({ className, ...props
 });
 
 export const TabsContent = forwardRef(function TabsContent({ className, ...props }, ref) {
-  return <TabsPrimitive.Content ref={ref} className={cn('outline-none', className)} {...props} />;
+  return <TabsPrimitive.Content ref={ref} className={cn('outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4', className)} {...props} />;
 });
