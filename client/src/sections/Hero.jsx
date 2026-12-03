@@ -364,7 +364,15 @@ export default function Hero() {
         <figure className="bp__figure">
           <div className="bp__figure-in">
             <div className="bp__scan">
-              <img src={profile.portrait} alt={`Portrait of ${profile.name}`} width="1127" height="1396" fetchpriority="high" />
+              <img
+                src={profile.portrait}
+                srcSet="/portrait-640.webp 640w, /portrait.webp 1127w"
+                sizes="(max-width: 899px) min(74vw, 340px), min(68vh, 727px)"
+                alt={`Portrait of ${profile.name}`}
+                width="1127"
+                height="1396"
+                fetchpriority="high"
+              />
             </div>
             <div className="bp__laser" aria-hidden="true" />
 

@@ -17,15 +17,22 @@ export const INTRO_TIMING = {
 /** Fired on window as the page is revealed (hero entrance waits for it). */
 export const INTRO_DONE_EVENT = 'portfolio:intro-done';
 
-const ASSETS = ['/signature.png', '/portrait.png'];
 const loadImage = (src) =>
   new Promise((resolve) => {
     const img = new Image();
     img.onload = img.onerror = resolve;
     img.src = src;
   });
+// The hero portrait picks its own size from srcset, so wait on that element rather than fetching a copy.
+const imgLoaded = (img) =>
+  !img || img.complete
+    ? Promise.resolve()
+    : new Promise((resolve) => ['load', 'error'].forEach((t) => img.addEventListener(t, resolve, { once: true })));
 const assetsReady = (maxWait) =>
-  Promise.race([Promise.all([document.fonts?.ready, ...ASSETS.map(loadImage)]), new Promise((r) => setTimeout(r, maxWait * 1000))]);
+  Promise.race([
+    Promise.all([document.fonts?.ready, loadImage('/signature.png'), imgLoaded(document.querySelector('.bp__scan img'))]),
+    new Promise((r) => setTimeout(r, maxWait * 1000)),
+  ]);
 
 /**
  * Intro, played on every page load (and again from "Replay intro").

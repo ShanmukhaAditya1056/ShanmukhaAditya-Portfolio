@@ -8,7 +8,7 @@ export const profile = {
     'Passionate about crafting beautiful, performant web experiences. I turn ideas into elegant code and bring creative visions to life.',
   bio: 'Full-stack developer building fast web apps with React, Node.js, and MongoDB. I care about clean APIs, usable interfaces, and reliable deployments. I work in small, iterative steps and refine through feedback.',
   focusAreas: ['Web Development', 'UI/UX Design', 'Cybersecurity', 'Automation'],
-  portrait: '/portrait.png',
+  portrait: '/portrait.webp',
   // Drop your PDF at client/public/resume.pdf (View opens it in a new tab, Download saves it).
   resume: '/resume.pdf',
   resumeFileName: 'Shanmukha-Aditya-Resume.pdf',

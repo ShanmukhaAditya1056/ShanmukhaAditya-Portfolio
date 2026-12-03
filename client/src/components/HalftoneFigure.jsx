@@ -298,9 +298,13 @@ export default function HalftoneFigure({ kind = 'fingerprint' }) {
     let px = -1e4;
     let py = -1e4;
     let raf = 0;
+    let near = false; // within a viewport of the screen; drawings are sampled only then, not at page load
+    let pending = true;
 
     // Sample the drawing onto the dot grid (object-fit: contain, hugging the sheet's edge).
     const layout = () => {
+      if (!near) return void (pending = true);
+      pending = false;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = box.clientWidth;
       h = box.clientHeight;
@@ -387,8 +391,16 @@ export default function HalftoneFigure({ kind = 'fingerprint' }) {
       },
       { rootMargin: '100px 0px' }
     );
+    const nearIo = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        if (near && pending) layout();
+      },
+      { rootMargin: '100% 0px' }
+    );
     const ro = new ResizeObserver(layout);
     io.observe(box);
+    nearIo.observe(box);
     ro.observe(box);
     if (fine && !reduced) {
       sheet.addEventListener('pointermove', onMove);
@@ -397,6 +409,7 @@ export default function HalftoneFigure({ kind = 'fingerprint' }) {
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
+      nearIo.disconnect();
       ro.disconnect();
       sheet.removeEventListener('pointermove', onMove);
       sheet.removeEventListener('pointerleave', onLeave);
