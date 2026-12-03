@@ -63,7 +63,7 @@ function drawPanel(tex, station) {
 
 /**
  * Babylon.js 3D gallery: a separately loaded route (own chunk) with three project stations around
- * a watercolour floor. Click a station (or use the HTML station buttons) to glide the camera to it;
+ * a blue disc floor. Click a station (or use the HTML station buttons) to glide the camera to it;
  * the HTML panel carries the same information as the 3D labels. Engine disposed on leave.
  */
 export default function Gallery() {
