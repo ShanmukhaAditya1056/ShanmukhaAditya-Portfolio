@@ -1,125 +1,164 @@
-import { Download, FileText, Mail, MapPin } from 'lucide-react';
-import Page, { PageHeading } from '../components/Page.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Download, FileText } from 'lucide-react';
 import CopyButton from '../components/CopyButton.jsx';
 import ContactForm from '../components/ContactForm.jsx';
-import { GitHubIcon, LinkedInIcon } from '../components/BrandIcons.jsx';
 import { profile } from '../data/profile.js';
 import { useContactEmail } from '../lib/contactEmail.js';
-import { box, u } from '../lib/u.js';
+import './About.css'; // shared blueprint sheet styles (panels, heading)
+import './Contact.css';
+import HalftoneFigure from '../components/HalftoneFigure.jsx';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const stripProtocol = (url) => url.replace(/^https?:\/\/(www\.)?/, '');
 
-const HEADLINE = 'Looking for an engineer who takes craft and security seriously?';
-
-function Channels({ scaled }) {
-  // Assembled client-side after mount — the raw page source never contains the full address.
-  const email = useContactEmail();
-  const channels = [
-    { label: 'Email', value: email, href: email ? `mailto:${email}` : undefined, copy: email, Icon: Mail },
-    { label: 'GitHub', value: stripProtocol(profile.github), href: profile.github, copy: profile.github, Icon: GitHubIcon, external: true },
-    { label: 'LinkedIn', value: stripProtocol(profile.linkedin), href: profile.linkedin, copy: profile.linkedin, Icon: LinkedInIcon, external: true },
-    { label: 'Location', value: profile.location, copy: profile.location, Icon: MapPin },
-  ].filter((c) => c.label === 'Email' || c.value); // email renders (blank until mounted); others only when set
-  const iconStyle = scaled ? { width: u(20), height: u(20) } : { width: 20, height: 20 };
-  return (
-    <ul className="flex flex-col" style={scaled ? { gap: u(10) } : { gap: 12 }}>
-      {channels.map(({ label, value, href, copy, Icon, external }) => (
-        <li
-          key={label}
-          className="flex items-center rounded-full border border-white/25 bg-white/10"
-          style={scaled ? { gap: u(14), padding: `${u(9)} ${u(10)} ${u(9)} ${u(16)}` } : { gap: 12, padding: '9px 10px 9px 14px' }}
-        >
-          <Icon style={iconStyle} className="shrink-0 text-cream" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <p className="font-slab uppercase text-white/80" style={scaled ? { fontSize: u(11.5), lineHeight: u(15), letterSpacing: u(1.2) } : { fontSize: 11, letterSpacing: '0.1em' }}>
-              {label}
-            </p>
-            {href ? (
-              <a
-                href={href}
-                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="block truncate font-medium text-white hover:text-cream"
-                style={scaled ? { fontSize: u(16.5), lineHeight: u(22) } : { fontSize: 16 }}
-              >
-                {value}
-              </a>
-            ) : (
-              <p className="truncate font-medium text-white" style={scaled ? { fontSize: u(16.5), lineHeight: u(22), minHeight: u(22) } : { fontSize: 16, minHeight: 22 }}>
-                {value}
-              </p>
-            )}
-          </div>
-          <CopyButton value={copy} label={label} scaled={scaled} />
-        </li>
-      ))}
-    </ul>
-  );
+/** My local time (IST) and whether it's a sensible hour to expect a reply. */
+function useIstClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(t);
+  }, []);
+  const ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
+  const h = ist.getHours();
+  return { time: ist.toTimeString().slice(0, 5), awake: h >= 9 && h < 22 };
 }
 
-/** Mobile only: the navbar drawer has no Resume entry, so it lives here beside the contact channels. */
-function ResumeCard() {
+/** Routing slip: direct lines, résumé and my local time. */
+function RoutingSlip() {
+  // Assembled client-side after mount — the raw page source never contains the full address.
+  const email = useContactEmail();
+  const clock = useIstClock();
+  const lines = [
+    { k: 'EMAIL', value: email, href: email ? `mailto:${email}` : undefined, copy: email, label: 'Email' },
+    { k: 'GITHUB', value: stripProtocol(profile.github), href: profile.github, copy: profile.github, label: 'GitHub', external: true },
+    { k: 'LINKEDIN', value: stripProtocol(profile.linkedin), href: profile.linkedin, copy: profile.linkedin, label: 'LinkedIn', external: true },
+    { k: 'LOCATION', value: profile.location, copy: profile.location, label: 'Location' },
+  ].filter((c) => c.k === 'EMAIL' || c.value); // email renders (blank until mounted); others only when set
   return (
-    <div className="card px-5 py-5 min-[900px]:hidden" aria-labelledby="resume-card-title">
-      <p id="resume-card-title" className="font-slab text-[11px] uppercase tracking-[0.1em] text-white/80">
-        Resume
-      </p>
-      <p className="mt-1 text-[16px] font-semibold text-white">{profile.resumeFileName.replace(/\.pdf$/i, '').replace(/-/g, ' ')}</p>
-      <div className="mt-4 flex gap-2.5">
-        <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn-cyan flex-1 rounded-full py-2.5 text-[15px]">
-          <FileText size={16} aria-hidden="true" />
-          View Resume
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
-        <a href={profile.resume} download={profile.resumeFileName} className="btn-glass rounded-full px-4 py-2.5 text-[15px]" aria-label="Download resume">
-          <Download size={16} aria-hidden="true" />
-          Download
-        </a>
+    <div className="ct__slip">
+      <span className="ab__k">ROUTING SLIP · DIRECT LINES</span>
+      <ul>
+        {lines.map((c) => (
+          <li key={c.k}>
+            <span className="ct__slip-k">{c.k}</span>
+            {c.href ? (
+              <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="ct__slip-v">
+                {c.value}
+              </a>
+            ) : (
+              <span className="ct__slip-v">{c.value}</span>
+            )}
+            <CopyButton value={c.copy} label={c.label} className="ct__copy" />
+          </li>
+        ))}
+      </ul>
+      <div className="ct__cv">
+        <span className="ct__slip-k">RÉSUMÉ</span>
+        <div className="ct__cv-acts">
+          <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="ct__btn">
+            <FileText aria-hidden="true" /> View
+            <span className="sr-only"> résumé (opens in a new tab)</span>
+          </a>
+          <a href={profile.resume} download={profile.resumeFileName} className="ct__btn">
+            <Download aria-hidden="true" /> Download
+          </a>
+        </div>
       </div>
+      <p className="ct__clock">
+        <span>
+          MY TIME · <b>{clock.time}</b> IST
+        </span>
+        <span className={clock.awake ? 'is-on' : ''}>{clock.awake ? '● ONLINE HOURS' : '○ OFF HOURS · REPLY TOMORROW'}</span>
+      </p>
+      <p className="ab__k ct__turn">TURNAROUND · 1–2 WORKING DAYS</p>
     </div>
   );
 }
 
 export default function Contact() {
-  const desktop = (
-    <>
-      <PageHeading>Contact</PageHeading>
+  const root = useRef(null);
 
-      <div className="card" style={{ ...box(60, 210, 560, 430), padding: u(28) }}>
-        <p className="font-bold text-white" style={{ fontSize: u(24), lineHeight: u(31) }}>
-          {HEADLINE} <span className="text-cream">Let&apos;s talk.</span>
-        </p>
-        <div style={{ marginTop: u(20) }}>
-          <Channels scaled />
-        </div>
-      </div>
-
-      <div className="card" style={{ ...box(646, 210, 660, 430), padding: u(28) }}>
-        <ContactForm scaled />
-      </div>
-    </>
-  );
-
-  const mobile = (
-    <>
-      <h2 className="text-center text-[24px] font-bold uppercase tracking-[0.18em] text-white">Contact</h2>
-      <div className="card px-5 py-6">
-        <p className="text-[21px] font-bold leading-snug text-white">
-          {HEADLINE} <span className="text-cream">Let&apos;s talk.</span>
-        </p>
-        <div className="mt-5">
-          <Channels />
-        </div>
-      </div>
-      <ResumeCard />
-      <div className="card px-5 py-6">
-        <ContactForm />
-      </div>
-    </>
-  );
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const q = gsap.utils.selector(el);
+    const setX = gsap.quickTo(el, '--mx', { duration: 0.5, ease: 'power3' });
+    const setY = gsap.quickTo(el, '--my', { duration: 0.5, ease: 'power3' });
+    const onPointer = (e) => {
+      const r = el.getBoundingClientRect();
+      setX(e.clientX - r.left);
+      setY(e.clientY - r.top);
+    };
+    el.addEventListener('pointermove', onPointer);
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ scrollTrigger: { trigger: q('.ab__head')[0], start: 'top 80%', toggleActions: 'play none none none' } })
+        .from(q('.ab__char'), { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.05 })
+        .fromTo(q('.ab__outline text'), { strokeDashoffset: 1000, fillOpacity: 0 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' }, 0.2)
+        .to(q('.ab__outline text'), { fillOpacity: 0.12, duration: 0.5 }, 1.6)
+        .from(q('.ab__meta > *, .ct__lead'), { autoAlpha: 0, x: -12, duration: 0.6, stagger: 0.08 }, 0.1)
+        .from(q('.ab__rule'), { scaleX: 0, transformOrigin: '0 50%', duration: 1.2, ease: 'power3.inOut' }, 0.2);
+      // the form sheet is drawn in, then its boxes stamp in one by one
+      gsap
+        .timeline({ scrollTrigger: { trigger: q('.ct__panel')[0], start: 'top 80%', toggleActions: 'play none none none' } })
+        .fromTo(q('.ct__panel'), { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power3.inOut', clearProps: 'clipPath' })
+        .from(q('.ct__box'), { autoAlpha: 0, y: 14, duration: 0.45, ease: 'power2.out', stagger: 0.09 }, 0.5)
+        .from(q('.ct__checks li, .ct__slip li'), { autoAlpha: 0, x: 12, duration: 0.4, stagger: 0.05 }, 0.7);
+    }, el);
+    return () => {
+      el.removeEventListener('pointermove', onPointer);
+      ctx.revert();
+    };
+  }, []);
 
   return (
-    <Page id="contact" label="Contact" mobile={mobile}>
-      {desktop}
-    </Page>
+    <section id="contact" aria-labelledby="contact-title" className="ab ct" ref={root}>
+      <HalftoneFigure kind="globe" />
+      <div className="ab__wrap">
+        <header className="ab__head">
+          <div className="ab__meta">
+            <span>// 06 — CONTACT</span>
+            <span>SHEET 06 / 06</span>
+            <span>REPLY WITHIN 1–2 WORKING DAYS</span>
+          </div>
+          <h2 id="contact-title" className="ab__title">
+            <span className="ab__line" aria-hidden="true">
+              {[...'CONTACT'].map((c, i) => (
+                <span key={i} className="ab__char">
+                  {c}
+                </span>
+              ))}
+            </span>
+            <svg className="ab__outline" viewBox="0 0 520 96" aria-hidden="true">
+              <text x="3" y="84" textLength="510" lengthAdjust="spacingAndGlyphs">
+                FORM SA-06
+              </text>
+            </svg>
+            <span className="sr-only">Contact</span>
+          </h2>
+          <div className="ab__rule" aria-hidden="true" />
+          <p className="ct__lead">
+            Looking for an engineer who takes craft and security seriously? <b>Let&apos;s talk.</b>
+          </p>
+        </header>
+
+        <section className="ab__panel ct__panel" aria-label="Request for contact form">
+          <i className="ab__corner ab__corner--tl" aria-hidden="true" />
+          <i className="ab__corner ab__corner--tr" aria-hidden="true" />
+          <i className="ab__corner ab__corner--bl" aria-hidden="true" />
+          <i className="ab__corner ab__corner--br" aria-hidden="true" />
+          <header className="ab__bar">
+            <span>FORM SA-06 — REQUEST FOR CONTACT</span>
+            <span className="ab__bar-meta">FILL · SIGN · FILE</span>
+          </header>
+          <ContactForm>
+            <RoutingSlip />
+          </ContactForm>
+        </section>
+      </div>
+    </section>
   );
 }

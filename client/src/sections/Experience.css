@@ -1,0 +1,732 @@
+/* Experience — blueprint sheet 04. Panels/heading/grid come from About.css (.ab*). Hermes palette only. */
+.ex__defs {
+  position: absolute;
+}
+.ex .ab__panel-body {
+  padding: 0;
+}
+
+/* filter (shadcn/ui toggle group, squared) */
+.ex__filter {
+  display: flex !important;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin-top: 22px;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 0 !important;
+  border: 1px solid rgb(242 242 242 / 0.35);
+  background: none !important;
+}
+.ex__filter-item {
+  border-radius: 0 !important;
+  border-right: 1px solid rgb(242 242 242 / 0.35) !important;
+  padding: 9px 16px !important;
+  font: 500 12px var(--mono) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+}
+.ex__filter-item:last-child {
+  border-right: 0 !important;
+}
+.ex__filter-item[data-state="on"] {
+  background: var(--ink) !important;
+  color: var(--color-hermes-secondary) !important;
+}
+
+.ex__grid {
+  display: grid;
+  gap: clamp(18px, 2vw, 28px);
+  align-items: start;
+  margin-top: clamp(24px, 3.5vh, 40px);
+}
+.ex__grid.is-both {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.ex__grid.is-single {
+  max-width: 900px;
+}
+
+/* ---------- LOG A: mission dial ---------- */
+.ex__panel--gantt {
+  margin-top: clamp(24px, 3.5vh, 40px);
+}
+.ex__dial {
+  display: grid;
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+  align-items: center;
+}
+.ex__dial-wrap {
+  position: relative;
+  padding: clamp(10px, 2vw, 26px);
+}
+.ex__dial-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pan-y; /* vertical swipes still scroll the page on touch */
+  user-select: none;
+  outline: none;
+  border-radius: 50%;
+}
+.ex__dial-stage:active {
+  cursor: grabbing;
+}
+.ex__dial-stage:focus-visible {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.ex__dial-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  font-family: var(--mono);
+}
+.ex__dial-pointer {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  z-index: 1;
+  transform: translate(-50%, 0);
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.16em;
+  text-align: center;
+  pointer-events: none;
+}
+.ex__dial-pointer::after {
+  content: "";
+  display: block;
+  width: 0;
+  margin: 3px auto 0;
+  border: 7px solid transparent;
+  border-top-color: var(--ink);
+}
+.ex__dial-window {
+  fill: rgb(242 242 242 / 0.07);
+  stroke: rgb(242 242 242 / 0.35);
+  stroke-dasharray: 3 3;
+}
+.ex__dial-orbit {
+  fill: none;
+  stroke: rgb(242 242 242 / 0.14);
+  stroke-dasharray: 1 6;
+}
+.ex__dial-rim {
+  fill: none;
+  stroke: rgb(242 242 242 / 0.5);
+}
+.ex__dial-inner {
+  fill: rgb(0 0 145 / 0.55);
+  stroke: rgb(242 242 242 / 0.2);
+  stroke-dasharray: 2 5;
+}
+.ex__dial-tick {
+  stroke: var(--ink);
+  stroke-opacity: 0.45;
+}
+.ex__dial-tick.is-year {
+  stroke-width: 2;
+}
+.ex__dial-label {
+  fill: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  /* labels stay upright while the ring turns */
+  transform: rotate(calc(var(--rot, 0) * -1deg));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s;
+}
+.ex__dial-label.is-year {
+  font-weight: 600;
+  opacity: 0.9;
+}
+.ex__dial-label.is-on {
+  opacity: 1;
+}
+.ex__dial-degree {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+  stroke-opacity: 0.45;
+}
+.ex__dial-grad {
+  fill: var(--ink);
+}
+.ex__dial-arc {
+  cursor: pointer;
+}
+.ex__dial-arc-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 30;
+}
+.ex__dial-arc-fill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 16;
+  stroke-opacity: 0.4;
+  transition:
+    stroke-opacity 0.25s,
+    stroke-width 0.25s;
+}
+.ex__dial-arc.is-hover .ex__dial-arc-fill {
+  stroke-opacity: 0.7;
+  stroke-width: 20;
+}
+.ex__dial-arc.is-on .ex__dial-arc-fill {
+  stroke-opacity: 1;
+  stroke-width: 20;
+}
+.ex__dial-arc-glow {
+  fill: none;
+  stroke: var(--color-hermes-tertiary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 10 90;
+  opacity: 0;
+}
+.ex__dial-arc.is-on .ex__dial-arc-glow {
+  opacity: 1;
+  animation: ex-dial-run 1.6s linear infinite;
+}
+@keyframes ex-dial-run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.ex__dial-now path {
+  stroke: var(--ink);
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.6;
+}
+.ex__dial-now circle {
+  fill: var(--ink);
+}
+.ex__dial-now .ex__dial-now-ring {
+  fill: none;
+  stroke: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ex-ping 1.8s ease-out infinite;
+}
+@keyframes ex-ping {
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.ex__dial-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 37%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgb(242 242 242 / 0.4);
+  background: var(--color-hermes-secondary);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ex__dial-hub b {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.ex__dial-hub span {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.2em;
+}
+.ex__dial-hub em {
+  font: normal 500 10px var(--mono);
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+}
+.ex__dial-hub:hover,
+.ex__dial-hub:focus-visible {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+
+.ex__dial-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+  padding: clamp(18px, 2.4vw, 32px);
+  border-left: 1px solid rgb(242 242 242 / 0.22);
+}
+.ex__dial-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid rgb(242 242 242 / 0.35);
+  width: fit-content;
+}
+.ex__dial-jump {
+  padding: 8px 12px;
+  border-right: 1px solid rgb(242 242 242 / 0.35);
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ex__dial-jump:last-child {
+  border-right: 0;
+}
+.ex__dial-jump:hover,
+.ex__dial-jump.is-on {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ex__dial-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+.ex__dial-month {
+  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.ex__dial-status {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+}
+.ex__dial-status.is-live {
+  opacity: 1;
+}
+.ex__dial-card {
+  min-height: 210px;
+}
+.ex__dial-card h3 {
+  margin-top: 6px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 800;
+  line-height: 1.12;
+}
+.ex__dial-org {
+  margin-top: 6px;
+  font-size: 14.5px;
+  opacity: 0.85;
+}
+.ex__dial-text {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+.ex__dial-card .ab__tags {
+  margin-top: 14px;
+}
+.ex__dial-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.ex__dial-meter {
+  position: relative;
+  flex: 1 1 120px;
+  height: 4px;
+  background: rgb(242 242 242 / 0.15);
+}
+.ex__dial-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  transition: width 0.3s;
+}
+.ex__dial-hint {
+  margin-top: auto;
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.14em;
+  opacity: 0.5;
+}
+
+/* ---------- missions ---------- */
+.ex__missions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex__mission {
+  position: relative;
+  padding: clamp(18px, 2.2vw, 28px);
+  border-bottom: 1px dashed rgb(242 242 242 / 0.22);
+  transition: background-color 0.3s;
+}
+.ex__mission:last-child {
+  border-bottom: 0;
+}
+.ex__mission::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ex__mission.is-on {
+  background: rgb(242 242 242 / 0.05);
+}
+.ex__mission.is-on::before {
+  transform: scaleY(1);
+}
+.ex__m-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.ex__dates {
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border: 1px solid rgb(242 242 242 / 0.45);
+}
+.ex__role {
+  margin-top: 10px;
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.ex__org {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+.ex__org span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0.75;
+}
+.ex__org svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ex__telemetry {
+  margin-top: 16px;
+  padding: 10px 12px 12px;
+  border: 1px solid rgb(242 242 242 / 0.25);
+  background: rgb(0 0 120 / 0.45);
+}
+.ex__packets {
+  display: block;
+  width: 100%;
+  height: 92px;
+  margin-top: 8px;
+}
+.ex__wf {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ex__wf-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+  font: 400 11px var(--mono);
+}
+.ex__wf-row > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.8;
+}
+.ex__wf-track {
+  position: relative;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(242 242 242 / 0.12) 0 1px,
+    transparent 1px 10%
+  );
+}
+.ex__wf-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--ink);
+  transform-origin: left center;
+}
+.ex__wf-ms {
+  text-align: right;
+  opacity: 0.7;
+}
+
+.ex__checks {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ex__checks li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.ex__checks svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+.ex__checks rect {
+  fill: none;
+  stroke: rgb(242 242 242 / 0.6);
+}
+.ex__tick-mark {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ---------- credentials ---------- */
+.ex__creds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ex__cred {
+  border-bottom: 1px dashed rgb(242 242 242 / 0.22);
+}
+.ex__cred:last-child {
+  border-bottom: 0;
+}
+.ex__cred article {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+  padding: clamp(16px, 2vw, 24px);
+}
+.ex__cred-main > .ab__k {
+  display: block;
+  padding-right: 96px;
+}
+.ex__cred-main h4 {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  padding-right: 70px;
+}
+.ex__cred-main p {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+.ex__cred-main .ab__tags {
+  margin-top: 12px;
+}
+.ex__cred-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ex__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px dashed rgb(242 242 242 / 0.5);
+}
+.ex__more svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.3s;
+}
+.ex__more svg.is-open {
+  transform: rotate(180deg);
+}
+.ex__comp {
+  overflow: hidden;
+}
+.ex__actions {
+  display: flex;
+  gap: 8px;
+}
+.ex__act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ex__act:hover {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ex__act svg {
+  width: 14px;
+  height: 14px;
+}
+.ex__pending {
+  font: italic 400 12px var(--mono);
+  opacity: 0.55;
+}
+
+/* engraved seal; rotates with scroll where CSS scroll-driven animations are supported */
+.ex__seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+.ex__seal-rings {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  opacity: 0.7;
+}
+.ex__seal-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ex__seal-icon svg {
+  width: 17px;
+  height: 17px;
+}
+@supports (animation-timeline: view()) {
+  .ex__seal-rings {
+    animation: ex-seal linear both;
+    animation-timeline: view();
+  }
+  @keyframes ex-seal {
+    from {
+      transform: rotate(-120deg);
+    }
+    to {
+      transform: rotate(120deg);
+    }
+  }
+}
+
+/* ink stamp (SVG turbulence filter gives it a worn, inked edge) */
+.ex__stamp {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.16em;
+  transform: rotate(-14deg);
+  filter: url(#ex-ink);
+  pointer-events: none;
+}
+.ex__stamp--soft {
+  border-style: dashed;
+}
+
+/* ---------- narrow ---------- */
+@media (max-width: 1100px) {
+  .ex__grid.is-both {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 899px) {
+  .ex__dial {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex__dial-wrap {
+    width: min(100%, 460px);
+    margin-inline: auto;
+  }
+  .ex__dial-detail {
+    border-left: 0;
+    border-top: 1px solid rgb(242 242 242 / 0.22);
+  }
+  .ex__dial-hint {
+    display: none;
+  }
+  .ex__dial-jumps {
+    width: 100%;
+    border-bottom: 0;
+  }
+  .ex__dial-jump {
+    flex: 1 1 auto;
+    border-bottom: 1px solid rgb(242 242 242 / 0.35);
+  }
+}
+@media (max-width: 560px) {
+  .ex__wf-row {
+    grid-template-columns: 110px minmax(0, 1fr) 40px;
+  }
+  .ex__cred article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex__cred-main > .ab__k {
+    display: block;
+    padding-right: 96px;
+  }
+  .ex__cred-main h4 {
+    padding-right: 0;
+  }
+  .ex__stamp {
+    top: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex__dial-now .ex__dial-now-ring,
+  .ex__dial-arc.is-on .ex__dial-arc-glow,
+  .ex__seal-rings {
+    animation: none;
+  }
+}

@@ -13,7 +13,6 @@ export const profile = {
   resume: '/resume.pdf',
   resumeFileName: 'Shanmukha-Aditya-Resume.pdf',
   signature: '/signature.png',
-  background: '/bg-flowers.png',
   // Kept in parts and joined at runtime (see lib/contactEmail.js) so scrapers can't harvest it from source.
   emailParts: { user: 'madalaadithya1056', domain: 'gmail', tld: 'com' },
   github: 'https://github.com/ShanmukhaAditya1056',

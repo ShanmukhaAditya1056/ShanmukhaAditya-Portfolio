@@ -1,0 +1,451 @@
+/* Skills — blueprint sheet 03. Panels/heading/grid come from About.css (.ab*). Hermes palette only. */
+.sk__grid {
+  display: grid;
+  gap: clamp(18px, 2vw, 28px);
+  margin-top: clamp(28px, 4vh, 44px);
+}
+.sk__panel .ab__panel-body {
+  padding: 0;
+}
+
+/* ---------- A: circuit ---------- */
+.sk__circuit-wrap {
+  padding: clamp(10px, 2vw, 24px) clamp(10px, 2vw, 24px) 0;
+}
+.sk__circuit {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden; /* clips the drawing to its frame while zoomed */
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+.sk__base {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-opacity: 0.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-opacity 0.3s,
+    stroke-width 0.3s;
+}
+.sk__pulse {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 5 95;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(242 242 242 / 0.9));
+}
+.sk.is-live .sk__pulse {
+  opacity: 0.85;
+  animation: sk-pulse 3s linear infinite;
+}
+@keyframes sk-pulse {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.sk__via {
+  fill: var(--color-hermes-secondary);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+/* selection: the chosen path lights up, the rest dims */
+.sk__circuit.has-sel .sk__trace:not(.is-on) .sk__base {
+  stroke-opacity: 0.18;
+}
+.sk__circuit.has-sel .sk__trace:not(.is-on) .sk__pulse {
+  opacity: 0.2;
+}
+.sk__trace.is-on .sk__base {
+  stroke-opacity: 1;
+  stroke-width: 1.8;
+}
+.sk__trace.is-on .sk__pulse {
+  animation-duration: 1.2s;
+}
+.sk__trace.is-on .sk__via {
+  fill: var(--ink);
+}
+
+.sk__core rect {
+  fill: var(--color-hermes-secondary);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.sk__core .sk__core-in {
+  fill: none;
+  stroke-dasharray: 3 4;
+  stroke-opacity: 0.6;
+  stroke-width: 1;
+}
+.sk__core foreignObject {
+  color: var(--ink);
+}
+.sk__chip {
+  cursor: pointer;
+  outline: none;
+}
+.sk__chip rect {
+  fill: var(--color-hermes-secondary);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  transition: fill 0.3s;
+}
+.sk__pins {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-opacity: 0.7;
+}
+.sk__notch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.7;
+}
+.sk__chip-t {
+  fill: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.sk__chip-k {
+  fill: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  opacity: 0.65;
+}
+.sk__chip.is-on rect,
+.sk__chip:focus-visible rect {
+  fill: var(--color-hermes-tertiary);
+}
+.sk__node {
+  cursor: pointer;
+  outline: none;
+}
+.sk__node rect {
+  fill: rgb(0 0 145 / 0.85);
+  stroke: rgb(242 242 242 / 0.55);
+  stroke-width: 1;
+  transition:
+    fill 0.25s,
+    stroke 0.25s;
+}
+.sk__node text {
+  fill: var(--ink);
+  font-size: 16px;
+  transition: fill 0.25s;
+}
+.sk__node.in-group rect {
+  stroke: var(--ink);
+}
+.sk__node.is-on rect,
+.sk__node:hover rect,
+.sk__node:focus-visible rect {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+.sk__node.is-on text,
+.sk__node:hover text,
+.sk__node:focus-visible text {
+  fill: var(--color-hermes-secondary);
+  font-weight: 600;
+}
+
+/* zoom: HUD, pan cursor, other systems fade back */
+.sk__board {
+  position: relative;
+}
+.sk__hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  min-height: 34px;
+  margin-bottom: 6px;
+  font: 500 11px 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+}
+.sk__hud-hint {
+  opacity: 0.6;
+}
+.sk__hud-btn {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--ink);
+  font: 600 11px 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.sk__hud-btn:hover,
+.sk__hud-btn:focus-visible {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.sk__board.is-zoomed .sk__circuit {
+  cursor: grab;
+}
+.sk__board.is-zoomed .sk__circuit:active {
+  cursor: grabbing;
+}
+/* dim the children, not the groups: GSAP fades the groups in on arrival (autoAlpha) */
+.sk__chip > *,
+.sk__node > *,
+.sk__trace > * {
+  transition: opacity 0.5s;
+}
+.sk__chip.is-far > *,
+.sk__node.is-far > *,
+.sk__trace.is-far > * {
+  opacity: 0.22;
+}
+.sk__chip.is-zoom rect {
+  fill: var(--color-hermes-tertiary);
+  stroke-width: 2;
+}
+.sk__chip:focus-visible rect,
+.sk__node:focus-visible rect {
+  stroke-width: 2.5;
+}
+
+/* inspector */
+.sk__inspect {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 18px 32px;
+  margin-top: 8px;
+  padding: 18px clamp(16px, 2.2vw, 30px) 22px;
+  border-top: 1px solid rgb(242 242 242 / 0.22);
+  min-height: 150px;
+}
+.sk__inspect h3 {
+  margin-top: 6px;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.sk__inspect p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+.sk__evlist {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sk__ev {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  margin: 0 -10px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+  border-left: 2px solid transparent;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.sk__ev:hover,
+.sk__ev:focus-visible {
+  background: rgb(242 242 242 / 0.08);
+  border-left-color: var(--ink);
+}
+.sk__ev span {
+  opacity: 0.72;
+}
+.sk__ev svg {
+  display: inline;
+  width: 13px;
+  height: 13px;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+.sk__mobile {
+  display: none;
+}
+
+/* ---------- B: toolkit ---------- */
+.sk__filter {
+  display: flex !important;
+  width: fit-content;
+  margin: 18px clamp(16px, 2.2vw, 30px) 0;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 0 !important;
+  border: 1px solid rgb(242 242 242 / 0.35);
+  background: none !important;
+}
+.sk__filter-item {
+  border-radius: 0 !important;
+  border-right: 1px solid rgb(242 242 242 / 0.35) !important;
+  padding: 8px 14px !important;
+  font: 500 12px 'JetBrains Mono', monospace !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+}
+.sk__filter-item:last-child {
+  border-right: 0 !important;
+}
+.sk__filter-item[data-state='on'] {
+  background: var(--ink) !important;
+  color: var(--color-hermes-secondary) !important;
+}
+.sk__count {
+  font-size: 10px;
+  opacity: 0.6;
+}
+.sk__tools {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgb(242 242 242 / 0.22);
+}
+.sk__tool {
+  position: relative;
+  border-right: 1px dashed rgb(242 242 242 / 0.2);
+  border-bottom: 1px dashed rgb(242 242 242 / 0.2);
+}
+.sk__tool:nth-child(5n) {
+  border-right: 0;
+}
+.sk__tool-hl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgb(242 242 242 / 0.09);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.sk__tool-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  min-height: 118px;
+  padding: 14px 16px 16px;
+}
+.sk__tool-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sk__cat {
+  padding: 2px 6px;
+  font: 500 9.5px 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid rgb(242 242 242 / 0.45);
+}
+.sk__cat--3d {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.sk__cat--graphics {
+  background: var(--color-hermes-tertiary);
+}
+.sk__cat--motion {
+  border-style: dashed;
+}
+.sk__tool-link b {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.sk__where {
+  margin-top: auto;
+  font: 400 11.5px/1.4 'JetBrains Mono', monospace;
+  opacity: 0.75;
+}
+.sk__where svg {
+  display: inline;
+  width: 12px;
+  height: 12px;
+  vertical-align: -1px;
+  transition: transform 0.25s;
+}
+.sk__tool-link:hover .sk__where svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- narrow ---------- */
+@media (max-width: 1100px) {
+  .sk__tools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sk__tool:nth-child(5n) {
+    border-right: 1px dashed rgb(242 242 242 / 0.2);
+  }
+  .sk__tool:nth-child(4n) {
+    border-right: 0;
+  }
+}
+@media (max-width: 899px) {
+  .sk__circuit-wrap,
+  .sk__inspect {
+    display: none;
+  }
+  .sk__mobile {
+    display: grid;
+    gap: 0;
+  }
+  .sk__mgroup {
+    padding: 18px 16px;
+    border-bottom: 1px dashed rgb(242 242 242 / 0.22);
+  }
+  .sk__mgroup:last-child {
+    border-bottom: 0;
+  }
+  .sk__mgroup h3 {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .sk__mgroup > p {
+    margin-top: 6px;
+    font-size: 14px;
+    opacity: 0.8;
+  }
+  .sk__mgroup .sk__evlist {
+    margin-top: 14px;
+  }
+  .sk__filter {
+    flex-wrap: wrap;
+  }
+  .sk__tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sk__tool:nth-child(n) {
+    border-right: 1px dashed rgb(242 242 242 / 0.2);
+  }
+  .sk__tool:nth-child(2n) {
+    border-right: 0;
+  }
+  .sk__tool-link b {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk.is-live .sk__pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

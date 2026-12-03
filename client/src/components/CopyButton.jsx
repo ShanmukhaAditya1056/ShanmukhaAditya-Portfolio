@@ -21,7 +21,7 @@ async function writeClipboard(text) {
   if (!ok) throw new Error('Copy failed');
 }
 
-export default function CopyButton({ value, label, scaled = false }) {
+export default function CopyButton({ value, label, scaled = false, className = 'grid shrink-0 place-items-center rounded-full border border-white/35 text-white transition hover:border-cream hover:text-cream' }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export default function CopyButton({ value, label, scaled = false }) {
       onClick={onCopy}
       aria-label={`Copy ${label}`}
       title={`Copy ${label}`}
-      className="grid shrink-0 place-items-center rounded-full border border-white/35 text-white transition hover:border-cream hover:text-cream"
+      className={className}
       style={size}
     >
       {copied ? <Check style={icon} aria-hidden="true" /> : <Copy style={icon} aria-hidden="true" />}

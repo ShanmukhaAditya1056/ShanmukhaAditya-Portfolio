@@ -176,6 +176,26 @@ function safeUrl(value) {
 }
 
 /** One GitHub API repo → one portfolio project. */
+const CYBER = /secur|cyber|crypt|phish|malware|aes|rsa|encrypt|pentest|forensic|vuln|firewall|intrusion|threat/;
+const FULLSTACK = /react|node|express|mongo|mern|full-?stack|next|vue|angular|django|flask|fastapi|api|web|socket/;
+
+/** Project-grid categories from topics + name: "cyber" and/or "fullstack" (fullstack when nothing matches). */
+export function categoriesFromRepo(repo) {
+  const text = [repo.name, ...(repo.topics || [])].join(' ').toLowerCase();
+  const cats = [];
+  if (CYBER.test(text)) cats.push('cyber');
+  if (FULLSTACK.test(text) || /javascript|typescript/i.test(repo.language || '')) cats.push('fullstack');
+  return cats.length ? cats : ['fullstack'];
+}
+
+/** Which labelled interface preview a fetched repo gets (no screenshots exist for these). */
+function previewVariant(repo) {
+  const text = [repo.name, ...(repo.topics || [])].join(' ').toLowerCase();
+  if (/crypt|aes|rsa|encrypt/.test(text)) return 'crypto';
+  if (/phish|url/.test(text)) return 'pattern-scan';
+  return 'repo';
+}
+
 export function normalizeRepo(repo) {
   const title = titleFromRepoName(repo.name);
   const stack = stackFromRepo(repo);
@@ -186,6 +206,8 @@ export function normalizeRepo(repo) {
     stack,
     demoUrl: safeUrl(repo.homepage),
     repoUrl: repo.html_url,
+    categories: categoriesFromRepo(repo),
+    media: { type: 'preview', variant: previewVariant(repo) },
     source: 'github',
     updatedAt: repo.pushed_at || repo.updated_at || null,
   };

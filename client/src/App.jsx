@@ -1,55 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
-import Navbar from './components/Navbar.jsx';
-import CommandPalette from './components/CommandPalette.jsx';
-import PortfolioFloralBackground from './components/PortfolioFloralBackground.jsx';
+import SiteNav from './components/SiteNav.jsx';
+import CommandPalette, { OPEN_INTRO_EVENT } from './components/CommandPalette.jsx';
+import Footer from './components/Footer.jsx';
 import { profile } from './data/profile.js';
-
-/**
- * Layer 1: the single fixed floral background behind every page (styles in index.css → .site-bg).
- * Gentle parallax: the photo is taller than the viewport, so as you scroll the whole site it
- * drifts upward by exactly its overflow, revealing the lower (flower-rich) part by the last page.
- */
-function SiteBackground() {
-  const img = useRef(null);
-
-  useEffect(() => {
-    const el = img.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let extra = 0;
-    let raf = 0;
-    const measure = () => {
-      el.style.transform = 'none';
-      extra = Math.max(0, el.getBoundingClientRect().bottom - window.innerHeight);
-      update();
-    };
-    const update = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      el.style.transform = `translate3d(0, ${(-progress * extra).toFixed(1)}px, 0)`;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    measure();
-    if (!el.complete) el.addEventListener('load', measure, { once: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measure);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
-
-  return (
-    <div aria-hidden="true" className="site-bg">
-      <img ref={img} src={profile.background} alt="" width="1023" height="767" fetchpriority="high" className="site-bg__photo" />
-    </div>
-  );
-}
+import { Link, useLocation } from './lib/router.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Skills from './sections/Skills.jsx';
@@ -57,19 +13,119 @@ import ExperienceSection from './sections/ExperienceSection.jsx';
 import Projects from './sections/Projects.jsx';
 import Contact from './sections/Contact.jsx';
 
+// Everything beyond the home page loads on demand (own chunks).
+import IntroLoader from './components/IntroLoader.jsx'; // static: it must cover the page on first paint
+const CaseStudy = lazy(() => import('./pages/CaseStudy.jsx'));
+const Playground = lazy(() => import('./pages/Playground.jsx'));
+const Gallery = lazy(() => import('./pages/Gallery.jsx'));
+
+export const CASE_STUDIES = { 'mulegraph-ai': 'MuleGraph AI', devtrack: 'DevTrack' };
+
+/** Layer 1: one fixed blueprint grid behind every page (styles in index.css → .site-bg). */
+function SiteBackground() {
+  return <div aria-hidden="true" className="site-bg" />;
+}
+
+const TITLES = {
+  '/': `${profile.name} | Full-Stack MERN Developer & Cybersecurity Engineer`,
+  '/playground': `Playground | ${profile.name}`,
+  '/gallery': `3D Gallery | ${profile.name}`,
+};
+
+function resolve(path) {
+  if (path === '/') return { name: 'home' };
+  const m = path.match(/^\/projects\/([\w-]+)$/);
+  if (m && CASE_STUDIES[m[1]]) return { name: 'case', slug: m[1], title: `${CASE_STUDIES[m[1]]} case study | ${profile.name}` };
+  if (path === '/playground') return { name: 'playground' };
+  if (path === '/gallery') return { name: 'gallery' };
+  return { name: 'notfound', title: `Page not found | ${profile.name}` };
+}
+
+function Home() {
+  return (
+    <>
+      <Hero />
+      <About />
+      <Skills />
+      <ExperienceSection />
+      <Projects />
+      <Contact />
+    </>
+  );
+}
+
+function NotFound() {
+  return (
+    <section className="page page--flow">
+      <div className="flow text-center">
+        <h1 tabIndex={-1} className="type-h1">
+          Page not found
+        </h1>
+        <p className="mt-4 text-ivory/80">That address doesn’t exist on this site.</p>
+        <Link to="/" className="btn-cyan mt-8 inline-flex rounded-full px-5 py-2.5">
+          Back to the portfolio
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function RouteFallback() {
+  return (
+    <div className="grid min-h-[60vh] place-items-center" role="status">
+      <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/60">Loading…</span>
+    </div>
+  );
+}
+
 /**
- * Layering ("sandwich"), lowest first:
- *  z-0  fixed background photo + grid mesh + tint  (SiteBackground below / index.css .site-bg)
- *  z-10 floating petal layer, pointer-events-none   (PortfolioFloralBackground)
- *  z-20 content: text, cards, buttons, portrait     (.canvas / .mpage)
- *  z-50 navbar
+ * Layering, lowest first:
+ *  z-0  fixed blueprint grid  (SiteBackground / index.css .site-bg)
+ *  z-20 content
+ *  z-40 section rail · z-70 full-screen menu (z-75 its button) · z-80 dialogs · z-90 command palette
+ *  z-[9999] intro: every page load, and again from Replay intro (footer / command palette)
  */
 export default function App() {
-  // Deep links (/#projects) arrive before React has rendered the sections, so jump once mounted.
+  const { path, hash } = useLocation();
+  const route = resolve(path);
+  const [introRun, setIntroRun] = useState(1); // 1 = plays on load
+  const first = useRef(true);
+
   useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    const open = () => setIntroRun((r) => r + 1);
+    window.addEventListener(OPEN_INTRO_EVENT, open);
+    return () => window.removeEventListener(OPEN_INTRO_EVENT, open);
   }, []);
+
+  // Title, scroll position and focus on every route change. Deep links (/#projects) jump again once
+  // fonts are in, since flow sections' heights depend on text wrapping.
+  useEffect(() => {
+    document.title = route.title ?? TITLES[path] ?? TITLES['/'];
+    const isFirst = first.current;
+    first.current = false;
+    const id = hash.slice(1);
+    if (id) {
+      const jump = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      jump();
+      document.fonts?.ready.then(jump);
+      const t = setTimeout(jump, 150); // after lazy routes render
+      return () => clearTimeout(t);
+    }
+    if (!isFirst) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const t = setTimeout(() => document.querySelector('#main h1')?.focus({ preventScroll: true }), 200);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, hash]);
+
+  let page;
+  if (route.name === 'home') page = <Home />;
+  else if (route.name === 'case') page = <CaseStudy slug={route.slug} />;
+  else if (route.name === 'playground') page = <Playground />;
+  else if (route.name === 'gallery') page = <Gallery />;
+  else page = <NotFound />;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -79,31 +135,27 @@ export default function App() {
       >
         Skip to content
       </a>
+      <IntroLoader key={introRun} force={introRun > 1} />
       <SiteBackground />
-      <Navbar />
+      <SiteNav route={route.name} />
       <CommandPalette />
-      <PortfolioFloralBackground />
       <main id="main">
-        <Hero />
-        <About />
-        <Skills />
-        <ExperienceSection />
-        <Projects />
-        <Contact />
+        <Suspense fallback={<RouteFallback />}>{page}</Suspense>
       </main>
+      {route.name !== 'gallery' && <Footer onReplayIntro={() => setIntroRun((r) => r + 1)} />}
       <Toaster
         position="bottom-center"
         toastOptions={{
           duration: 4500,
           style: {
-            background: 'rgba(11, 37, 69, 0.92)',
-            color: '#fff',
+            background: 'rgba(0, 0, 145, 0.92)',
+            color: '#F2F2F2',
             border: '1px solid rgba(255, 255, 255, 0.15)',
             backdropFilter: 'blur(12px)',
             fontFamily: 'Montserrat, sans-serif',
             fontSize: '15px',
           },
-          success: { iconTheme: { primary: '#FAF0E6', secondary: '#0b2545' } },
+          success: { iconTheme: { primary: '#F2F2F2', secondary: '#000091' } },
         }}
       />
     </MotionConfig>

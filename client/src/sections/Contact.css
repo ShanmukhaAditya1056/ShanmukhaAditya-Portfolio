@@ -1,0 +1,581 @@
+/* Contact — blueprint sheet 06: request form SA-06. Panels/heading come from About.css (.ab*). Hermes palette only. */
+.ct__lead {
+  max-width: 760px;
+  margin-top: 22px;
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ct__panel {
+  margin-top: clamp(24px, 3.5vh, 40px);
+}
+
+.ct__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.ct__form {
+  position: relative;
+  padding: clamp(18px, 2.4vw, 30px);
+  border-right: 1px solid rgb(242 242 242 / 0.22);
+}
+
+/* ---------- the numbered boxes ---------- */
+.ct__sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+.ct__box {
+  position: relative;
+  margin: -1px 0 0 -1px;
+  padding: 28px 14px 12px;
+  border: 1px solid rgb(242 242 242 / 0.35);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.ct__box--full {
+  grid-column: span 2;
+}
+.ct__box::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ct__box:focus-within {
+  background: rgb(242 242 242 / 0.05);
+}
+.ct__box:focus-within::after {
+  transform: scaleX(1);
+}
+.ct__box.is-bad {
+  border-style: dashed;
+  background: rgb(242 242 242 / 0.04);
+}
+.ct__label {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.14em;
+  opacity: 0.8;
+  cursor: text;
+}
+.ct__label b {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--ink);
+  font-size: 9.5px;
+  font-weight: 600;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.ct__label b svg {
+  width: 11px;
+  height: 11px;
+}
+.ct__box.is-ok .ct__label {
+  opacity: 1;
+}
+.ct__box.is-ok .ct__label b {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+  animation: ct-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes ct-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+.ct__input {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  resize: none;
+}
+.ct__input::placeholder {
+  color: rgb(242 242 242 / 0.38);
+  font-weight: 400;
+}
+textarea.ct__input {
+  min-height: 140px;
+  line-height: 1.55;
+}
+.ct__err,
+.ct__hint {
+  margin-top: 4px;
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.02em;
+}
+.ct__err::before {
+  content: '⚠ ';
+}
+.ct__suggest {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+.ct__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ct__chip {
+  padding: 4px 9px;
+  border: 1px dashed rgb(242 242 242 / 0.5);
+  font: 400 11.5px var(--mono);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.ct__chip:hover,
+.ct__chip:focus-visible,
+.ct__chip.is-on {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ct__gauge {
+  position: relative;
+  display: block;
+  height: 3px;
+  margin-top: 10px;
+  background: rgb(242 242 242 / 0.15);
+}
+.ct__gauge i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  transition: width 0.2s;
+}
+.ct__gauge em {
+  position: absolute;
+  right: 0;
+  top: 7px;
+  font: normal 500 10.5px var(--mono);
+  opacity: 0.6;
+}
+
+/* scan line while sending, RECEIVED stamp on success */
+.ct__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 14px 3px rgb(242 242 242 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.ct__layout.is-sending .ct__scan {
+  opacity: 1;
+  animation: ct-scan 1.1s ease-in-out infinite alternate;
+}
+@keyframes ct-scan {
+  to {
+    top: calc(100% - 2px);
+  }
+}
+.ct__stamp {
+  position: absolute;
+  right: 8%;
+  top: 38%;
+  display: grid;
+  justify-items: center;
+  padding: 8px 18px;
+  border: 3px solid var(--ink);
+  font: 800 clamp(22px, 2.6vw, 34px) var(--mono);
+  letter-spacing: 0.2em;
+  transform: rotate(-12deg);
+  filter: url(#ex-ink);
+  pointer-events: none;
+  animation: ct-thud 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.ct__stamp small {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+@keyframes ct-thud {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) scale(2.4);
+  }
+}
+
+/* ---------- signature + file ---------- */
+.ct__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 18px;
+  margin-top: 20px;
+}
+.ct__sig {
+  position: relative;
+  height: 84px;
+  border-bottom: 1px solid var(--ink);
+}
+.ct__sig svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ct__sig-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.ct__sig-name {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  font: italic 400 46px 'Brush Script MT', 'Segoe Script', cursive;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: ct-sign 1.6s ease-out forwards;
+}
+@keyframes ct-sign {
+  to {
+    stroke-dashoffset: 0;
+    fill: rgb(242 242 242 / 0.85);
+  }
+}
+.ct__sig-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.14em;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.ct__sig-clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+.ct__sig-clear svg {
+  width: 13px;
+  height: 13px;
+}
+.ct__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.ct__file svg {
+  width: 17px;
+  height: 17px;
+}
+.ct__file:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+.ct__file:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+.ct__file-cd {
+  opacity: 0.6;
+}
+.ct__status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+  padding: 12px 14px;
+  border: 1px solid rgb(242 242 242 / 0.4);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.ct__status strong {
+  display: block;
+}
+.ct__status--bad {
+  border-style: dashed;
+}
+
+/* ---------- side: pre-flight + routing slip ---------- */
+.ct__side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: clamp(18px, 2.4vw, 30px);
+}
+.ct__pre-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.ct__pre-n {
+  font: 700 13px var(--mono);
+}
+.ct__pre-meter {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  background: rgb(242 242 242 / 0.15);
+}
+.ct__pre-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ct__checks {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ct__checks button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  font: 400 13px var(--mono);
+  text-align: left;
+  opacity: 0.6;
+  transition:
+    opacity 0.3s,
+    background-color 0.2s;
+}
+.ct__checks button:hover,
+.ct__checks button:focus-visible {
+  background: rgb(242 242 242 / 0.07);
+}
+.ct__checks li.is-ok button {
+  opacity: 1;
+}
+.ct__checks i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--ink);
+  transition: background-color 0.25s;
+}
+.ct__checks i svg {
+  width: 12px;
+  height: 12px;
+  color: var(--color-hermes-secondary);
+}
+.ct__checks li.is-ok i {
+  background: var(--ink);
+}
+.ct__clear {
+  margin-top: 10px;
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+.ct__clear.is-on {
+  opacity: 1;
+}
+
+.ct__slip ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgb(242 242 242 / 0.35);
+}
+.ct__slip li,
+.ct__cv {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px dashed rgb(242 242 242 / 0.25);
+}
+.ct__slip li:last-child {
+  border-bottom: 0;
+}
+.ct__slip-k {
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+}
+.ct__slip-v {
+  overflow: hidden;
+  font: 400 13px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 18px;
+}
+a.ct__slip-v:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ct__copy {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(242 242 242 / 0.5);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ct__copy:hover,
+.ct__copy:focus-visible {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ct__cv {
+  grid-template-columns: 78px minmax(0, 1fr);
+  margin-top: 10px;
+  border: 1px solid rgb(242 242 242 / 0.35);
+}
+.ct__cv-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ct__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ct__btn svg {
+  width: 14px;
+  height: 14px;
+}
+.ct__btn:hover,
+.ct__btn:focus-visible {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ct__clock {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 14px;
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.1em;
+}
+.ct__clock b {
+  font-size: 14px;
+}
+.ct__clock span:last-child {
+  opacity: 0.6;
+}
+.ct__clock span.is-on {
+  opacity: 1;
+}
+.ct__turn {
+  margin-top: 8px;
+}
+
+@media (max-width: 1000px) {
+  .ct__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ct__form {
+    border-right: 0;
+    border-bottom: 1px solid rgb(242 242 242 / 0.22);
+  }
+}
+@media (max-width: 560px) {
+  .ct__sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ct__box--full {
+    grid-column: auto;
+  }
+  .ct__foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .ct__file {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct__stamp,
+  .ct__box.is-ok .ct__label b {
+    animation: none;
+  }
+  .ct__sig-name {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill: rgb(242 242 242 / 0.85);
+  }
+  .ct__layout.is-sending .ct__scan {
+    animation: none;
+  }
+}
+
+/* the shared Lottie check is drawn in gold; keep it on the Hermes palette here */
+.ct__status [data-lottie] svg [stroke]:not([stroke='none']) {
+  stroke: var(--ink) !important;
+}
+.ct__status [data-lottie] svg [fill]:not([fill='none']) {
+  fill: var(--ink) !important;
+}

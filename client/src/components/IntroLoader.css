@@ -1,0 +1,230 @@
+/* Intro: three stacked blue layers (field on top). Hermes palette only. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none; /* lets the cord be dragged on touch screens */
+  color: var(--color-hermes-text);
+}
+/* The curtain: a frame (moves up) holding the fabric (counter-moves down), see applyRoll */
+.intro__curtain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+/* Palette blue fabric with soft vertical folds */
+.intro__fabric {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 145 / 0.2) 0, rgb(0 0 145 / 0) 5vw, rgb(242 242 242 / 0.045) 9vw, rgb(0 0 145 / 0) 13vw, rgb(0 0 145 / 0.2) 18vw),
+    radial-gradient(ellipse 70% 55% at 50% 48%, var(--color-hermes-bg) 0%, var(--color-hermes-bg) 40%, var(--color-hermes-primary) 100%);
+  will-change: transform;
+}
+/* Bottom hem: the weighted edge the roll starts from */
+.intro__curtain::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: linear-gradient(180deg, var(--color-hermes-tertiary), var(--color-hermes-secondary));
+  box-shadow: 0 -6px 14px rgb(0 0 145 / 0.5);
+}
+
+/* The roll: a shaded cylinder riding the curtain's lower edge as it winds up */
+.intro__roll {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 0;
+  height: 36px;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(90deg, rgb(242 242 242 / 0.06) 0 2px, transparent 2px 7px),
+    linear-gradient(180deg, var(--color-hermes-secondary) 0%, var(--color-hermes-tertiary) 30%, rgb(242 242 242 / 0.85) 44%, var(--color-hermes-tertiary) 56%, var(--color-hermes-primary) 78%, var(--color-hermes-secondary) 100%);
+  box-shadow:
+    0 -18px 30px -8px rgb(0 0 145 / 0.6),
+    0 16px 28px -6px rgb(0 0 145 / 0.55);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Headrail across the top that the cord hangs from */
+.intro__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  background: linear-gradient(180deg, var(--color-hermes-tertiary) 0%, var(--color-hermes-primary) 55%, var(--color-hermes-secondary) 100%);
+  box-shadow: 0 6px 16px rgb(0 0 145 / 0.55);
+  pointer-events: none;
+}
+.intro__cord {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: 100%; /* width + left are set by cordRope.js (a strip around the cord) */
+  pointer-events: none;
+}
+.intro.is-over-cord,
+.intro.is-dragging {
+  cursor: grab;
+}
+.intro.is-dragging {
+  cursor: grabbing;
+}
+.intro__hint {
+  margin-top: -8px;
+  font: 500 14px/1.4 var(--font-sans);
+  color: rgb(242 242 242 / 0.7);
+}
+
+.intro__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 3.2vh, 34px);
+  width: min(760px, 88vw);
+}
+
+.intro__mark {
+  width: clamp(60px, 6.5vw, 84px);
+  height: auto;
+  overflow: visible;
+}
+.intro__stroke {
+  stroke: var(--color-hermes-text);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.intro__stroke--arc {
+  stroke-width: 2.4;
+  opacity: 0.6;
+}
+.intro__stroke--bar {
+  stroke-width: 4;
+}
+
+/* The signature: a soft-edged gradient mask slides left to right as it is "signed" */
+.intro__sign {
+  position: relative;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(90deg, #000 0 45%, transparent 55% 100%);
+  mask-image: linear-gradient(90deg, #000 0 45%, transparent 55% 100%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+.intro__sign img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* gold PNG rendered as palette #F2F2F2 */
+  filter: brightness(0) invert(0.95) drop-shadow(0 6px 18px rgb(0 0 145 / 0.55));
+}
+/* Wet-ink shader canvas (OGL) replaces the masked PNG once ready; the PNG keeps the layout + alt text */
+.intro__sign.has-ink {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.intro__sign.has-ink img {
+  visibility: hidden;
+}
+.intro__ink {
+  position: absolute;
+  pointer-events: none;
+}
+/* Pen nib leading the ink (positioned by GSAP) */
+.intro__nib {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--color-hermes-text);
+  box-shadow:
+    0 0 0 6px rgb(242 242 242 / 0.12),
+    0 0 22px 6px rgb(242 242 242 / 0.35);
+  opacity: 0;
+}
+
+/* Progress: the logo's arc, filled as the page loads */
+.intro__meter {
+  width: min(360px, 62vw);
+  height: auto;
+  overflow: visible;
+}
+.intro__arc-track,
+.intro__arc-fill {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.intro__arc-track {
+  stroke: var(--color-hermes-overlay);
+}
+.intro__arc-fill {
+  stroke: var(--color-hermes-text);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.intro__skip {
+  position: absolute;
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 28px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 18px;
+  border: 1px solid rgb(242 242 242 / 0.28);
+  border-radius: 999px;
+  background: var(--color-hermes-overlay);
+  color: var(--color-hermes-text);
+  font: 600 14px/1 var(--font-sans);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.intro__skip:hover {
+  border-color: var(--color-hermes-text);
+  background: rgb(242 242 242 / 0.16);
+}
+.intro__skip kbd {
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--color-hermes-secondary);
+  font: 600 11px/1 var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__sign {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .intro__stroke {
+    stroke-dashoffset: 0;
+  }
+}

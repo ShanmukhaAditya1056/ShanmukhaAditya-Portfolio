@@ -1,0 +1,571 @@
+/* About — blueprint sheet 02. Hermes palette only; matches the hero (Hero.css). */
+@property --ab-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.ab {
+  --ink: var(--color-hermes-text);
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --mx: -9999;
+  --my: -9999;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--color-hermes-primary);
+  border-top: 1px solid rgb(242 242 242 / 0.25);
+}
+/* drafting grid + a lens that brightens it around the cursor */
+.ab::before,
+.ab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(242 242 242 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.08) 1px, transparent 1px),
+    linear-gradient(rgb(242 242 242 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.035) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+.ab::after {
+  background-image:
+    linear-gradient(rgb(242 242 242 / 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.28) 1px, transparent 1px),
+    radial-gradient(circle, rgb(40 40 233 / 0.35), transparent 70%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+  -webkit-mask-image: radial-gradient(220px circle at calc(var(--mx) * 1px) calc(var(--my) * 1px), #000, transparent 75%);
+  mask-image: radial-gradient(220px circle at calc(var(--mx) * 1px) calc(var(--my) * 1px), #000, transparent 75%);
+}
+
+.ab__wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 11vh, 130px) clamp(20px, 6vw, 96px) clamp(64px, 9vh, 110px);
+}
+
+/* ---------- heading ---------- */
+.ab__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+}
+.ab__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 0.28em;
+  margin-top: 14px;
+  font-size: clamp(44px, 7vw, 112px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+.ab__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+.ab__char {
+  display: inline-block;
+}
+.ab__outline {
+  display: block;
+  height: 0.96em;
+  width: auto;
+  max-width: 100%;
+  overflow: visible;
+  margin-bottom: 0.04em;
+}
+.ab__outline text {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: 100px;
+  fill: var(--ink);
+  fill-opacity: 0.12;
+  stroke: var(--ink);
+  stroke-width: 1.6px;
+  stroke-dasharray: 1000;
+  paint-order: stroke;
+}
+.ab__rule {
+  height: 1px;
+  margin-top: 22px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 18px);
+  opacity: 0.6;
+}
+
+/* ---------- panels ---------- */
+.ab__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(18px, 2vw, 28px);
+  margin-top: clamp(28px, 4vh, 44px);
+}
+.ab__panel {
+  border: 1px solid rgb(242 242 242 / 0.35);
+  background: rgb(0 0 145 / 0.5);
+  backdrop-filter: blur(4px);
+  overflow: visible !important; /* corners sit on the frame */
+}
+.ab__panel-body,
+.ab__bar {
+  position: relative;
+  z-index: 1;
+}
+.ab__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgb(242 242 242 / 0.22);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ab__bar-meta {
+  opacity: 0.6;
+}
+.ab__panel-body {
+  padding: clamp(18px, 2.2vw, 30px);
+}
+.ab__corner {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--ink);
+}
+.ab__corner--tl {
+  left: -5px;
+  top: -5px;
+  border-width: 2px 0 0 2px;
+}
+.ab__corner--tr {
+  right: -5px;
+  top: -5px;
+  border-width: 2px 2px 0 0;
+}
+.ab__corner--bl {
+  left: -5px;
+  bottom: -5px;
+  border-width: 0 0 2px 2px;
+}
+.ab__corner--br {
+  right: -5px;
+  bottom: -5px;
+  border-width: 0 2px 2px 0;
+}
+
+/* Magic UI-style border beam travelling around the profile panel */
+.ab__panel--profile::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 2;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from var(--ab-angle), transparent 0 78%, rgb(40 40 233 / 0.9) 86%, var(--ink) 92%, transparent 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: ab-beam 7s linear infinite;
+}
+@keyframes ab-beam {
+  to {
+    --ab-angle: 360deg;
+  }
+}
+
+.ab__k {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.ab__h3 {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.ab__lead {
+  font-size: clamp(18px, 1.6vw, 22px);
+  line-height: 1.55;
+  font-weight: 500;
+}
+.ab__word {
+  transition: none;
+}
+.ab__body {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.65;
+  opacity: 0.82;
+}
+
+/* shadcn/ui tabs, re-skinned square */
+.ab__tabs {
+  margin-bottom: 20px;
+  gap: 0 !important;
+  border: 1px solid rgb(242 242 242 / 0.35);
+  width: fit-content;
+}
+.ab__tab {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid rgb(242 242 242 / 0.35) !important;
+  background: transparent !important;
+  padding: 8px 16px !important;
+  font: 500 12px var(--mono) !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+}
+.ab__tab:last-child {
+  border-right: 0 !important;
+}
+.ab__tab[data-state='active'] {
+  background: var(--ink) !important;
+  color: var(--color-hermes-secondary) !important;
+}
+.ab__tabpanel {
+  min-height: 250px;
+}
+.ab__tabpanel[data-state='active'] {
+  animation: ab-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ab-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.ab__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.ab__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.ab__btn svg,
+.ab__row-link svg {
+  width: 15px;
+  height: 15px;
+}
+.ab__btn--solid,
+.ab__btn:hover {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ab__btn--solid:hover {
+  background: transparent;
+  color: var(--ink);
+}
+.ab__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+.ab__tags li {
+  padding: 5px 10px;
+  border: 1px dashed rgb(242 242 242 / 0.5);
+  font: 400 12px var(--mono);
+}
+.ab__tags--focus {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(242 242 242 / 0.18);
+}
+.ab__approach {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.ab__approach li {
+  display: grid;
+  grid-template-columns: 36px auto;
+  gap: 2px 10px;
+}
+.ab__approach b {
+  font-size: 17px;
+}
+.ab__approach li > span:last-child {
+  grid-column: 2;
+  font-size: 14.5px;
+  opacity: 0.8;
+}
+
+/* ---------- B: holographic ID (styles in components/about/HoloID.css) ---------- */
+.ab__panel--id .ab__panel-body {
+  padding: 0;
+}
+
+/* ---------- C: evidence table ---------- */
+.ab__panel--table .ab__panel-body {
+  padding: 6px 0;
+}
+.ab__table {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 76px minmax(0, 1fr);
+  grid-template-areas:
+    'idx num main'
+    'idx num link';
+  gap: 4px 14px;
+  padding: 16px clamp(16px, 2vw, 26px);
+  border-bottom: 1px dashed rgb(242 242 242 / 0.22);
+}
+.ab__row:last-child {
+  border-bottom: 0;
+}
+.ab__row-hl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: rgb(242 242 242 / 0.08);
+  border-left: 2px solid var(--ink);
+}
+.ab__row > *:not(.ab__row-hl) {
+  position: relative;
+  z-index: 1;
+}
+.ab__idx {
+  grid-area: idx;
+  font: 500 11px var(--mono);
+  opacity: 0.6;
+  padding-top: 8px;
+}
+.ab__num {
+  grid-area: num;
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.ab__row-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ab__row-main b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.ab__row-main b svg {
+  width: 16px;
+  height: 16px;
+}
+.ab__row-main > span {
+  font-size: 13.5px;
+  line-height: 1.5;
+  opacity: 0.78;
+}
+.ab__row-link {
+  grid-area: link;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px dashed rgb(242 242 242 / 0.5);
+}
+.ab__row-link:hover {
+  border-bottom-style: solid;
+}
+
+/* ---------- D: path (tracing beam) ---------- */
+.ab__path {
+  position: relative;
+  padding-left: 46px;
+}
+.ab__beam {
+  position: absolute;
+  left: 15px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: rgb(242 242 242 / 0.18);
+}
+.ab__beam-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  background: linear-gradient(180deg, var(--color-hermes-tertiary), var(--ink));
+  box-shadow: 0 0 12px rgb(242 242 242 / 0.7);
+}
+.ab__steps {
+  display: grid;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ab__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.45;
+  transition: opacity 0.5s;
+}
+.ab__step b {
+  font-size: 17px;
+  line-height: 1.3;
+}
+.ab__step > span:last-child {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.ab__node {
+  position: absolute;
+  left: -46px;
+  top: -2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(242 242 242 / 0.5);
+  background: var(--color-hermes-secondary);
+  transition:
+    background-color 0.4s,
+    color 0.4s,
+    box-shadow 0.4s;
+}
+.ab__node svg {
+  width: 15px;
+  height: 15px;
+}
+.ab__step.is-lit {
+  opacity: 1;
+}
+.ab__step.is-lit .ab__node {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+  box-shadow: 0 0 0 5px rgb(242 242 242 / 0.15);
+}
+
+/* ---------- narrow ---------- */
+@media (max-width: 899px) {
+  .ab__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ab__tabpanel {
+    min-height: 0;
+  }
+  .ab__row {
+    grid-template-columns: 34px 58px minmax(0, 1fr);
+  }
+  .ab__num {
+    font-size: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab__panel--profile::after {
+    animation: none;
+  }
+  .ab__tabpanel[data-state='active'] {
+    animation: none;
+  }
+  .ab__step {
+    opacity: 1;
+  }
+}
+
+/* Path panel matches the evidence panel's height: steps spread along the beam */
+@media (min-width: 900px) {
+  .ab__panel--path {
+    display: flex;
+    flex-direction: column;
+  }
+  .ab__panel--path .ab__panel-body {
+    flex: 1;
+    display: flex;
+  }
+  .ab__panel--path .ab__path {
+    flex: 1;
+    display: flex;
+  }
+  .ab__panel--path .ab__steps {
+    flex: 1;
+    align-content: space-between;
+    padding: 6px 0;
+  }
+}
+
+/* Halftone figure (HalftoneFigure.jsx): faint dot drawing behind a sheet's content, fading into the paper */
+.ht {
+  position: absolute;
+  top: 0;
+  z-index: 0;
+  width: var(--ht-w, 42%);
+  height: min(680px, 86vh, 100%);
+  pointer-events: none;
+  opacity: 0.42;
+}
+.ht--right {
+  right: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+.ht--left {
+  left: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+.ht canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 899px) {
+  .ht {
+    width: 92%;
+    height: min(480px, 60vh, 100%);
+    opacity: 0.24;
+  }
+}

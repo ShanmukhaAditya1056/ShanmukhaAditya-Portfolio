@@ -1,0 +1,304 @@
+/* Footer — the title block of the drawing set. Grid + cursor lens come from About.css (.ab). Hermes palette only. */
+.ft {
+  z-index: 20;
+}
+.ft__wrap {
+  padding-top: clamp(56px, 8vh, 90px);
+  padding-bottom: clamp(28px, 4vh, 44px);
+}
+
+/* signature + closing line */
+.ft__sign {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px 48px;
+}
+.ft__sig {
+  width: min(560px, 100%);
+  height: auto;
+  filter: brightness(0) invert(0.95); /* gold PNG → #F2F2F2 ink */
+  /* inks in left → right when the footer arrives */
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 240% 100%;
+  mask-size: 240% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    -webkit-mask-position 2.2s cubic-bezier(0.5, 0, 0.2, 1),
+    mask-position 2.2s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.ft.is-in .ft__sig {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+.ft__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
+}
+.ft__line {
+  font-size: clamp(22px, 2.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.ft__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 16px;
+  margin-top: 6px;
+  border: 1px solid var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ft__btn svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.25s;
+}
+.ft__btn--solid {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ft__btn--solid:hover,
+.ft__btn--solid:focus-visible {
+  background: transparent;
+  color: var(--ink);
+}
+.ft__btn:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* the title block */
+.ft__block {
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr 1fr 1fr;
+  margin-top: clamp(32px, 5vh, 56px);
+  border: 1.5px solid var(--ink);
+  background: rgb(0 0 145 / 0.55);
+}
+.ft__cell {
+  padding: 16px 18px 18px;
+  border-right: 1px solid rgb(242 242 242 / 0.4);
+  transition: background-color 0.25s;
+}
+.ft__cell:nth-child(4) {
+  border-right: 0;
+}
+.ft__cell:hover {
+  background: rgb(242 242 242 / 0.05);
+}
+.ft__k {
+  display: block;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.16em;
+  opacity: 0.65;
+}
+.ft__id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ft__id b {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+}
+.ft__id span {
+  font: 500 11.5px var(--mono);
+  letter-spacing: 0.06em;
+  opacity: 0.75;
+}
+
+.ft__index,
+.ft__links {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ft__index {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+.ft__index a,
+.ft__links a,
+.ft__links button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  transition: transform 0.2s;
+}
+.ft__index a em {
+  font: normal 500 11px var(--mono);
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.ft__index a::after,
+.ft__links a::after,
+.ft__links button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ft__index a:hover::after,
+.ft__index a:focus-visible::after,
+.ft__links a:hover::after,
+.ft__links a:focus-visible::after,
+.ft__links button:hover::after,
+.ft__links button:focus-visible::after {
+  transform: scaleX(1);
+}
+.ft__index a:hover,
+.ft__links a:hover,
+.ft__links button:hover {
+  transform: translateX(3px);
+}
+.ft__index a.is-on em {
+  opacity: 1;
+}
+.ft__index a.is-on::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  background: var(--ink);
+}
+.ft__links svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.7;
+}
+
+.ft__row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  border-top: 1px solid rgb(242 242 242 / 0.4);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.14em;
+}
+.ft__row > span {
+  display: flex;
+  align-items: center;
+  padding: 12px 18px;
+  border-right: 1px solid rgb(242 242 242 / 0.4);
+}
+.ft__top {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  padding: 6px 14px 6px 8px;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.14em;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.ft__top svg {
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+.ft__top > svg + svg {
+  position: absolute;
+  left: 17px;
+  width: 16px;
+  height: 16px;
+  transform: none;
+  transition: transform 0.25s;
+}
+.ft__top-track,
+.ft__top-fill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.ft__top-track {
+  stroke-opacity: 0.25;
+}
+.ft__top-fill {
+  stroke-dasharray: 100;
+  stroke-dashoffset: calc(100 - var(--k, 0) * 100);
+}
+.ft__top:hover,
+.ft__top:focus-visible {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.ft__top:hover .ft__top-track,
+.ft__top:hover .ft__top-fill,
+.ft__top:focus-visible .ft__top-track,
+.ft__top:focus-visible .ft__top-fill {
+  stroke: var(--color-hermes-secondary);
+}
+.ft__top:hover > svg + svg {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1000px) {
+  .ft__block {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ft__cell:nth-child(2) {
+    border-right: 0;
+  }
+  .ft__cell:nth-child(-n + 2) {
+    border-bottom: 1px solid rgb(242 242 242 / 0.4);
+  }
+}
+@media (max-width: 640px) {
+  .ft__sign {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ft__block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ft__cell {
+    border-right: 0;
+    border-bottom: 1px solid rgb(242 242 242 / 0.4);
+  }
+  .ft__row > span:nth-child(2),
+  .ft__row > span:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft__sig {
+    -webkit-mask-image: none;
+    mask-image: none;
+    transition: none;
+  }
+}

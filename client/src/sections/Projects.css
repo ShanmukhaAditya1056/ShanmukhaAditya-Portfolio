@@ -1,0 +1,534 @@
+/* Project media (screenshot / interface preview) used by ProjectMedia inside the plan-chest sheets. */
+.project-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 80% 0%, rgb(242 242 242 / 0.1), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(242 242 242 / 0.08), transparent 45%),
+    #000091;
+  border-bottom: 1px solid rgb(242 242 242 / 0.15);
+}
+.project-media--preview {
+  background-image:
+    linear-gradient(rgb(242 242 242 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 80% 0%, rgb(242 242 242 / 0.1), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(242 242 242 / 0.08), transparent 45%);
+  background-size:
+    22px 22px,
+    22px 22px,
+    auto,
+    auto;
+  background-color: #000091;
+}
+.project-media img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-media__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: rgb(0 0 145 / 0.82);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* MuleGraph Transfer Explorer: money flowing along highlighted edges */
+.tx-flow {
+  stroke-dasharray: 7 6;
+  animation: tx-dash 0.9s linear infinite;
+}
+@keyframes tx-dash {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-media img {
+    transition: none;
+  }
+  .tx-flow {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* ======================================================================
+   Sheet 05 — the drawing set (plan chest). Panels/heading come from About.css (.ab*).
+   Hermes palette only.
+   ====================================================================== */
+.pj__filter {
+  display: flex !important;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin-top: 22px;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 0 !important;
+  border: 1px solid rgb(242 242 242 / 0.35);
+  background: none !important;
+}
+.pj__filter-item {
+  gap: 8px;
+  border-radius: 0 !important;
+  border-right: 1px solid rgb(242 242 242 / 0.35) !important;
+  padding: 9px 16px !important;
+  font: 500 12px var(--mono) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+}
+.pj__filter-item:last-child {
+  border-right: 0 !important;
+}
+.pj__filter-item[data-state='on'] {
+  background: var(--ink) !important;
+  color: var(--color-hermes-secondary) !important;
+}
+.pj__count {
+  font-size: 10px;
+  opacity: 0.6;
+}
+
+.pj__chest {
+  margin-top: clamp(24px, 3.5vh, 40px);
+}
+/* desktop: the chest reaches past the heading column so the fanned sheets have room */
+@media (min-width: 900px) {
+  .pj__chest {
+    margin-inline: calc(-1 * clamp(0px, 3.9vw, 56px));
+  }
+}
+.pj__chest .ab__bar {
+  position: relative;
+  z-index: 30;
+}
+
+/* drawer index tabs */
+.pj__tabs {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid rgb(242 242 242 / 0.22);
+  scrollbar-width: none;
+}
+.pj__tab {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1 0 auto;
+  padding: 12px 18px;
+  border-right: 1px dashed rgb(242 242 242 / 0.22);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.06em;
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.pj__tab:last-child {
+  border-right: 0;
+}
+.pj__tab b {
+  font-weight: 600;
+  opacity: 0.6;
+}
+.pj__tab:hover,
+.pj__tab:focus-visible {
+  background: rgb(242 242 242 / 0.08);
+}
+.pj__tab.is-on {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.pj__tab.is-on b {
+  opacity: 1;
+}
+
+/* the deck: every sheet shares one grid cell; position comes from --d (offset from the front sheet) */
+.pj__deck {
+  --step: clamp(40px, 6vw, 90px);
+  --drag: 0px;
+  --drag-r: 0deg;
+  position: relative;
+  display: grid;
+  padding: clamp(40px, 5vw, 72px) 0 clamp(60px, 6.5vw, 96px);
+  overflow: hidden;
+  touch-action: pan-y;
+  outline: none;
+  cursor: grab;
+  user-select: none;
+}
+.pj__deck.is-dragging {
+  cursor: grabbing;
+}
+.pj__deck:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.pj__sheet {
+  --follow: 0.4;
+  --lift: 0;
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: min(900px, 74%);
+  perspective: 1600px;
+  cursor: pointer;
+  transform: translateX(calc(var(--d) * var(--step) + var(--drag) * var(--follow) + var(--lift) * var(--sgn, 0) * var(--step) * 0.8)) translateY(calc(var(--ad) * 16px - var(--lift) * 36px))
+    rotate(calc(var(--d) * var(--fan, 3.2deg) + var(--drag-r))) scale(calc(1 - var(--ad) * 0.07));
+  filter: brightness(calc(1 - var(--ad) * 0.16));
+  transition:
+    transform 0.65s cubic-bezier(0.2, 0.85, 0.2, 1),
+    filter 0.4s,
+    opacity 0.4s;
+  animation: pj-deal 0.55s cubic-bezier(0.2, 0.85, 0.2, 1) both;
+}
+.pj__sheet.is-on {
+  --follow: 1;
+  cursor: default;
+  /* floats above the drawer: soft shadow + a slow bob (the bob uses `translate`, after the deal-in) */
+  filter: brightness(1) drop-shadow(0 28px 36px rgb(0 0 145 / 0.65));
+  animation:
+    pj-deal 0.55s cubic-bezier(0.2, 0.85, 0.2, 1) both,
+    pj-float 6s ease-in-out 0.6s infinite;
+}
+@keyframes pj-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+.pj__sheet.is-peek:not(.is-on),
+.pj__sheet:not(.is-on):hover {
+  --lift: 1;
+  filter: brightness(1);
+}
+.pj__sheet.is-far {
+  opacity: 0;
+  pointer-events: none;
+}
+.pj__deck.is-dragging .pj__sheet {
+  transition: none;
+}
+/* only the front sheet's controls take pointer input */
+.pj__sheet:not(.is-on) .pj__tilt {
+  pointer-events: none;
+}
+@keyframes pj-deal {
+  from {
+    translate: 0 60px;
+    opacity: 0;
+  }
+}
+
+.pj__tilt {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background-color: #0000a8;
+  background-image:
+    linear-gradient(rgb(242 242 242 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow: 0 34px 70px -24px #00004d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pj__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), rgb(242 242 242 / 0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pj__sheet.is-on:hover .pj__glare {
+  opacity: 1;
+}
+
+/* left: the drawing */
+.pj__art {
+  position: relative;
+  display: grid;
+  align-content: center;
+  padding: 44px clamp(18px, 2.4vw, 30px) 48px;
+  border-right: 1px solid rgb(242 242 242 / 0.3);
+}
+.pj__no,
+.pj__scale {
+  position: absolute;
+  top: 14px;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.14em;
+}
+.pj__no {
+  left: 16px;
+}
+.pj__scale {
+  right: 16px;
+  opacity: 0.6;
+}
+.pj__media {
+  position: relative;
+  border: 1px solid rgb(242 242 242 / 0.35);
+}
+.pj__media .project-media {
+  border-bottom: 0;
+}
+.pj__pen {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: 0;
+  width: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 14px 2px rgb(242 242 242 / 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+.pj__dim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+}
+.pj__dim::before,
+.pj__dim::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgb(242 242 242 / 0.5);
+}
+.pj__stamp {
+  position: absolute;
+  left: 20px;
+  bottom: 14px;
+  padding: 3px 9px;
+  border: 2px solid var(--ink);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.16em;
+  transform: rotate(-10deg);
+  filter: url(#ex-ink);
+}
+
+/* right: the notes + title block */
+.pj__info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(22px, 2.6vw, 32px);
+}
+.pj__title {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pj__desc {
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+.pj__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pj__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
+}
+.pj__btn svg {
+  width: 15px;
+  height: 15px;
+}
+.pj__btn:hover:not(:disabled),
+.pj__btn:focus-visible {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.pj__btn--solid {
+  background: var(--ink);
+  color: var(--color-hermes-secondary);
+}
+.pj__btn--solid:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+.pj__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pj__tb {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: auto 0 0;
+  border: 1px solid rgb(242 242 242 / 0.4);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.12em;
+}
+.pj__tb > div {
+  padding: 7px 10px;
+  border-right: 1px solid rgb(242 242 242 / 0.4);
+}
+.pj__tb > div:last-child {
+  border-right: 0;
+}
+.pj__tb dt {
+  opacity: 0.65;
+}
+.pj__tb dd {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* the front sheet re-plots its drawing and the stamp lands */
+.pj__sheet.is-on .pj__media .project-media {
+  animation: pj-plot 0.9s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+.pj__sheet.is-on .pj__pen {
+  animation: pj-pen 0.9s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.pj__sheet.is-on .pj__stamp {
+  animation: pj-stamp 0.5s 0.65s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes pj-plot {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes pj-pen {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  90% {
+    left: 100%;
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes pj-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) scale(2.2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-10deg) scale(1);
+  }
+}
+
+.pj__empty {
+  grid-area: 1 / 1;
+  justify-self: center;
+  padding: 60px 0;
+  font: 500 13px var(--mono);
+  opacity: 0.7;
+}
+
+/* footer nav */
+.pj__nav {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(14px, 2vw, 24px);
+  border-top: 1px solid rgb(242 242 242 / 0.22);
+}
+.pj__progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+}
+.pj__dots {
+  display: flex;
+  gap: 6px;
+}
+.pj__dots i {
+  width: 34px;
+  height: 4px;
+  background: rgb(242 242 242 / 0.22);
+  transition: background-color 0.3s;
+}
+.pj__dots i.is-past {
+  background: rgb(242 242 242 / 0.55);
+}
+.pj__dots i.is-on {
+  background: var(--ink);
+}
+
+@media (max-width: 899px) {
+  .pj__deck {
+    --step: 16px;
+    --fan: 1deg; /* tall phone sheets: a small fan keeps their corners inside the chest */
+  }
+  .pj__sheet {
+    width: calc(100% - 64px);
+  }
+  .pj__tilt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pj__art {
+    border-right: 0;
+    border-bottom: 1px solid rgb(242 242 242 / 0.3);
+  }
+  .pj__dots i {
+    width: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj__sheet,
+  .pj__sheet.is-on,
+  .pj__tilt {
+    transition: none;
+    animation: none;
+  }
+  .pj__sheet.is-on .pj__media .project-media,
+  .pj__sheet.is-on .pj__pen,
+  .pj__sheet.is-on .pj__stamp {
+    animation: none;
+  }
+}

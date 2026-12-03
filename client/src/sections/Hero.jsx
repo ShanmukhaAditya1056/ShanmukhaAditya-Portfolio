@@ -1,230 +1,463 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, Send } from 'lucide-react';
-import Page from '../components/Page.jsx';
-import { profile } from '../data/profile.js';
-import useTypeSequence from '../hooks/useTypeSequence.js';
-import { box, u, useReducedMotion } from '../lib/u.js';
+import { useLayoutEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { animate as anime, stagger as aStagger } from 'animejs';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ArrowRight, Send, FileText } from 'lucide-react';
+import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
+import { profile, skillGroups } from '../data/profile.js';
+import { createBlueprintGrid } from '../lib/blueprintGrid.js';
+import './Hero.css';
 
-const ROLES = profile.roles.join(' · ');
+gsap.registerPlugin(ScrollTrigger);
 
-// Typed in this order: name → roles → intro.
-// ~3s in total: name 0.7s → roles 0.9s → intro 1.0s (plus short pauses).
-const SEGMENTS = [
-  { key: 'name', text: profile.name, speed: 45, pause: 250 },
-  { key: 'roles', text: ROLES, speed: 18, pause: 200 },
-  { key: 'intro', text: profile.intro, speed: 8, pause: 0 },
+const FIRST = 'SHANMUKHA';
+const ROLES = profile.roles;
+const TICKER = skillGroups.flatMap((g) => g.skills);
+
+/** Spec callouts around the portrait. `at` = anchor in the figure's 100×124 drawing space, `chip` = label box in % of the figure. */
+const CALLOUTS = [
+  { k: 'FRONTEND', v: 'React · Tailwind · JS', path: 'M55 8 L66 4 H76', chip: { left: '76%', top: '1%' } },
+  { k: 'SECURITY', v: 'JWT · RBAC · Wireshark', path: 'M61 45 L71 30 H79', chip: { left: '79%', top: '21%' } },
+  { k: 'BACKEND', v: 'Node · Express · REST', path: 'M68 62 L73 57 H79', chip: { left: '79%', top: '43%' } },
+  { k: 'DATA', v: 'MongoDB · SQL', path: 'M33 92 L24 70 H18', chip: { right: '82%', top: '53%' } },
 ];
 
-function Caret({ show, size }) {
-  return <span aria-hidden="true" className={`caret ${show ? '' : 'invisible'}`} style={{ height: size }} />;
+const TERMINAL = [
+  '$ whoami',
+  `> ${profile.name.toLowerCase().replace(' ', '-')} · full-stack developer`,
+  '$ ls ./stack',
+  '> react  node  express  mongodb  tailwind  linux',
+  '$ sudo nmap -sV portfolio.local',
+  '> 443/tcp  open  https  (secure · fast · accessible)',
+  '$ cat mission.txt',
+  '> fast, secure, beautiful web experiences.',
+];
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#$%&*+=';
+
+/** Decode effect (Magic UI "hyper text" style): random glyphs settle into `text` left to right. */
+function decode(el, text, duration = 0.7) {
+  const o = { p: 0 };
+  return gsap.to(o, {
+    p: 1,
+    duration,
+    ease: 'none',
+    onUpdate: () => {
+      const n = Math.floor(o.p * text.length);
+      el.textContent = [...text].map((ch, i) => (i < n || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+    },
+    onComplete: () => {
+      el.textContent = text;
+    },
+  });
 }
 
-function Buttons({ done, scaled }) {
-  const radius = scaled ? u(12) : 12;
-  const pad = scaled ? `${u(12)} ${u(22)}` : '12px 20px';
-  const base = scaled ? { fontSize: u(16), lineHeight: u(22), padding: pad, borderRadius: radius } : { fontSize: 15, padding: pad, borderRadius: radius };
-  const icon = scaled ? { width: u(17), height: u(17) } : { width: 16, height: 16 };
+/** Types the terminal script line by line, keeps the last 5 lines, then loops. Returns a cancel function. */
+function runTerminal(el) {
+  let timer;
+  let lines = [];
+  let li = 0;
+  let ci = 0;
+  const render = (partial) => {
+    const all = [...lines, partial].filter((l) => l != null).slice(-5);
+    el.replaceChildren(
+      ...all.map((l) => {
+        const row = document.createElement('div');
+        row.className = l.startsWith('$') ? 'bp__cmd' : 'bp__out';
+        row.textContent = l;
+        return row;
+      })
+    );
+  };
+  const tick = () => {
+    if (li >= TERMINAL.length) {
+      timer = setTimeout(() => {
+        lines = [];
+        li = 0;
+        tick();
+      }, 3200);
+      return;
+    }
+    const line = TERMINAL[li];
+    if (line.startsWith('>')) {
+      lines.push(line); // output appears at once
+      render(null);
+      li++;
+      timer = setTimeout(tick, 650);
+      return;
+    }
+    ci++;
+    render(line.slice(0, ci));
+    if (ci >= line.length) {
+      lines.push(line);
+      li++;
+      ci = 0;
+      timer = setTimeout(tick, 320);
+    } else timer = setTimeout(tick, 45 + Math.random() * 50);
+  };
+  tick();
+  return () => clearTimeout(timer);
+}
+
+/** Magnetic wrapper (Motion springs): the button leans toward a mouse cursor. */
+function Magnetic({ children }) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const spring = { stiffness: 260, damping: 18, mass: 0.4 };
+  const sx = useSpring(x, spring);
+  const sy = useSpring(y, spring);
   return (
-    <div
-      className={`flex flex-wrap transition-opacity duration-400 ${done ? 'opacity-100' : 'opacity-0'}`}
-      style={scaled ? { gap: u(14) } : { gap: 10 }}
+    <motion.span
+      className="bp__mag"
+      style={{ x: sx, y: sy }}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = e.currentTarget.getBoundingClientRect();
+        x.set((e.clientX - r.left - r.width / 2) * 0.3);
+        y.set((e.clientY - r.top - r.height / 2) * 0.4);
+      }}
+      onPointerLeave={() => {
+        x.set(0);
+        y.set(0);
+      }}
     >
-      <a href="#projects" className="btn-cyan" style={base}>
-        View Projects <ArrowRight style={icon} aria-hidden="true" />
-      </a>
-      <a href="#contact" className="btn-glass" style={base}>
-        Contact Me <Send style={icon} aria-hidden="true" />
-      </a>
-    </div>
+      {children}
+    </motion.span>
   );
 }
 
 /**
- * "Perseverance · Conquer · Mastery" exactly where they sit on the Canva page (canvas units).
- * Rendered before the portrait so the face overlaps "Conquer", as in the design.
- * `run` remounts the group so the clarify animation replays with the typewriter.
+ * Blueprint hero. Layers: OGL grid (z0) → portrait figure with drafting overlay (z1) → copy (z2) → crosshair (z3).
+ * Entrance (GSAP timeline + Anime.js counters) waits for the intro curtain to roll away.
+ * prefers-reduced-motion: everything is shown in its final state, nothing loops.
  */
-// Curved "Conquer" arching over the portrait, as on the Canva page (box measured from the editor).
-const CONQUER_BOX = box(525, 150, 477, 205);
-const ARC = 'M 12 186 Q 238.5 -10 465 186'; // apex ≈ y 88 in the 477×205 viewBox
-
-/**
- * "Conquer" on an SVG arc. `outline` renders the wireframe duplicate that sits in front of the portrait.
- * The <text> is aria-hidden for the outline copy so the word is announced once.
- */
-function ConquerArc({ outline = false, className = '', style }) {
-  const id = outline ? 'conquer-path-outline' : 'conquer-path';
-  return (
-    <svg
-      viewBox="0 0 477 205"
-      aria-hidden={outline ? 'true' : undefined}
-      role={outline ? undefined : 'img'}
-      aria-label={outline ? undefined : 'Conquer'}
-      className={`conquer-arc ${outline ? 'conquer-arc--outline' : 'conquer-arc--fill'} ${className}`}
-      style={style}
-    >
-      <defs>
-        <path id={id} d={ARC} />
-      </defs>
-      <text fontSize="96" textAnchor="middle">
-        <textPath href={`#${id}`} startOffset="50%">
-          Conquer
-        </textPath>
-      </text>
-    </svg>
-  );
-}
-
-function Mantra({ run, scaled }) {
-  if (scaled) {
-    return (
-      <div key={run} className="mantra-layer" style={box(0, 0, 1366, 768)}>
-        <span className="mantra__side mantra__side--l" style={{ ...box(54, 402), fontSize: u(29.3), lineHeight: u(41) }}>
-          Perseverance
-        </span>
-        <ConquerArc style={CONQUER_BOX} />
-        <span className="mantra__side mantra__side--r text-center" style={{ ...box(1218, 402, 117), fontSize: u(29.3), lineHeight: u(41) }}>
-          Mastery
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div key={run} className="mantra-layer inset-0">
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2">
-        <span className="mantra__side mantra__side--l text-[12px]">Perseverance</span>
-        <ConquerArc className="shrink-0" style={{ position: 'relative', width: 200, height: 86 }} />
-        <span className="mantra__side mantra__side--r text-[12px]">Mastery</span>
-      </div>
-    </div>
-  );
-}
-
-/** Foreground wireframe of "Conquer" (z-3): where the letters meet the hair, a faint outline traces across. */
-function ConquerOutline({ run, scaled }) {
-  if (scaled) return <ConquerArc key={run} outline style={CONQUER_BOX} />;
-  return (
-    <div key={run} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[3] flex items-center justify-between gap-2">
-      <span className="invisible text-[12px]">Perseverance</span>
-      <ConquerArc outline className="shrink-0" style={{ position: 'relative', width: 200, height: 86 }} />
-      <span className="invisible text-[12px]">Mastery</span>
-    </div>
-  );
-}
-
-/** Increments each time the hero scrolls back into view, so the typing replays. */
-function useReplayOnReturn(sectionId) {
-  const [run, setRun] = useState(0);
-  useEffect(() => {
-    const el = document.getElementById(sectionId);
-    if (!el) return undefined;
-    let wasAway = false;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) wasAway = true;
-        else if (wasAway) {
-          wasAway = false;
-          setRun((r) => r + 1);
-        }
-      },
-      { threshold: 0.55 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [sectionId]);
-  return run;
-}
-
 export default function Hero() {
-  const reduced = useReducedMotion();
-  const run = useReplayOnReturn('home');
-  const { typed, activeKey, done } = useTypeSequence(SEGMENTS, !reduced, run);
+  const root = useRef(null);
 
-  const desktop = (
-    <>
-      <Mantra run={run} scaled />
+  useLayoutEffect(() => {
+    const el = root.current;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const q = gsap.utils.selector(el);
+    const grid = createBlueprintGrid(el, { reducedMotion: reduced });
+    if (grid) el.classList.add('has-gl');
+    const cleanups = [];
 
-      {/* Portrait: same spot as on the Canva page (painted above the mantra) */}
-      <img
-        src={profile.portrait}
-        alt={`Portrait of ${profile.name}`}
-        width="1127"
-        height="1396"
-        fetchpriority="high"
-        className="fade-up portrait-fade object-contain"
-        style={{ ...box(555, 249, 410, 508), '--to': 0.57, zIndex: 2 }}
-      />
-      <ConquerOutline run={run} scaled />
+    // Live local time in the title block
+    const clock = q('[data-clock]')[0];
+    const setTime = () => {
+      if (clock) clock.textContent = new Date().toLocaleTimeString('en-GB');
+    };
+    setTime();
+    const clockId = setInterval(setTime, 1000);
+    cleanups.push(() => clearInterval(clockId));
 
-      {/* Dark scrim so the text block reads over the flowers */}
-      <div aria-hidden="true" className="scrim" style={{ ...box(0, 430, 820, 338), zIndex: 3 }} />
+    // Real figure size → dimension labels
+    const fig = q('.bp__figure')[0];
+    const dims = () => ({ w: Math.round(fig.offsetWidth), h: Math.round(fig.offsetHeight) });
+    const pad = (n) => String(n).padStart(4, '0');
 
-      <h1
-        aria-label={profile.name}
-        className="whitespace-nowrap font-bold text-white"
-        style={{ ...box(78, 492, 700), fontSize: u(56), lineHeight: 1, zIndex: 3 }}
-      >
-        {typed.name}
-        <Caret show={activeKey === 'name'} size={u(50)} />
-      </h1>
+    if (reduced) {
+      const { w, h } = dims();
+      q('[data-dim="w"]')[0].textContent = `W ${pad(w)} PX`;
+      q('[data-dim="h"]')[0].textContent = `H ${pad(h)} PX`;
+      q('.bp__term-body')[0].replaceChildren(
+        ...TERMINAL.slice(-4).map((l) => Object.assign(document.createElement('div'), { className: l.startsWith('$') ? 'bp__cmd' : 'bp__out', textContent: l }))
+      );
+      return () => {
+        cleanups.forEach((f) => f());
+        grid?.destroy();
+      };
+    }
 
-      <p
-        className="whitespace-nowrap font-semibold uppercase text-linen"
-        style={{ ...box(78, 566, 700), fontSize: u(15.5), lineHeight: u(22), letterSpacing: u(2.2), minHeight: u(22), zIndex: 3 }}
-      >
-        {typed.roles}
-        <Caret show={activeKey === 'roles'} size={u(14)} />
-      </p>
+    let started = false;
+    const ctx = gsap.context(() => {
+      // Hidden until the entrance plays (set before first paint by useLayoutEffect)
+      gsap.set(q('.bp__char'), { yPercent: 110 });
+      gsap.set(q('.bp__outline text'), { strokeDashoffset: 1000, fillOpacity: 0 });
+      gsap.set(q('.bp__tag, .bp__roles, .bp__term, .bp__ctas, .bp__chips-m, .bp__titleblock, .bp__scroll, .bp__ticker, .bp__status, .bp__dim-label'), { autoAlpha: 0 });
+      gsap.set(q('.bp__scan'), { clipPath: 'inset(0% 0% 100% 0%)' });
+      gsap.set(q('.bp__ln'), { strokeDashoffset: 1 });
+      gsap.set(q('.bp__chip'), { autoAlpha: 0, scale: 0.85, transformOrigin: '0% 50%' });
+      gsap.set(q('.bp__reticle'), { autoAlpha: 0, scale: 1.6, transformOrigin: '50% 50%' });
+    }, el);
 
-      <p className="text-left text-white" style={{ ...box(78, 600, 580), fontSize: u(18), lineHeight: u(26), zIndex: 3 }}>
-        {typed.intro}
-        <Caret show={activeKey === 'intro'} size={u(17)} />
-      </p>
+    const play = () => {
+      if (started) return;
+      started = true;
+      ctx.add(() => {
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        if (grid) tl.to(grid.uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' }, 0);
+        tl.set(q('.bp__tag'), { autoAlpha: 1 }, 0.1)
+          .add(decode(q('.bp__tag')[0], q('.bp__tag')[0].dataset.text, 0.9), 0.1)
+          .to(q('.bp__char'), { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.045 }, 0.2)
+          .to(q('.bp__outline text'), { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 0.45)
+          .to(q('.bp__outline text'), { fillOpacity: 0.12, duration: 0.6 }, 1.9)
+          // security scan reveals the portrait, the laser rides the edge
+          .to(q('.bp__scan'), { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power2.inOut' }, 0.5)
+          .fromTo(q('.bp__laser'), { top: '0%', autoAlpha: 1 }, { top: '100%', duration: 1.5, ease: 'power2.inOut' }, 0.5)
+          .to(q('.bp__laser'), { autoAlpha: 0, duration: 0.3 }, 2)
+          .to(q('.bp__ln'), { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.08 }, 0.9)
+          .to(q('.bp__reticle'), { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'back.out(1.6)' }, 1.3)
+          .set(q('.bp__dim-label'), { autoAlpha: 1 }, 1.3)
+          .call(() => {
+            const { w, h } = dims();
+            const n = { w: 0, h: 0 };
+            // Anime.js counters for the dimension labels
+            anime(n, {
+              w,
+              h,
+              duration: 1400,
+              ease: 'outExpo',
+              onUpdate: () => {
+                q('[data-dim="w"]')[0].textContent = `W ${pad(Math.round(n.w))} PX`;
+                q('[data-dim="h"]')[0].textContent = `H ${pad(Math.round(n.h))} PX`;
+              },
+            });
+          }, null, 1.3)
+          .to(q('.bp__chip'), { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.16 }, 1.7)
+          .to(q('.bp__roles, .bp__term'), { autoAlpha: 1, duration: 0.7, stagger: 0.12 }, 1.0)
+          .fromTo(q('.bp__ctas, .bp__chips-m'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 1.25)
+          .to(q('.bp__titleblock, .bp__scroll, .bp__ticker'), { autoAlpha: 1, duration: 0.8, stagger: 0.1 }, 1.6)
+          .set(q('.bp__status'), { autoAlpha: 1 }, 2)
+          .add(decode(q('.bp__status-v')[0], 'IDENTITY VERIFIED', 0.8), 2)
+          .call(() => cleanups.push(runTerminal(q('.bp__term-body')[0])), null, 1.2);
 
-      <div style={{ ...box(78, 692, 700), zIndex: 3 }}>
-        <Buttons done={done} scaled />
-      </div>
-    </>
-  );
+        // Pulsing anchor pins (Anime.js)
+        const pins = anime(q('.bp__pin-ring'), { scale: [1, 2.6], opacity: [0.9, 0], duration: 1800, delay: aStagger(260), loop: true, ease: 'outQuad' });
+        cleanups.push(() => pins.revert());
 
-  const mobile = (
-    <>
-      <div className="relative">
-        <Mantra run={run} />
-        <img
-          src={profile.portrait}
-          alt={`Portrait of ${profile.name}`}
-          width="1127"
-          height="1396"
-          fetchpriority="high"
-          className="fade-up portrait-fade relative z-[2] mx-auto -mb-2 mt-[72px] w-[62%] max-w-[300px] object-contain"
-          style={{ '--to': 0.57 }}
-        />
-        <ConquerOutline run={run} />
-      </div>
-      <div className="scrim-m -mx-4 px-4 pb-6 pt-8">
-        <h1 aria-label={profile.name} className="min-h-[84px] text-[40px] font-bold leading-[1.05] text-white">
-          {typed.name}
-          <Caret show={activeKey === 'name'} size="34px" />
-        </h1>
-        <p className="mt-4 min-h-[40px] text-[12.5px] font-semibold uppercase leading-[1.5] tracking-[0.12em] text-linen">
-          {typed.roles}
-          <Caret show={activeKey === 'roles'} size="12px" />
-        </p>
-        <p className="mt-4 min-h-[96px] text-[17px] leading-[1.45] text-white">
-          {typed.intro}
-          <Caret show={activeKey === 'intro'} size="16px" />
-        </p>
-        <div className="mt-6">
-          <Buttons done={done} />
-        </div>
-      </div>
-    </>
-  );
+        // Roles: decode to the next one every few seconds
+        const roleEl = q('.bp__role')[0];
+        let ri = 0;
+        const roleId = setInterval(() => {
+          ri = (ri + 1) % ROLES.length;
+          decode(roleEl, ROLES[ri], 0.6);
+        }, 2800);
+        cleanups.push(() => clearInterval(roleId));
+
+        // Periodic re-scan of the portrait
+        gsap.timeline({ repeat: -1, repeatDelay: 6, delay: 5 })
+          .fromTo(q('.bp__laser'), { top: '0%', autoAlpha: 0 }, { top: '100%', autoAlpha: 1, duration: 1.6, ease: 'sine.inOut' })
+          .to(q('.bp__laser'), { autoAlpha: 0, duration: 0.3 });
+
+        // Scroll: layers drift apart as the hero leaves
+        gsap.to(q('.bp__figure'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.to(q('.bp__copy'), { yPercent: -10, autoAlpha: 0.15, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+      });
+    };
+
+    // The intro dispatches its event from inside its own GSAP context; start on the next frame so the
+    // hero's tweens are not recorded into (and reverted with) the intro's context when it unmounts.
+    let frame = 0;
+    const onDone = () => (frame = requestAnimationFrame(play));
+    if (document.querySelector('.intro')) window.addEventListener(INTRO_DONE_EVENT, onDone, { once: true });
+    else play();
+    // Safety net: never leave the hero hidden if the event is missed
+    const fallback = setTimeout(play, 9000);
+
+    // Mouse parallax + crosshair (fine pointers only)
+    if (finePointer) {
+      const fx = gsap.quickTo(q('.bp__figure-in'), 'x', { duration: 0.8, ease: 'power3' });
+      const fy = gsap.quickTo(q('.bp__figure-in'), 'y', { duration: 0.8, ease: 'power3' });
+      const cx = gsap.quickTo(q('.bp__copy-in'), 'x', { duration: 1, ease: 'power3' });
+      const xh = gsap.quickSetter(q('.bp__xh'), 'y', 'px');
+      const yh = gsap.quickSetter(q('.bp__yh'), 'x', 'px');
+      const cxs = gsap.quickSetter(q('.bp__coord'), 'x', 'px');
+      const cys = gsap.quickSetter(q('.bp__coord'), 'y', 'px');
+      const coord = q('.bp__coord')[0];
+      const onMove = (e) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const nx = x / r.width - 0.5;
+        const ny = y / r.height - 0.5;
+        fx(nx * -18);
+        fy(ny * -10);
+        cx(nx * 8);
+        xh(y);
+        yh(x);
+        cxs(x + 14);
+        cys(y + 14);
+        coord.textContent = `X ${pad(Math.round(x))}  Y ${pad(Math.round(y))}`;
+        el.classList.add('is-pointing');
+      };
+      const onLeave = () => el.classList.remove('is-pointing');
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerleave', onLeave);
+      cleanups.push(() => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerleave', onLeave);
+      });
+    }
+
+    return () => {
+      window.removeEventListener(INTRO_DONE_EVENT, onDone);
+      cancelAnimationFrame(frame);
+      clearTimeout(fallback);
+      cleanups.forEach((f) => f());
+      ctx.revert();
+      grid?.destroy();
+    };
+  }, []);
+
+  const tag = '// PORTFOLIO — v2026 · DRAWING NO. SA-01';
 
   return (
-    <Page id="home" label="Home" mobile={mobile}>
-      {desktop}
-    </Page>
+    <section id="home" aria-label="Home" className="bp" ref={root}>
+      <div className="bp__inner">
+        <div className="bp__copy">
+          <div className="bp__copy-in">
+            <p className="bp__tag" data-text={tag}>
+              {tag}
+            </p>
+            <h1 tabIndex={-1} className="bp__name">
+              <span className="bp__line" aria-hidden="true">
+                {[...FIRST].map((ch, i) => (
+                  <span key={i} className="bp__char">
+                    {ch}
+                  </span>
+                ))}
+              </span>
+              <svg className="bp__outline" viewBox="0 0 476 96" aria-hidden="true">
+                <text x="3" y="84" textLength="468" lengthAdjust="spacingAndGlyphs">
+                  ADITYA
+                </text>
+              </svg>
+              <span className="sr-only">{profile.name}</span>
+            </h1>
+            <p className="bp__roles">
+              <span className="bp__roles-k">ROLE //</span> <span className="bp__role">{ROLES[0]}</span>
+            </p>
+            <p className="sr-only">{profile.intro}</p>
+
+            <div className="bp__term" aria-label="Terminal">
+              <div className="bp__term-bar" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <span>zsh — aditya@portfolio</span>
+              </div>
+              <div className="bp__term-body" aria-live="off" />
+              <span className="bp__cur" aria-hidden="true" />
+            </div>
+
+            <div className="bp__ctas">
+              <Magnetic>
+                <a href="#projects" className="bp__btn bp__btn--solid">
+                  View projects <ArrowRight aria-hidden="true" />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href="#contact" className="bp__btn bp__btn--ghost">
+                  Contact <Send aria-hidden="true" />
+                </a>
+              </Magnetic>
+              <a href={profile.resume} target="_blank" rel="noreferrer" className="bp__link">
+                <FileText aria-hidden="true" /> Résumé
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <figure className="bp__figure">
+          <div className="bp__figure-in">
+            <div className="bp__scan">
+              <img src={profile.portrait} alt={`Portrait of ${profile.name}`} width="1127" height="1396" fetchpriority="high" />
+            </div>
+            <div className="bp__laser" aria-hidden="true" />
+
+            <svg className="bp__draft" viewBox="0 0 100 124" aria-hidden="true">
+              {/* dimension lines */}
+              <path className="bp__ln" pathLength="1" d="M0 -5 H100 M0 -7.5 V-2.5 M100 -7.5 V-2.5" />
+              <path className="bp__ln" pathLength="1" d="M105 4 V124 M102.5 4 H107.5" />
+              {/* reticle on the face */}
+              <g className="bp__reticle">
+                <circle className="bp__ret-ring" cx="40" cy="40" r="15" />
+                <circle className="bp__ret-ticks" cx="40" cy="40" r="18.5" />
+                <path className="bp__ret-cross" d="M40 20 V30 M40 50 V60 M20 40 H30 M50 40 H60" />
+              </g>
+              {/* callout leaders */}
+              {CALLOUTS.map((c) => (
+                <path key={c.k} className="bp__ln bp__leader" pathLength="1" d={c.path} />
+              ))}
+              {CALLOUTS.map((c) => {
+                const [, x, y] = c.path.match(/^M([\d.]+) ([\d.]+)/);
+                return (
+                  <g key={c.k} className="bp__pin">
+                    <circle className="bp__pin-ring" cx={x} cy={y} r="1.4" />
+                    <circle className="bp__pin-dot" cx={x} cy={y} r="0.9" />
+                  </g>
+                );
+              })}
+            </svg>
+
+            <span className="bp__dim-label bp__dim-label--w" data-dim="w">
+              W 0000 PX
+            </span>
+            <span className="bp__dim-label bp__dim-label--h" data-dim="h">
+              H 0000 PX
+            </span>
+
+            {CALLOUTS.map((c) => (
+              <span key={c.k} className={`bp__chip ${c.chip.right ? 'bp__chip--l' : ''}`} style={c.chip}>
+                <b>{c.k}</b>
+                {c.v}
+              </span>
+            ))}
+          </div>
+          <figcaption className="bp__status">
+            SCAN // <span className="bp__status-v">IDENTITY VERIFIED</span>
+          </figcaption>
+        </figure>
+
+        <ul className="bp__chips-m" aria-label="Focus areas">
+          {CALLOUTS.map((c) => (
+            <li key={c.k}>
+              <b>{c.k}</b> {c.v}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <dl className="bp__titleblock" aria-hidden="true">
+        <div>
+          <dt>Project</dt>
+          <dd>Portfolio</dd>
+        </div>
+        <div>
+          <dt>Drawn by</dt>
+          <dd>S. Aditya</dd>
+        </div>
+        <div>
+          <dt>Sheet</dt>
+          <dd>01 / 06</dd>
+        </div>
+        <div>
+          <dt>Local time</dt>
+          <dd data-clock>--:--:--</dd>
+        </div>
+      </dl>
+
+      <a href="#about" className="bp__scroll">
+        <span>Scroll</span>
+        <i aria-hidden="true" />
+      </a>
+
+      <div className="bp__ticker" aria-hidden="true">
+        {[0, 1].map((n) => (
+          <div key={n} className="bp__ticker-track">
+            {TICKER.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="bp__xh" aria-hidden="true" />
+      <div className="bp__yh" aria-hidden="true" />
+      <div className="bp__coord" aria-hidden="true" />
+    </section>
   );
 }

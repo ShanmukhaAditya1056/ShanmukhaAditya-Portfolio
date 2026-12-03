@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Loader2, Send } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Eraser, Loader2, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../lib/api.js';
 import { suggestEmail } from '../lib/emailTypos.js';
-import { u } from '../lib/u.js';
+import SuccessCheck from './SuccessCheck.jsx';
 
 const INITIAL = { name: '', email: '', subject: '', message: '', company_website: '' };
 
@@ -58,83 +58,132 @@ const writeCooldown = () => {
   }
 };
 
-// Defined at module level so React keeps the same input mounted (and focused) across re-renders.
-// Error / hint captions are absolutely positioned under the field so they never shift the layout.
-function Field({ id, label, error, hint, counter, styles, as = 'input', className = 'input', ...props }) {
-  const Tag = as;
-  const errorId = `${id}-error`;
-  const hintId = `${id}-hint`;
-  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined;
+
+/** Request number shown on the RECEIVED stamp, e.g. REQ-2612-4F1A. */
+const makeRef = () => {
+  const d = new Date();
+  return `REQ-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-${Math.random().toString(16).slice(2, 6).toUpperCase()}`;
+};
+
+const SUBJECTS = ['Internship opportunity', 'Full-time role', 'Freelance project', 'Collaboration', 'Just saying hi'];
+const CHECKS = [
+  ['name', 'Requestor named'],
+  ['email', 'Return address valid'],
+  ['subject', 'Subject stated'],
+  ['message', 'Request described (10+ chars)'],
+];
+
+/** One numbered box of the request sheet. Defined at module level so inputs keep focus across renders. */
+function Box({ n, id, label, ok, error, hint, full, children, extra }) {
   return (
-    <div className="relative">
-      <label htmlFor={id} className="block font-slab uppercase text-white" style={styles.label}>
+    <div className={`ct__box ${full ? 'ct__box--full' : ''} ${ok ? 'is-ok' : ''} ${error ? 'is-bad' : ''}`}>
+      <label htmlFor={id} className="ct__label">
+        <b aria-hidden="true">{ok ? <Check /> : n}</b>
         {label}
       </label>
-      <div className="relative">
-        <Tag id={id} name={id} aria-invalid={error ? 'true' : 'false'} aria-describedby={describedBy} className={className} style={styles.input} {...props} />
-        {counter && (
-          <span aria-hidden="true" className="pointer-events-none absolute font-slab tabular-nums text-white/50" style={styles.counter}>
-            {counter}
-          </span>
-        )}
-      </div>
+      {children}
       {error && (
-        <p id={errorId} role="alert" className="absolute left-0 top-full truncate text-[#ffd3d3]" style={styles.caption}>
+        <p id={`${id}-error`} role="alert" className="ct__err">
           {error}
         </p>
       )}
       {!error && hint && (
-        <p id={hintId} className="absolute left-0 top-full truncate text-cream/90" style={styles.caption}>
+        <p id={`${id}-hint`} className="ct__hint">
           {hint}
         </p>
+      )}
+      {extra}
+    </div>
+  );
+}
+
+/** Signature strip: draw freehand, or the requestor's typed name is signed for them. Decorative only (not sent). */
+function Signature({ name }) {
+  const svg = useRef(null);
+  const path = useRef(null);
+  const d = useRef('');
+  const drawing = useRef(false);
+  const [drawn, setDrawn] = useState(false);
+  const pt = (e) => {
+    const r = svg.current.getBoundingClientRect();
+    return `${(((e.clientX - r.left) / r.width) * 600).toFixed(1)} ${(((e.clientY - r.top) / r.height) * 90).toFixed(1)}`;
+  };
+  const down = (e) => {
+    drawing.current = true;
+    svg.current.setPointerCapture(e.pointerId);
+    d.current += ` M${pt(e)}`;
+    path.current.setAttribute('d', d.current);
+    setDrawn(true);
+  };
+  const move = (e) => {
+    if (!drawing.current) return;
+    d.current += ` L${pt(e)}`;
+    path.current.setAttribute('d', d.current);
+  };
+  const clear = () => {
+    d.current = '';
+    path.current.setAttribute('d', '');
+    setDrawn(false);
+  };
+  return (
+    <div className="ct__sig">
+      <svg ref={svg} viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true" onPointerDown={down} onPointerMove={move} onPointerUp={() => (drawing.current = false)}>
+        {!drawn && name && (
+          <text key={name} x="12" y="66" className="ct__sig-name">
+            {name}
+          </text>
+        )}
+        <path ref={path} className="ct__sig-ink" />
+      </svg>
+      <span className="ct__sig-label">5 · SIGNATURE — DRAW HERE, OR YOUR NAME SIGNS IT</span>
+      {drawn && (
+        <button type="button" className="ct__sig-clear" onClick={clear} aria-label="Clear signature">
+          <Eraser aria-hidden="true" /> Clear
+        </button>
       )}
     </div>
   );
 }
 
 /**
- * `scaled` = desktop canvas (sizes in design units); otherwise mobile rem sizes.
+ * Contact form drawn as engineering request form SA-06. `children` (the routing slip) renders in the side column
+ * under the live pre-flight checklist. Validation, anti-spam and error handling are unchanged.
  */
-export default function ContactForm({ scaled = false }) {
+export default function ContactForm({ children }) {
   const [values, setValues] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [cooldownLeft, setCooldownLeft] = useState(0);
   const [suggestion, setSuggestion] = useState(null);
+  // Inline form status (besides the toasts): idle | sending | success | error
+  const [status, setStatus] = useState({ type: 'idle' });
+  const [signName, setSignName] = useState('');
   const mountTimestamp = useRef(Date.now());
+  const typer = useRef(0);
 
   // Cooldown countdown (persisted in localStorage so a reload doesn't reset it).
   useEffect(() => {
     setCooldownLeft(readCooldown());
     const t = setInterval(() => setCooldownLeft(readCooldown()), 1000);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      clearInterval(typer.current);
+    };
   }, []);
 
-  const s = scaled
-    ? {
-        label: { fontSize: u(13), lineHeight: u(18), letterSpacing: u(1.2), marginBottom: u(6) },
-        input: { fontSize: u(16), lineHeight: u(22), padding: `${u(10)} ${u(14)}` },
-        caption: { fontSize: u(11.5), lineHeight: u(14), marginTop: u(1), maxWidth: '100%' },
-        counter: { fontSize: u(11), lineHeight: u(14), right: u(12), bottom: u(8) },
-        gap: { gap: u(14) },
-        button: { fontSize: u(16), lineHeight: u(22), padding: `${u(12)} ${u(28)}`, marginTop: u(4) },
-        icon: { width: u(16), height: u(16) },
-      }
-    : {
-        label: { fontSize: 12, lineHeight: '16px', letterSpacing: '0.1em', marginBottom: 6 },
-        input: { fontSize: 16, lineHeight: '22px', padding: '11px 14px' },
-        caption: { fontSize: 12, lineHeight: '14px', marginTop: 1, maxWidth: '100%' },
-        counter: { fontSize: 11, lineHeight: '14px', right: 12, bottom: 8 },
-        gap: { gap: 14 },
-        button: { fontSize: 16, padding: '12px 26px', marginTop: 4 },
-        icon: { width: 17, height: 17 },
-      };
+  // live pre-flight: which fields would pass right now (errors are only shown after a submit attempt)
+  const okMap = useMemo(() => {
+    const { errors: e } = validate(values);
+    return Object.fromEntries(CHECKS.map(([k]) => [k, !e[k]]));
+  }, [values]);
+  const okCount = Object.values(okMap).filter(Boolean).length;
 
   const onChange = (e) => {
     const { name, value } = e.target;
     setValues((v) => ({ ...v, [name]: value }));
     if (errors[name]) setErrors(({ [name]: _removed, ...rest }) => rest);
     if (name === 'email') setSuggestion(null);
+    if (status.type === 'success' || status.type === 'error') setStatus({ type: 'idle' }); // a new request clears the stamp
   };
 
   const onEmailBlur = () => setSuggestion(suggestEmail(values.email.trim()));
@@ -178,6 +227,7 @@ export default function ContactForm({ scaled = false }) {
     }
 
     setIsSubmitting(true);
+    setStatus({ type: 'sending' });
     const toastId = toast.loading('Sending your message…');
     try {
       await api.post('/api/contact', clean);
@@ -187,8 +237,20 @@ export default function ContactForm({ scaled = false }) {
       setValues(INITIAL);
       setErrors({});
       setSuggestion(null);
+      setStatus({ type: 'success', ref: makeRef() });
     } catch (err) {
       const res = err.response;
+      setStatus({
+        type: 'error',
+        message:
+          res?.status === 400
+            ? 'Some fields need attention. They are highlighted above.'
+            : res?.status === 429
+              ? 'Too many messages right now. Please try again later.'
+              : !res
+                ? 'Network error. Please check your connection and try again.'
+                : 'The message could not be sent. Please email me directly.',
+      });
       if (res?.status === 400) {
         const fieldErrs = res.data?.errors ?? (res.data?.error ? { email: res.data.error } : {});
         setErrors(fieldErrs);
@@ -208,81 +270,172 @@ export default function ContactForm({ scaled = false }) {
     }
   };
 
-  const common = (id) => ({ id, error: errors[id], styles: s, value: values[id], onChange, required: true });
+
+  /** Quick subject chips type themselves into box 3. */
+  const pickSubject = (text) => {
+    clearInterval(typer.current);
+    if (errors.subject) setErrors(({ subject: _s, ...rest }) => rest);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValues((v) => ({ ...v, subject: text }));
+      return;
+    }
+    let i = 0;
+    typer.current = setInterval(() => {
+      i += 1;
+      setValues((v) => ({ ...v, subject: text.slice(0, i) }));
+      if (i >= text.length) clearInterval(typer.current);
+    }, 28);
+  };
+
+  const field = (id) => ({
+    id,
+    name: id,
+    value: values[id],
+    onChange,
+    required: true,
+    'aria-invalid': errors[id] ? 'true' : 'false',
+    'aria-describedby': errors[id] ? `${id}-error` : id === 'email' && suggestion ? 'email-hint' : undefined,
+    className: 'ct__input',
+  });
   const locked = isSubmitting || cooldownLeft > 0;
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Contact form" className="relative flex flex-col" style={s.gap}>
-      <div className="grid grid-cols-1 sm:grid-cols-2" style={s.gap}>
-        <Field {...common('name')} label="Name" autoComplete="name" placeholder="Your name" maxLength={80} />
-        <Field
-          {...common('email')}
-          label="Email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          placeholder="you@company.com"
-          maxLength={100}
-          onBlur={onEmailBlur}
-          hint={
-            suggestion && (
-              <>
-                Did you mean{' '}
-                <button type="button" onClick={applySuggestion} className="font-semibold underline underline-offset-2 hover:text-white">
-                  @{suggestion.split('@')[1]}
-                </button>
-                ?
-              </>
-            )
-          }
-        />
-      </div>
-      <Field {...common('subject')} label="Subject" placeholder="What would you like to discuss?" maxLength={120} />
-      <Field
-        {...common('message')}
-        label="Message"
-        as="textarea"
-        rows={scaled ? 3 : 6}
-        placeholder="Tell me about your project, role, or idea…"
-        maxLength={2000}
-        className="input resize-none"
-        counter={`${values.message.length} / 2000`}
-      />
-
-      {/* Honeypot — zero layout footprint (absolute, 1×1, off-screen), untabbable, hidden from assistive tech */}
-      <div
-        aria-hidden="true"
-        style={{ position: 'absolute', left: '-9999px', top: 0, width: 1, height: 1, overflow: 'hidden', margin: 0, padding: 0 }}
-      >
-        <label htmlFor="company_website">Company website</label>
-        <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" value={values.company_website} onChange={onChange} />
-      </div>
-
-      <div>
-        <button
-          type="submit"
-          disabled={locked}
-          aria-busy={isSubmitting}
-          aria-live="polite"
-          className={`btn-cyan rounded-full ${cooldownLeft > 0 && !isSubmitting ? 'is-sent' : ''}`}
-          style={s.button}
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 style={s.icon} className="animate-spin" aria-hidden="true" /> Sending…
-            </>
-          ) : cooldownLeft > 0 ? (
-            <>
-              <Check style={s.icon} aria-hidden="true" /> Message sent
-              <span className="opacity-60"> · {Math.ceil(cooldownLeft / 1000)}s</span>
-            </>
-          ) : (
-            <>
-              Send Message <Send style={s.icon} aria-hidden="true" />
-            </>
+    <div className={`ct__layout ${status.type === 'sending' ? 'is-sending' : ''}`}>
+      <form onSubmit={onSubmit} noValidate aria-label="Contact form" className="ct__form">
+        <div className="ct__sheet">
+          <Box n="1" id="name" label="REQUESTOR" ok={okMap.name} error={errors.name}>
+            <input {...field('name')} autoComplete="name" placeholder="Your name" maxLength={80} onBlur={() => setSignName(values.name.trim())} />
+          </Box>
+          <Box
+            n="2"
+            id="email"
+            label="RETURN ADDRESS"
+            ok={okMap.email}
+            error={errors.email}
+            hint={
+              suggestion && (
+                <>
+                  Did you mean{' '}
+                  <button type="button" onClick={applySuggestion} className="ct__suggest">
+                    @{suggestion.split('@')[1]}
+                  </button>
+                  ?
+                </>
+              )
+            }
+          >
+            <input {...field('email')} type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" maxLength={100} onBlur={onEmailBlur} />
+          </Box>
+          <Box
+            n="3"
+            id="subject"
+            label="SUBJECT"
+            ok={okMap.subject}
+            error={errors.subject}
+            full
+            extra={
+              <div className="ct__chips" role="group" aria-label="Quick subjects">
+                {SUBJECTS.map((t) => (
+                  <button key={t} type="button" className={`ct__chip ${values.subject === t ? 'is-on' : ''}`} onClick={() => pickSubject(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <input {...field('subject')} placeholder="What would you like to discuss?" maxLength={120} />
+          </Box>
+          <Box
+            n="4"
+            id="message"
+            label="DESCRIPTION OF REQUEST"
+            ok={okMap.message}
+            error={errors.message}
+            full
+            extra={
+              <span className="ct__gauge" aria-hidden="true">
+                <i style={{ width: `${(values.message.length / 2000) * 100}%` }} />
+                <em>{values.message.length} / 2000</em>
+              </span>
+            }
+          >
+            <textarea {...field('message')} rows={6} placeholder="Tell me about your project, role, or idea…" maxLength={2000} />
+          </Box>
+          <i className="ct__scan" aria-hidden="true" />
+          {status.type === 'success' && (
+            <span className="ct__stamp" aria-hidden="true">
+              RECEIVED
+              <small>{status.ref}</small>
+            </span>
           )}
-        </button>
-      </div>
-    </form>
+        </div>
+
+        {/* Honeypot — zero layout footprint (absolute, 1×1, off-screen), untabbable, hidden from assistive tech */}
+        <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', top: 0, width: 1, height: 1, overflow: 'hidden', margin: 0, padding: 0 }}>
+          <label htmlFor="company_website">Company website</label>
+          <input id="company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" value={values.company_website} onChange={onChange} />
+        </div>
+
+        <div className="ct__foot">
+          <Signature name={signName} />
+          <button type="submit" disabled={locked} aria-busy={isSubmitting} aria-live="polite" className="ct__file">
+            {isSubmitting ? (
+              <>
+                <Loader2 className="animate-spin" aria-hidden="true" /> Filing…
+              </>
+            ) : cooldownLeft > 0 ? (
+              <>
+                <Check aria-hidden="true" /> Filed<span className="ct__file-cd"> · {Math.ceil(cooldownLeft / 1000)}s</span>
+              </>
+            ) : (
+              <>
+                File request <Send aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </div>
+
+        <div aria-live="polite">
+          {status.type === 'success' && (
+            <div role="status" className="ct__status ct__status--ok">
+              <SuccessCheck size={48} />
+              <p>
+                <strong>Request {status.ref} received.</strong> Thanks for reaching out. I&apos;ll reply to the email you gave within 1–2 working days.
+              </p>
+            </div>
+          )}
+          {status.type === 'error' && (
+            <p role="alert" className="ct__status ct__status--bad">
+              {status.message}
+            </p>
+          )}
+        </div>
+      </form>
+
+      <aside className="ct__side">
+        <div className="ct__pre">
+          <div className="ct__pre-head">
+            <span className="ab__k">PRE-FLIGHT CHECKS</span>
+            <span className="ct__pre-n">{okCount} / 4</span>
+          </div>
+          <span className="ct__pre-meter" aria-hidden="true">
+            <i style={{ width: `${okCount * 25}%` }} />
+          </span>
+          <ul className="ct__checks">
+            {CHECKS.map(([k, label]) => (
+              <li key={k} className={okMap[k] ? 'is-ok' : ''}>
+                <button type="button" onClick={() => document.getElementById(k)?.focus()}>
+                  <i aria-hidden="true">{okMap[k] && <Check />}</i>
+                  {label}
+                  <span className="sr-only">{okMap[k] ? ' (done)' : ' (to do)'}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className={`ct__clear ${okCount === 4 ? 'is-on' : ''}`}>{okCount === 4 ? '● CLEARED FOR FILING' : '○ COMPLETE THE BOXES TO FILE'}</p>
+        </div>
+        {children}
+      </aside>
+    </div>
   );
 }

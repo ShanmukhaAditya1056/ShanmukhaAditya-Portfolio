@@ -2,35 +2,37 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Home, Layers, Lightbulb, Mail, Search, User } from 'lucide-react';
+import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Home, Layers, Lightbulb, Mail, Network, PenLine, Route, Search, Sparkles, User } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { profile } from '../data/profile.js';
 import { projectArchitecture } from '../data/projectArchitectureData.js';
 import localProjects from '../../../shared/projects.json';
 import { assembleEmail } from '../lib/contactEmail.js';
+import { goToSection, navigate } from '../lib/router.jsx';
 
 /* ---------- events shared with the navbar and project cards ---------- */
 
 export const OPEN_PALETTE_EVENT = 'portfolio:open-command-palette';
 export const OPEN_ARCHITECTURE_EVENT = 'portfolio:open-architecture';
+export const OPEN_INTRO_EVENT = 'portfolio:open-intro';
 
-/** Open the palette from anywhere (navbar trigger pill, etc.). */
+/** Open the palette from anywhere (site menu, etc.). */
 export const openCommandPalette = () => window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT));
 
-/** Scroll a section into view and ask its project card to open the architecture dialog. */
+const onHome = () => (window.location.pathname.replace(/\/+$/, '') || '/') === '/';
+
+/** Scroll to Projects (navigating home first if needed) and ask it to open the architecture dialog. */
 function openArchitecture(projectId) {
-  document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  // Let the scroll start before the dialog takes focus, so the card is visible behind it.
-  setTimeout(() => window.dispatchEvent(new CustomEvent(OPEN_ARCHITECTURE_EVENT, { detail: { id: projectId } })), 350);
+  const wasHome = onHome();
+  goToSection('projects');
+  // Let the scroll (or the route change) settle before the dialog takes focus.
+  setTimeout(() => window.dispatchEvent(new CustomEvent(OPEN_ARCHITECTURE_EVENT, { detail: { id: projectId } })), wasHome ? 350 : 700);
 }
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 export const MOD_KEY = isMac ? '⌘' : 'Ctrl';
 
-const scrollTo = (id) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (history.replaceState) history.replaceState(null, '', `#${id}`);
-};
+const scrollTo = (id) => goToSection(id);
 const openExternal = (url) => window.open(url, '_blank', 'noopener,noreferrer');
 
 const SECTION_ICONS = { home: Home, about: User, skills: Lightbulb, experience: Briefcase, projects: FolderGit2, contact: Mail };
@@ -68,6 +70,17 @@ function buildCommands() {
           }
         },
       },
+    ],
+  });
+
+  groups.push({
+    title: 'Featured Work & Playground',
+    items: [
+      { id: 'case-mulegraph', label: 'Open MuleGraph AI Case Study', hint: '/projects/mulegraph-ai', keywords: 'featured fraud graph transfer explorer pixi', Icon: Network, run: () => navigate('/projects/mulegraph-ai') },
+      { id: 'case-devtrack', label: 'Open DevTrack Case Study', hint: '/projects/devtrack', keywords: 'featured traceability requirement sdlc', Icon: Route, run: () => navigate('/projects/devtrack') },
+      { id: 'playground', label: 'Open the Playground', hint: 'Creative frontend experiments', keywords: 'lab demos webgl three spline babylon', Icon: Sparkles, run: () => navigate('/playground') },
+      { id: 'gallery', label: 'Enter the 3D Gallery', hint: 'Babylon.js project stations', keywords: 'babylon 3d gallery', Icon: Box, run: () => navigate('/gallery') },
+      { id: 'intro', label: 'Replay the Signature Intro', keywords: 'intro loader signature animation', Icon: PenLine, run: () => window.dispatchEvent(new CustomEvent(OPEN_INTRO_EVENT)) },
     ],
   });
 
@@ -239,7 +252,7 @@ export default function CommandPalette() {
       {open && (
         <motion.div
           key="palette-backdrop"
-          className="fixed inset-0 z-[90] flex items-start justify-center bg-[#07122a]/55 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
+          className="fixed inset-0 z-[90] flex items-start justify-center bg-[#000091]/55 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -252,7 +265,7 @@ export default function CommandPalette() {
             role="dialog"
             aria-modal="true"
             aria-label="Command palette"
-            className="flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/20 bg-slate-900/80 text-white shadow-2xl backdrop-blur-xl"
+            className="flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/20 bg-ink/80 text-white shadow-2xl backdrop-blur-xl"
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}

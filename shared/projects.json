@@ -15,7 +15,15 @@
       "#0EA5E9"
     ],
     "demoUrl": "",
-    "repoUrl": "https://github.com/ShanmukhaAditya1056/cyberguardaimobile"
+    "repoUrl": "https://github.com/ShanmukhaAditya1056/cyberguardaimobile",
+    "categories": [
+      "cyber",
+      "fullstack"
+    ],
+    "media": {
+      "type": "preview",
+      "variant": "cyberguard"
+    }
   },
   {
     "id": "mulegraph-ai",
@@ -33,7 +41,17 @@
       "#8B5CF6"
     ],
     "demoUrl": "",
-    "repoUrl": "https://github.com/ShanmukhaAditya1056/mulegraph"
+    "repoUrl": "https://github.com/ShanmukhaAditya1056/mulegraph",
+    "featured": true,
+    "preview": "transfer-explorer",
+    "categories": [
+      "cyber",
+      "fullstack"
+    ],
+    "media": {
+      "type": "preview",
+      "variant": "mulegraph"
+    }
   },
   {
     "id": "multi-college-library",
@@ -52,7 +70,14 @@
       "#EC4899"
     ],
     "demoUrl": "",
-    "repoUrl": ""
+    "repoUrl": "",
+    "categories": [
+      "fullstack"
+    ],
+    "media": {
+      "type": "preview",
+      "variant": "library"
+    }
   },
   {
     "id": "devtrack-se-platform",
@@ -73,6 +98,16 @@
       "#10B981"
     ],
     "demoUrl": "https://devtrack-ten-chi.vercel.app",
-    "repoUrl": "https://github.com/ShanmukhaAditya1056/CSA1001-SE"
+    "repoUrl": "https://github.com/ShanmukhaAditya1056/CSA1001-SE",
+    "featured": true,
+    "preview": "traceability",
+    "categories": [
+      "fullstack"
+    ],
+    "media": {
+      "type": "screenshot",
+      "src": "/projects/devtrack.webp",
+      "alt": "DevTrack live demo: the workspace sign-in screen"
+    }
   }
 ]
