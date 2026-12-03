@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { profile } from '../data/profile.js';
+import { onResumeLinkClick } from '../lib/resume.js';
 import { useContactEmail } from '../lib/contactEmail.js';
 import { Link, goToSection } from '../lib/router.jsx';
 import { LogoMark } from './Logo.jsx';
@@ -161,9 +162,8 @@ export default function Footer({ onReplayIntro }) {
                 </a>
               </li>
               <li>
-                <a href={profile.resume} target="_blank" rel="noopener noreferrer">
+                <a href={profile.resume} onClick={onResumeLinkClick}>
                   Résumé <ArrowUpRight aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </li>
             </ul>

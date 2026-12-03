@@ -6,6 +6,7 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Send, FileText } from 'lucide-react';
 import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
 import { profile, skillGroups } from '../data/profile.js';
+import { onResumeLinkClick } from '../lib/resume.js';
 import { createBlueprintGrid } from '../lib/blueprintGrid.js';
 import './Hero.css';
 
@@ -354,8 +355,8 @@ export default function Hero() {
                   Contact <Send aria-hidden="true" />
                 </a>
               </Magnetic>
-              <a href={profile.resume} target="_blank" rel="noreferrer" className="bp__link">
-                <FileText aria-hidden="true" /> Résumé
+              <a href={profile.resume} className="bp__link" onClick={onResumeLinkClick}>
+                <FileText aria-hidden="true" /> View résumé
               </a>
             </div>
           </div>

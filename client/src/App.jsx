@@ -6,6 +6,7 @@ import CommandPalette, { OPEN_INTRO_EVENT } from './components/CommandPalette.js
 import Footer from './components/Footer.jsx';
 import { profile } from './data/profile.js';
 import { Link, useLocation } from './lib/router.jsx';
+import { OPEN_RESUME_EVENT } from './lib/resume.js';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Skills from './sections/Skills.jsx';
@@ -18,6 +19,8 @@ import IntroLoader from './components/IntroLoader.jsx'; // static: it must cover
 const CaseStudy = lazy(() => import('./pages/CaseStudy.jsx'));
 const Playground = lazy(() => import('./pages/Playground.jsx'));
 const Gallery = lazy(() => import('./pages/Gallery.jsx'));
+const loadResume = () => import('./components/resume/ResumeViewer.jsx');
+const ResumeViewer = lazy(loadResume);
 
 export const CASE_STUDIES = { 'mulegraph-ai': 'MuleGraph AI', devtrack: 'DevTrack' };
 
@@ -89,7 +92,20 @@ export default function App() {
   const { path, hash } = useLocation();
   const route = resolve(path);
   const [introRun, setIntroRun] = useState(1); // 1 = plays on load
+  const [resumeOpen, setResumeOpen] = useState(false);
   const first = useRef(true);
+
+  // Résumé viewer: opened from any résumé link (lib/resume.js); its chunk is fetched once the browser is idle.
+  useEffect(() => {
+    const open = () => setResumeOpen(true);
+    window.addEventListener(OPEN_RESUME_EVENT, open);
+    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 3000));
+    const id = idle(() => loadResume().catch(() => {}), { timeout: 8000 });
+    return () => {
+      window.removeEventListener(OPEN_RESUME_EVENT, open);
+      (window.cancelIdleCallback ?? clearTimeout)(id);
+    };
+  }, []);
 
   useEffect(() => {
     const open = () => setIntroRun((r) => r + 1);
@@ -143,6 +159,11 @@ export default function App() {
         <Suspense fallback={<RouteFallback />}>{page}</Suspense>
       </main>
       {route.name !== 'gallery' && <Footer onReplayIntro={() => setIntroRun((r) => r + 1)} />}
+      {resumeOpen && (
+        <Suspense fallback={null}>
+          <ResumeViewer onClose={() => setResumeOpen(false)} />
+        </Suspense>
+      )}
       <Toaster
         position="bottom-center"
         toastOptions={{

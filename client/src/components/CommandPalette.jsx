@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Home, Layers, Lightbulb, Mail, Network, PenLine, Route, Search, Sparkles, User } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { profile } from '../data/profile.js';
+import { openResume } from '../lib/resume.js';
 import { projectArchitecture } from '../data/projectArchitectureData.js';
 import localProjects from '../../../shared/projects.json';
 import { assembleEmail } from '../lib/contactEmail.js';
@@ -49,11 +50,11 @@ function buildCommands() {
     items: [
       {
         id: 'resume',
-        label: 'View / Download Resume (PDF)',
-        hint: 'Opens in a new tab',
-        keywords: 'cv pdf download',
+        label: 'View Résumé',
+        hint: 'Skills, experience, PDF download',
+        keywords: 'resume cv pdf download',
         Icon: FileText,
-        run: () => openExternal(profile.resume),
+        run: openResume,
       },
       {
         id: 'copy-email',

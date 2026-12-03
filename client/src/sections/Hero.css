@@ -205,18 +205,27 @@
   background: var(--ink);
   color: var(--color-hermes-secondary);
 }
+/* résumé: a full-height button like its neighbours, dashed so it reads as the secondary action */
 .bp__link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 4px;
-  font: 500 13px var(--mono);
-  letter-spacing: 0.06em;
+  gap: 9px;
+  height: 50px;
+  padding: 0 18px;
+  font: 600 13px var(--mono);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  border-bottom: 1px dashed rgb(242 242 242 / 0.5);
+  white-space: nowrap;
+  border: 1px dashed rgb(242 242 242 / 0.75);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
 }
-.bp__link:hover {
-  border-bottom-style: solid;
+.bp__link:hover,
+.bp__link:focus-visible {
+  border-style: solid;
+  border-color: var(--ink);
+  background: rgb(242 242 242 / 0.1);
 }
 
 /* ---------- figure ---------- */

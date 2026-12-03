@@ -5,6 +5,7 @@ import { navItems, profile } from '../data/profile.js';
 import useScrollSpy from '../hooks/useScrollSpy.js';
 import { goToSection, Link } from '../lib/router.jsx';
 import { isPaper, setPaper } from '../lib/paperMode.js';
+import { onResumeLinkClick } from '../lib/resume.js';
 import { LogoMark } from './Logo.jsx';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { MOD_KEY, openCommandPalette } from './CommandPalette.jsx';
@@ -58,7 +59,7 @@ const SHEET = {
   skills: ['THE TOOLKIT', 'Skill instruments and the creative-dev toolkit.'],
   experience: ['THE LOGBOOK', 'Mission dial through internships and credentials.'],
   projects: ['THE DRAWING SET', 'The plan chest: projects, previews, architecture.'],
-  contact: ['FORM SA-06', 'Request sheet. Fill, sign, file.'],
+  contact: ['CONTACT FORM', 'Request sheet. Fill, sign, file.'],
 };
 
 /** Line drawing of each sheet for the preview plate (viewBox 200 × 140; every path draws itself in). */
@@ -274,10 +275,16 @@ function MenuOverlay({ active, origin, onRequestClose, closingRef, panelRef }) {
             </div>
           </div>
           <div className="menu__cv">
-            <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="menu__btn menu__btn--solid">
+            <a
+              href={profile.resume}
+              className="menu__btn menu__btn--solid"
+              onClick={(e) => {
+                onResumeLinkClick(e);
+                if (e.defaultPrevented) onRequestClose();
+              }}
+            >
               <FileText size={15} aria-hidden="true" />
               View résumé
-              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <a href={profile.resume} download={profile.resumeFileName} className="menu__btn" aria-label="Download résumé" title="Download résumé">
               <Download size={15} aria-hidden="true" />

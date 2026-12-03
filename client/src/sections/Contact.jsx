@@ -5,6 +5,7 @@ import { Download, FileText } from 'lucide-react';
 import CopyButton from '../components/CopyButton.jsx';
 import ContactForm from '../components/ContactForm.jsx';
 import { profile } from '../data/profile.js';
+import { onResumeLinkClick } from '../lib/resume.js';
 import { useContactEmail } from '../lib/contactEmail.js';
 import './About.css'; // shared blueprint sheet styles (panels, heading)
 import './Contact.css';
@@ -58,9 +59,9 @@ function RoutingSlip() {
       <div className="ct__cv">
         <span className="ct__slip-k">RÉSUMÉ</span>
         <div className="ct__cv-acts">
-          <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="ct__btn">
+          <a href={profile.resume} className="ct__btn" onClick={onResumeLinkClick}>
             <FileText aria-hidden="true" /> View
-            <span className="sr-only"> résumé (opens in a new tab)</span>
+            <span className="sr-only"> résumé</span>
           </a>
           <a href={profile.resume} download={profile.resumeFileName} className="ct__btn">
             <Download aria-hidden="true" /> Download
@@ -132,9 +133,9 @@ export default function Contact() {
                 </span>
               ))}
             </span>
-            <svg className="ab__outline" viewBox="0 0 520 96" aria-hidden="true">
-              <text x="3" y="84" textLength="510" lengthAdjust="spacingAndGlyphs">
-                FORM SA-06
+            <svg className="ab__outline" viewBox="0 0 256 96" aria-hidden="true">
+              <text x="3" y="84" textLength="246" lengthAdjust="spacingAndGlyphs">
+                FORM
               </text>
             </svg>
             <span className="sr-only">Contact</span>
@@ -151,7 +152,7 @@ export default function Contact() {
           <i className="ab__corner ab__corner--bl" aria-hidden="true" />
           <i className="ab__corner ab__corner--br" aria-hidden="true" />
           <header className="ab__bar">
-            <span>FORM SA-06 — REQUEST FOR CONTACT</span>
+            <span>REQUEST FOR CONTACT</span>
             <span className="ab__bar-meta">FILL · SIGN · FILE</span>
           </header>
           <ContactForm>
