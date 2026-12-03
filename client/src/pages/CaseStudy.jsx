@@ -53,13 +53,63 @@ const STUDIES = {
     interactive: 'traceability',
     interactiveTitle: 'Trace a requirement',
   },
+  'cyberguard-ai': {
+    projectId: 'cyberguard-ai',
+    smoothScroll: false,
+    problem: [
+      'Phishing links rarely point straight at the phishing page. They hide behind URL shorteners and tracking redirects, so checking the link someone was sent says little about where it actually lands.',
+      'CyberGuard AI checks the whole route, on mobile and on the web: it follows every redirect hop, looks each URL up against Google Safe Browsing and pushes the verdict to a live alert console. It also inspects Wi-Fi security.',
+    ],
+    contribution: [
+      'Built the Express API behind the Flutter and React clients, with a per-IP sliding-window rate limiter and a strict request schema in front of every scan.',
+      'Wrote the multi-hop redirect resolver: manual HEAD requests, at most 5 hops with a 3 s timeout each, and an SSRF guard that rejects private, loopback and link-local addresses before any hop is fetched.',
+      'Integrated Google Safe Browsing through hash-prefix lookups, so only 4-byte SHA-256 prefixes leave the server, with an in-memory TTL cache for repeated prefixes.',
+      'Streamed verdicts and redirect chains to a Socket.io alert console in real time, scoring the whole chain rather than only the final URL.',
+    ],
+    decisionIndex: 0,
+    decisionTitle: 'Resolve every redirect before checking it',
+  },
+  'multi-college-library': {
+    projectId: 'multi-college-library',
+    smoothScroll: false,
+    problem: [
+      'Each college kept its own library records, so catalogue, members and loans could not be run from one place and much of the circulation work was done by hand.',
+      'One shared platform for 5+ institutions brings two hard requirements: a student or admin at one college must only ever see that college’s records, and borrowing must stay consistent when many people use the same catalogue at once.',
+    ],
+    contribution: [
+      'Developed a centralized MERN platform that automates library operations for 5+ institutions: catalogue, members, loans and reservations behind versioned REST routes with validated request bodies.',
+      'Designed optimized MongoDB schemas with strategic indexing, cutting average query retrieval time by 40%.',
+      'Secured every endpoint with JWT authentication and RBAC, plus a tenant guard that scopes each query to the caller’s institutionId on the server.',
+      'Wrote the Axios interceptor that rotates expired access tokens silently and replays queued requests; refresh tokens live in an httpOnly, SameSite cookie.',
+      'Ran borrow and return inside MongoDB transactions, so stock, loan and member records always change together.',
+    ],
+    decisionIndex: 0,
+    decisionTitle: 'Silent token rotation',
+  },
+  'hybrid-crypto-framework': {
+    projectId: 'hybrid-crypto-framework',
+    smoothScroll: false,
+    problem: [
+      'A message sent through an ordinary chat server can be read, altered or replayed by anyone who controls that server or the network in between.',
+      'This framework treats the server as untrusted: messages are encrypted and signed in the browser, and the server only relays ciphertext and hands out public keys. Built as a final-year capstone, it demonstrates confidentiality, integrity, authentication, tamper detection and replay protection over an insecure network.',
+    ],
+    contribution: [
+      'Built the React + TypeScript client on the Web Crypto API: 2048-bit RSA keys generated in the browser, private keys kept in IndexedDB.',
+      'Implemented hybrid encryption: a single-use AES-256-GCM session key per message, itself encrypted with the receiver’s RSA-OAEP public key.',
+      'Signed every packet with RSA-PSS over a canonical form of all its security-sensitive fields, and verified the signature before decrypting.',
+      'Wrote the Node.js + Express relay on Socket.IO, which rejects stale or future timestamps and repeated message IDs or sequence numbers, so captured packets cannot be replayed.',
+      'Added a security dashboard and attack simulator that show eavesdropping, tampering and replay attempts failing, with Argon2id password hashing and JWT sessions for accounts.',
+    ],
+    decisionIndex: 1,
+    decisionTitle: 'Sign the whole packet, not just the message',
+  },
 };
 
 const SECTIONS = [
   { id: 'problem', label: 'Problem' },
   { id: 'contribution', label: 'My contribution' },
   { id: 'preview', label: 'Screenshot' },
-  { id: 'interactive', label: 'Interactive demo' },
+  { id: 'interactive', label: 'Interactive demo' }, // only when the study has one
   { id: 'decision', label: 'Technical decision' },
   { id: 'architecture', label: 'Architecture' },
   { id: 'links', label: 'Links' },
@@ -76,10 +126,10 @@ function Heading({ id, children }) {
   );
 }
 
-function Toc({ onNavigate }) {
+function Toc({ sections, onNavigate }) {
   return (
     <ol className="space-y-1">
-      {SECTIONS.map((s, i) => (
+      {sections.map((s, i) => (
         <li key={s.id}>
           <a
             href={`#${s.id}`}
@@ -95,7 +145,7 @@ function Toc({ onNavigate }) {
   );
 }
 
-function MobileToc() {
+function MobileToc({ sections }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -107,6 +157,7 @@ function MobileToc() {
         <SheetDescription className="sr-only">Jump to a section of the case study.</SheetDescription>
         <div className="mt-4">
           <Toc
+            sections={sections}
             onNavigate={(e, id) => {
               e.preventDefault();
               setOpen(false);
@@ -129,6 +180,9 @@ export default function CaseStudy({ slug }) {
   const project = projects.find((p) => p.id === study.projectId);
   const arch = projectArchitecture[project.id];
   const decision = arch.decisions[study.decisionIndex];
+  const sections = SECTIONS.filter((s) => s.id !== 'interactive' || study.interactive).map((s) =>
+    s.id === 'preview' && project.media?.type !== 'screenshot' ? { ...s, label: 'Interface preview' } : s
+  );
   useLenis(study.smoothScroll);
 
   return (
@@ -157,7 +211,7 @@ export default function CaseStudy({ slug }) {
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
-            <MobileToc />
+            <MobileToc sections={sections} />
           </div>
         </header>
 
@@ -165,7 +219,7 @@ export default function CaseStudy({ slug }) {
           <nav aria-label="On this page" className="hidden lg:block">
             <div className="sticky top-24">
               <p className="type-eyebrow mb-3">On this page</p>
-              <Toc />
+              <Toc sections={sections} />
             </div>
           </nav>
 
@@ -208,12 +262,14 @@ export default function CaseStudy({ slug }) {
               </figure>
             </section>
 
-            <section aria-labelledby="interactive">
-              <Heading id="interactive">{study.interactiveTitle}</Heading>
-              <div className="surface mt-4 p-4 sm:p-6">
-                {study.interactive === 'explorer' ? <TransferExplorerPanel /> : <TraceabilityPanel demoUrl={project.demoUrl} />}
-              </div>
-            </section>
+            {study.interactive && (
+              <section aria-labelledby="interactive">
+                <Heading id="interactive">{study.interactiveTitle}</Heading>
+                <div className="surface mt-4 p-4 sm:p-6">
+                  {study.interactive === 'explorer' ? <TransferExplorerPanel /> : <TraceabilityPanel demoUrl={project.demoUrl} />}
+                </div>
+              </section>
+            )}
 
             <section aria-labelledby="decision">
               <Heading id="decision">Technical decision: {study.decisionTitle}</Heading>

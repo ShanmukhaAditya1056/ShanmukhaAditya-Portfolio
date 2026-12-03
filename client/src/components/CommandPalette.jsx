@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Home, Layers, Lightbulb, Mail, Network, PenLine, Route, Search, Sparkles, User } from 'lucide-react';
+import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Home, KeyRound, Layers, Library, Lightbulb, Mail, Network, PenLine, Route, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { profile } from '../data/profile.js';
 import { openResume } from '../lib/resume.js';
@@ -75,10 +75,13 @@ function buildCommands() {
   });
 
   groups.push({
-    title: 'Featured Work & Playground',
+    title: 'Case Studies & Playground',
     items: [
       { id: 'case-mulegraph', label: 'Open MuleGraph AI Case Study', hint: '/projects/mulegraph-ai', keywords: 'featured fraud graph transfer explorer pixi', Icon: Network, run: () => navigate('/projects/mulegraph-ai') },
       { id: 'case-devtrack', label: 'Open DevTrack Case Study', hint: '/projects/devtrack', keywords: 'featured traceability requirement sdlc', Icon: Route, run: () => navigate('/projects/devtrack') },
+      { id: 'case-cyberguard', label: 'Open CyberGuard AI Case Study', hint: '/projects/cyberguard-ai', keywords: 'phishing url redirect safe browsing ssrf security', Icon: ShieldCheck, run: () => navigate('/projects/cyberguard-ai') },
+      { id: 'case-library', label: 'Open Library System Case Study', hint: '/projects/multi-college-library', keywords: 'library multi college tenant jwt token rotation mern', Icon: Library, run: () => navigate('/projects/multi-college-library') },
+      { id: 'case-crypto', label: 'Open Hybrid Cryptographic Framework Case Study', hint: '/projects/hybrid-crypto-framework', keywords: 'crypto aes rsa encryption e2e signature replay capstone', Icon: KeyRound, run: () => navigate('/projects/hybrid-crypto-framework') },
       { id: 'playground', label: 'Open the Playground', hint: 'Creative frontend experiments', keywords: 'lab demos webgl three spline babylon', Icon: Sparkles, run: () => navigate('/playground') },
       { id: 'gallery', label: 'Enter the 3D Gallery', hint: 'Babylon.js project stations', keywords: 'babylon 3d gallery', Icon: Box, run: () => navigate('/gallery') },
       { id: 'intro', label: 'Replay the Signature Intro', keywords: 'intro loader signature animation', Icon: PenLine, run: () => window.dispatchEvent(new CustomEvent(OPEN_INTRO_EVENT)) },

@@ -25,8 +25,14 @@ const FILTERS = [
 ];
 const CATEGORY_LABEL = { fullstack: 'Full-Stack', cyber: 'Security' };
 
-/** Shareable case study pages for the featured projects. */
-export const CASE_STUDY_PATH = { 'mulegraph-ai': '/projects/mulegraph-ai', 'devtrack-se-platform': '/projects/devtrack' };
+/** Shareable case study pages, one per project. */
+export const CASE_STUDY_PATH = {
+  'mulegraph-ai': '/projects/mulegraph-ai',
+  'devtrack-se-platform': '/projects/devtrack',
+  'cyberguard-ai': '/projects/cyberguard-ai',
+  'multi-college-library': '/projects/multi-college-library',
+  'hybrid-crypto-framework': '/projects/hybrid-crypto-framework',
+};
 
 /** Interactive previews: the featured sheet's primary action. */
 const PREVIEWS = {

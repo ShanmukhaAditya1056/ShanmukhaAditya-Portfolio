@@ -197,6 +197,57 @@ export async function linkRequirementToTask(input: unknown, actorId: string) {
 }`,
     },
   },
+
+  'hybrid-crypto-framework': {
+    tagline: 'Zero-trust end-to-end encryption: the server only ever relays ciphertext.',
+    nodes: [
+      { label: 'React + Web Crypto Client', detail: 'Generates 2048-bit RSA keys in the browser, keeps private keys in IndexedDB, and encrypts and signs every message before it leaves the page.' },
+      { label: 'AES-256-GCM + RSA-OAEP Hybrid Encryption', detail: 'A single-use AES-256 session key encrypts each message; only that small key is encrypted with the receiver’s RSA-OAEP public key.' },
+      { label: 'RSA-PSS Signed Packet', detail: 'The sender signs a canonical form of the whole packet, timestamp and sequence number included; the receiver verifies it before decrypting.' },
+      { label: 'Express + Socket.IO Relay', detail: 'Relays ciphertext live and serves public keys. Stale or future timestamps and repeated message IDs or sequence numbers are rejected as replays.' },
+      { label: 'MongoDB + Argon2id / JWT', detail: 'Accounts with Argon2id password hashes and JWT sessions; ciphertext, replay records and security events are stored for the audit dashboard.' },
+    ],
+    decisions: [
+      'Hybrid encryption: AES-256-GCM encrypts the message with a fresh session key, and RSA-OAEP encrypts only that key, so data stays fast to encrypt while keys are still exchanged asymmetrically. GCM’s authentication tag also exposes any change to the ciphertext.',
+      'The RSA-PSS signature covers a canonical, sorted-key form of every security-sensitive field (sender, receiver, timestamp, sequence number, encrypted session key, nonce, ciphertext and auth tag), so no metadata can be altered without breaking verification.',
+      'Zero-trust server: key generation, encryption, decryption, signing and verification all happen in the browser. The server is a relay and public-key directory, so a compromised server reveals only ciphertext.',
+      'Replay protection on the relay: a packet is rejected if its timestamp is stale or in the future, or if its message ID or sequence number has been seen before in the conversation.',
+    ],
+    snippet: {
+      language: 'typescript',
+      filename: 'hybrid-crypto-framework/client/src/crypto/packetBuilder.ts',
+      code: `// Canonical form of the packet for signing; the signature field itself is excluded.
+export function canonicalizePacket(packet: Partial<SecurePacket>): Uint8Array {
+  const signable: Record<string, any> = {
+    authTag: packet.authTag,
+    ciphertext: packet.ciphertext,
+    dataType: packet.dataType,
+    encryptedSessionKey: packet.encryptedSessionKey,
+    messageId: packet.messageId,
+    nonce: packet.nonce,
+    protocolVersion: packet.protocolVersion,
+    receiverId: packet.receiverId,
+    senderId: packet.senderId,
+    sequenceNumber: packet.sequenceNumber,
+    timestamp: packet.timestamp,
+  };
+
+  // Include filename if present (for file transfers)
+  if (packet.filename) {
+    signable.filename = packet.filename;
+  }
+
+  // Deterministic JSON serialization (sorted keys, no whitespace)
+  const canonical = JSON.stringify(signable, Object.keys(signable).sort());
+  return new TextEncoder().encode(canonical);
+}
+
+// buildSecurePacket(): sign the canonical form with the sender's RSA-PSS private key
+const canonicalData = canonicalizePacket(packet);
+const signature = await signData(canonicalData, signingPrivateKey);
+packet.signature = uint8ArrayToBase64(signature);`,
+    },
+  },
 };
 
 export default projectArchitecture;

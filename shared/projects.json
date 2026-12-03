@@ -109,5 +109,33 @@
       "src": "/projects/devtrack.webp",
       "alt": "DevTrack live demo: the workspace sign-in screen"
     }
+  },
+  {
+    "id": "hybrid-crypto-framework",
+    "title": "Hybrid Cryptographic Framework",
+    "outcome": "End-to-end encrypted messaging where the server only ever relays ciphertext: AES-256-GCM message encryption, RSA-OAEP key exchange, RSA-PSS packet signatures and replay protection.",
+    "stack": [
+      "React",
+      "TypeScript",
+      "Web Crypto API",
+      "Node.js",
+      "Socket.IO",
+      "MongoDB"
+    ],
+    "icon": "lock",
+    "accent": [
+      "#0000F2",
+      "#2828E9"
+    ],
+    "demoUrl": "",
+    "repoUrl": "https://github.com/ShanmukhaAditya1056/Hybrid-Cryptographic-Framework",
+    "categories": [
+      "cyber",
+      "fullstack"
+    ],
+    "media": {
+      "type": "preview",
+      "variant": "crypto"
+    }
   }
 ]

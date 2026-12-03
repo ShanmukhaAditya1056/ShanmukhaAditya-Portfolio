@@ -23,7 +23,7 @@ import { Link } from '../lib/router.jsx';
 const STATIONS = [
   { id: 'mulegraph-ai', path: '/projects/mulegraph-ai', color: '#F2F2F2' },
   { id: 'devtrack-se-platform', path: '/projects/devtrack', color: '#2828E9' },
-  { id: 'cyberguard-ai', path: '/#projects', color: '#0000C2' },
+  { id: 'cyberguard-ai', path: '/projects/cyberguard-ai', color: '#0000C2' },
 ].map((s, i) => ({ ...s, angle: (i / 3) * Math.PI * 2 - Math.PI / 2, project: projects.find((p) => p.id === s.id) }));
 
 /** Station panel art: title + first words of the summary, drawn into a DynamicTexture. */

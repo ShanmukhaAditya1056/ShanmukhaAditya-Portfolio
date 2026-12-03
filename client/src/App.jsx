@@ -5,24 +5,27 @@ import SiteNav from './components/SiteNav.jsx';
 import CommandPalette, { OPEN_INTRO_EVENT } from './components/CommandPalette.jsx';
 import Footer from './components/Footer.jsx';
 import { profile } from './data/profile.js';
-import { Link, useLocation } from './lib/router.jsx';
+import { useLocation } from './lib/router.jsx';
 import { OPEN_RESUME_EVENT } from './lib/resume.js';
 import Hero from './sections/Hero.jsx';
-import About from './sections/About.jsx';
-import Skills from './sections/Skills.jsx';
-import ExperienceSection from './sections/ExperienceSection.jsx';
-import Projects from './sections/Projects.jsx';
-import Contact from './sections/Contact.jsx';
 
-// Everything beyond the home page loads on demand (own chunks).
+// Everything beyond the hero loads on demand (own chunks).
 import IntroLoader from './components/IntroLoader.jsx'; // static: it must cover the page on first paint
+const HomeRest = lazy(() => import('./sections/HomeRest.jsx')); // About → Contact, mounted in stages
 const CaseStudy = lazy(() => import('./pages/CaseStudy.jsx'));
 const Playground = lazy(() => import('./pages/Playground.jsx'));
 const Gallery = lazy(() => import('./pages/Gallery.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const loadResume = () => import('./components/resume/ResumeViewer.jsx');
 const ResumeViewer = lazy(loadResume);
 
-export const CASE_STUDIES = { 'mulegraph-ai': 'MuleGraph AI', devtrack: 'DevTrack' };
+export const CASE_STUDIES = {
+  'mulegraph-ai': 'MuleGraph AI',
+  devtrack: 'DevTrack',
+  'cyberguard-ai': 'CyberGuard AI',
+  'multi-college-library': 'Multi-College Library',
+  'hybrid-crypto-framework': 'Hybrid Cryptographic Framework',
+};
 
 /** Layer 1: one fixed blueprint grid behind every page (styles in index.css → .site-bg). */
 function SiteBackground() {
@@ -48,28 +51,10 @@ function Home() {
   return (
     <>
       <Hero />
-      <About />
-      <Skills />
-      <ExperienceSection />
-      <Projects />
-      <Contact />
+      <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
+        <HomeRest />
+      </Suspense>
     </>
-  );
-}
-
-function NotFound() {
-  return (
-    <section className="page page--flow">
-      <div className="flow text-center">
-        <h1 tabIndex={-1} className="type-h1">
-          Page not found
-        </h1>
-        <p className="mt-4 text-ivory/80">That address doesn’t exist on this site.</p>
-        <Link to="/" className="btn-cyan mt-8 inline-flex rounded-full px-5 py-2.5">
-          Back to the portfolio
-        </Link>
-      </div>
-    </section>
   );
 }
 
