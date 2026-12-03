@@ -4,6 +4,7 @@ import { Box, Command, Download, FileText, Sparkles } from 'lucide-react';
 import { navItems, profile } from '../data/profile.js';
 import useScrollSpy from '../hooks/useScrollSpy.js';
 import { goToSection, Link } from '../lib/router.jsx';
+import { isPaper, setPaper } from '../lib/paperMode.js';
 import { LogoMark } from './Logo.jsx';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { MOD_KEY, openCommandPalette } from './CommandPalette.jsx';
@@ -330,6 +331,27 @@ function MenuOverlay({ active, origin, onRequestClose, closingRef, panelRef }) {
 }
 
 /** Replaces the old top navbar: a section rail on the right edge and a floating Menu button. */
+/** Blueprint / paper switch (see lib/paperMode.js). Hidden while the menu is open. */
+function PaperToggle() {
+  const [paper, setPaperState] = useState(isPaper);
+  const toggle = () => setPaper(!paper) && setPaperState(!paper);
+  return (
+    <button
+      type="button"
+      className="paper-btn"
+      aria-pressed={paper}
+      aria-label="Paper mode"
+      title={paper ? 'Back to blueprint' : 'Print on paper'}
+      onClick={toggle}
+    >
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <rect x="2.75" y="2.75" width="14.5" height="14.5" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M2.75 17.25 17.25 2.75v14.5z" fill="currentColor" />
+      </svg>
+    </button>
+  );
+}
+
 export default function SiteNav({ route = 'home' }) {
   const active = useScrollSpy(SECTION_IDS);
   const [open, setOpen] = useState(false); // overlay mounted
@@ -393,23 +415,26 @@ export default function SiteNav({ route = 'home' }) {
         <LogoMark size={46} />
       </Link>
       {route === 'home' && <SectionRail active={active} />}
-      <button
-        ref={button}
-        type="button"
-        className={`menu-btn ${expanded ? 'is-open' : ''}`}
-        aria-expanded={expanded}
-        aria-controls="site-menu"
-        aria-label={expanded ? 'Close menu' : 'Open menu'}
-        onClick={() => (expanded ? closeMenu() : openMenu())}
-      >
-        <span className="menu-btn__label" aria-hidden="true">
-          {expanded ? 'Close' : 'Menu'}
-        </span>
-        <span className="menu-btn__icon" aria-hidden="true">
-          <span />
-          <span />
-        </span>
-      </button>
+      <div className="corner">
+        {!open && <PaperToggle />}
+        <button
+          ref={button}
+          type="button"
+          className={`menu-btn ${expanded ? 'is-open' : ''}`}
+          aria-expanded={expanded}
+          aria-controls="site-menu"
+          aria-label={expanded ? 'Close menu' : 'Open menu'}
+          onClick={() => (expanded ? closeMenu() : openMenu())}
+        >
+          <span className="menu-btn__label" aria-hidden="true">
+            {expanded ? 'Close' : 'Menu'}
+          </span>
+          <span className="menu-btn__icon" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+        </button>
+      </div>
       {open && <MenuOverlay active={route === 'home' ? active : null} origin={origin} onRequestClose={closeMenu} closingRef={closingAnim} panelRef={panel} />}
     </div>
   );

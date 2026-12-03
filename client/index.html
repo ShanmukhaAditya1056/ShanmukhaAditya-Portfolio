@@ -17,6 +17,7 @@
     <meta name="google-site-verification" content="deRyzT5BbY2HYgP3ZVx2OafKIwJ4ZDaneJztAkrjbd8" />
     <link rel="canonical" href="https://shanmukhaaditya-portfolio.vercel.app/" />
     <meta name="theme-color" content="#0000F2" />
+    <script src="/theme-init.js"></script>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -27,10 +28,10 @@
       property="og:description"
       content="Full-stack MERN developer and cybersecurity engineer building fast, secure web apps with React, Node.js and MongoDB."
     />
-    <meta property="og:image" content="https://shanmukhaaditya-portfolio.vercel.app/og-preview.png" />
+    <meta property="og:image" content="https://shanmukhaaditya-portfolio.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Shanmukha Aditya portfolio: Full-Stack Developer, Cybersecurity, UI/UX Enthusiast" />
+    <meta property="og:image:alt" content="Shanmukha Aditya, full-stack MERN developer and cybersecurity engineer: portfolio card in blueprint style" />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
@@ -40,8 +41,8 @@
       name="twitter:description"
       content="Full-stack MERN developer and cybersecurity engineer building fast, secure web apps with React, Node.js and MongoDB."
     />
-    <meta name="twitter:image" content="https://shanmukhaaditya-portfolio.vercel.app/og-preview.png" />
-    <meta name="twitter:image:alt" content="Shanmukha Aditya portfolio: Full-Stack Developer, Cybersecurity, UI/UX Enthusiast" />
+    <meta name="twitter:image" content="https://shanmukhaaditya-portfolio.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="Shanmukha Aditya, full-stack MERN developer and cybersecurity engineer: portfolio card in blueprint style" />
     <!-- JSON-LD structured data and the no-JavaScript page copy are injected at build time by seo.plugin.js -->
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -49,11 +50,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Open+Sans:wght@700&family=Caprasimo&family=Fraunces:opsz,wght,SOFT@9..144,900,100&family=Roboto+Slab:wght@400&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <!-- Paper mode (html.paper, see src/index.css): R,G -> 0.949 - R,G and B -> 0.949 swaps the blueprint's roles,
+         #0000F2 ground -> #F2F2F2 paper and #F2F2F2 ink -> #0000F2. -->
+    <svg class="paper-defs" aria-hidden="true" focusable="false">
+      <filter id="paper" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="-1 0 0 0 0.949  0 -1 0 0 0.949  0 0 0 0 0.949  0 0 0 1 0" />
+      </filter>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

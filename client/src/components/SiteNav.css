@@ -84,11 +84,24 @@
 }
 
 /* ---------- Menu button: a small title-block tab with registration ticks ---------- */
-.menu-btn {
+/* top-right corner: paper toggle + Menu */
+.corner {
   position: fixed;
   top: 16px;
   right: 16px;
-  z-index: 75; /* above the menu overlay so it can close it */
+  z-index: 75; /* above the menu overlay so Menu can close it */
+  display: flex;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .corner {
+    top: 22px;
+    right: 22px;
+  }
+}
+.menu-btn,
+.paper-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -106,7 +119,9 @@
     color 0.3s;
 }
 .menu-btn::before,
-.menu-btn::after {
+.menu-btn::after,
+.paper-btn::before,
+.paper-btn::after {
   content: '';
   position: absolute;
   width: 7px;
@@ -114,34 +129,50 @@
   border: 0 solid var(--ink);
   transition: transform 0.35s var(--ease);
 }
-.menu-btn::before {
+.menu-btn::before,
+.paper-btn::before {
   top: -4px;
   left: -4px;
   border-top-width: 1.5px;
   border-left-width: 1.5px;
 }
-.menu-btn::after {
+.menu-btn::after,
+.paper-btn::after {
   right: -4px;
   bottom: -4px;
   border-right-width: 1.5px;
   border-bottom-width: 1.5px;
 }
 .menu-btn:hover::before,
-.menu-btn:focus-visible::before {
+.menu-btn:focus-visible::before,
+.paper-btn:hover::before,
+.paper-btn:focus-visible::before {
   transform: translate(-2px, -2px);
 }
 .menu-btn:hover::after,
-.menu-btn:focus-visible::after {
+.menu-btn:focus-visible::after,
+.paper-btn:hover::after,
+.paper-btn:focus-visible::after {
   transform: translate(2px, 2px);
 }
-@media (min-width: 900px) {
-  .menu-btn {
-    top: 22px;
-    right: 22px;
-  }
+.paper-btn {
+  justify-content: center;
+  width: 46px;
+  padding: 0;
+}
+.paper-btn svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.45s var(--ease);
+}
+.paper-btn:hover svg,
+.paper-btn:focus-visible svg {
+  transform: rotate(90deg);
 }
 .menu-btn:hover,
-.menu-btn:focus-visible {
+.menu-btn:focus-visible,
+.paper-btn:hover,
+.paper-btn:focus-visible {
   border-color: var(--ink);
 }
 .menu-btn.is-open {

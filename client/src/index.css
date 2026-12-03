@@ -29,9 +29,6 @@
   --color-mist: var(--color-hermes-text);
 
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-logo: "Open Sans", "Montserrat", ui-sans-serif, sans-serif;
-  --font-conquer: "Caprasimo", "Fraunces", Georgia, serif; /* closest free match to Canva's Roca One */
-  --font-slab: "Roboto Slab", Georgia, serif;
 }
 
 @layer base {
@@ -448,34 +445,87 @@ html.lenis {
   color: var(--color-ivory);
 }
 
-/* Kinetic type */
-.kt-stage {
-  display: grid;
-  place-items: center;
-  gap: 0.15em;
-  aspect-ratio: 16 / 10;
+/* ---- Paper mode: one colour matrix (#paper in index.html) on the root turns the blueprint into blue ink on
+   #F2F2F2 paper; canvases, WebGL and the dot figures follow for free. The root is the one element whose filter
+   doesn't capture position: fixed descendants. Photos get the matrix again so they print as a blue duotone,
+   not a negative. Toggle and roll animation: src/lib/paperMode.js. */
+.paper-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
   overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+}
+html.paper {
+  filter: url(#paper);
+}
+html.paper .bp__scan img {
+  filter: grayscale(1) brightness(1.12) contrast(1.08) url(#paper);
+  mix-blend-mode: normal;
+}
+html.paper .project-media img {
+  filter: grayscale(1) url(#paper);
+}
+/* the roll that rides the sheet's edge during the switch (only ever seen inside the view transition) */
+.paper-roll {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9998;
+  height: 34px;
+  pointer-events: none;
+  border-block: 1px solid #0000C2;
   background:
-    radial-gradient(circle at 50% 45%, rgb(242 242 242 / 0.12), transparent 55%),
-    #000091;
-  padding: 1em;
-  text-align: center;
+    repeating-linear-gradient(180deg, transparent 0 5px, rgb(0 0 194 / 0.22) 5px 6px),
+    #F2F2F2;
+  box-shadow: 0 12px 26px rgb(0 0 145 / 0.45);
+  view-transition-name: paper-roll;
 }
-.kt-word {
-  line-height: 1;
-  white-space: nowrap;
+html.vt-unroll::view-transition-old(root),
+html.vt-unroll::view-transition-new(root),
+html.vt-rollup::view-transition-old(root),
+html.vt-rollup::view-transition-new(root) {
+  mix-blend-mode: normal;
+  opacity: 1;
 }
-.kt-word--side {
-  font-family: var(--font-sans);
-  font-size: clamp(22px, 4.2vw, 44px);
-  color: #F2F2F2;
+html.vt-unroll::view-transition-old(root),
+html.vt-rollup::view-transition-new(root),
+html.vt-unroll::view-transition-group(paper-roll),
+html.vt-rollup::view-transition-group(paper-roll) {
+  animation: none;
 }
-.kt-word--main {
-  font-family: var(--font-conquer);
-  font-size: clamp(48px, 9vw, 104px);
-  color: var(--color-ivory);
+html.vt-unroll::view-transition-new(root) {
+  animation: paper-unroll 1s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+html.vt-unroll::view-transition-new(paper-roll) {
+  animation: paper-roll-down 1s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+html.vt-rollup::view-transition-old(root) {
+  z-index: 1;
+  animation: paper-unroll 1s cubic-bezier(0.65, 0, 0.35, 1) reverse both;
+}
+html.vt-rollup::view-transition-old(paper-roll) {
+  animation: paper-roll-down 1s cubic-bezier(0.65, 0, 0.35, 1) reverse both;
+}
+@keyframes paper-unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* The roll's centre tracks the sheet's edge (top to bottom) and thins as paper leaves it. top/height rather than
+   transform: they run on the main thread like the clip-path above, so the roll can't drift off the edge on a busy page. */
+@keyframes paper-roll-down {
+  from {
+    top: -17px;
+    height: 34px;
+  }
+  to {
+    top: calc(100vh - 11px);
+    height: 22px;
+  }
 }
 
 /* CSS 3D sculpture (Spline fallback) */
