@@ -6,7 +6,7 @@ const NAME = profile.name;
 const FIRST = NAME.split(' ')[0];
 
 /** Greeting, once per visit (pet/engine.js decides when). */
-const dayPart = (h) => (h < 5 ? 'Up late, I see' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
+export const dayPart = (h) => (h < 5 ? 'Up late, I see' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
 /** Special days (MM-DD): a party hat and an extra line in the greeting. */
 export const FESTIVE = { '01-01': 'Happy New Year!', '12-25': 'Merry Christmas!', '12-31': 'Last sheet of the year!' };
 export function greetingLines({ met, now = new Date() }) {
@@ -18,6 +18,25 @@ export function greetingLines({ met, now = new Date() }) {
   if (festive) lines.splice(1, 0, festive);
   return lines;
 }
+
+/** "Who's viewing?", asked full screen once after the intro on the home page (pet/AskStage.jsx, lib/audience.js). */
+export const ASK = {
+  title: 'Compass · before you start',
+  question: "Hi! May I know who's viewing?",
+  sub: "Pick one and I'll lay out the right sheet for you.",
+  options: [
+    ['recruiter', 'Recruiter', 'One-page summary: experience, projects and skills.'],
+    ['hr', 'HR', 'Fact sheet: education, internships and certificates.'],
+    ['visitor', 'Just looking around', 'The full portfolio, every sheet.'],
+  ],
+  skip: 'Skip for now',
+  /** Said on the same big stage right after a pick, then Compass heads to its corner. */
+  hello: {
+    title: 'Hi! Enjoy the portfolio.',
+    sub: "Any doubts? Press me any time. I'll be right here in the corner.",
+    opening: { recruiter: 'Opening the recruiter summary', hr: 'Opening the HR fact sheet', visitor: 'Opening the full portfolio' },
+  },
+};
 
 /** "Tell me a tip" in the menu. */
 export const TIPS = [

@@ -112,6 +112,23 @@ export const resume = {
         },
       ],
     },
+    {
+      org: 'Elevate Labs',
+      place: 'Remote',
+      role: 'Cyber Security Intern',
+      dates: '05/2025 – 06/2025',
+      track: 'sec',
+      bullets: [
+        {
+          text: 'Ran Nmap scans and Wireshark captures to map open ports and spot suspicious traffic.',
+          tags: ['Wireshark', 'Network security'],
+        },
+        {
+          text: 'Analyzed phishing emails and wrote firewall rules; awarded Best Performer.',
+          tags: ['Network security'],
+        },
+      ],
+    },
   ],
   projects: [
     {
@@ -150,9 +167,9 @@ export const resume = {
     },
   ],
   certifications: [
-    { text: 'Oracle Database Management Professional (SQL)', tags: ['SQL'] },
+    { text: 'Oracle Database SQL Certified Specialist', tags: ['SQL'] },
     { text: 'Full-Stack Web Development Professional Certificate', tags: ['React', 'Node.js', 'Express', 'MongoDB'] },
-    { text: 'NPTEL Internet of Things (IoT)', tags: [] },
+    { text: 'NPTEL Introduction to Internet of Things', tags: [] },
   ],
   languages: 'English (Proficient), Telugu (Native)',
   education: {

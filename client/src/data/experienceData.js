@@ -31,6 +31,29 @@ export const workExperience = [
     ],
     stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'JWT & RBAC', 'Axios Interceptors', 'REST APIs'],
   },
+  {
+    id: 'elevate-labs-cybersecurity-intern',
+    role: 'Cyber Security Intern',
+    company: 'Elevate Labs',
+    location: 'Remote',
+    start: 'May 2025',
+    end: 'Jun 2025',
+    highlights: [
+      'Ran Nmap scans to map open ports and running services on target hosts, flagging exposed services for hardening.',
+      'Captured and analyzed network traffic in Wireshark to spot suspicious connections and unencrypted protocols.',
+      'Analyzed phishing emails for spoofed senders, header anomalies and malicious links, and wrote firewall rules that block unused ports.',
+    ],
+    stack: ['Wireshark', 'Nmap', 'Phishing Analysis', 'Firewall Rules'],
+    // completion certificate, shown on the mission card (optional on any job)
+    certificate: {
+      title: 'Elevate Labs Cyber Security Internship',
+      label: 'Best Performer',
+      file: '/certificates/elevate-labs-cyber-security.jpg',
+      downloadName: 'Shanmukha-Aditya-Elevate-Labs-Internship-Certificate.jpg',
+      image: '/certificates/elevate-labs-cyber-security.jpg',
+      envelope: { from: 'Elevate Labs', dept: 'Internship Program', postmark: '28 JUN 2025', monogram: 'E', award: 'Best Performer' },
+    },
+  },
 ];
 
 export const education = [
@@ -45,16 +68,21 @@ export const education = [
 ];
 
 /**
- * Certificates: drop the PDFs in client/public/certificates/ with the file names below.
- * "View" opens the file in a new tab, the download icon saves it as `downloadName`.
+ * Certificates: files live in client/public/certificates/. "Download" saves `file` as `downloadName`.
+ * With an `image` and `envelope`, "View" opens the envelope viewer (components/certificates/CertificateViewer.jsx):
+ * the certificate arrives in an envelope from `from`, postmarked `postmark` and sealed with `monogram`.
+ * Without them, "View" opens the file in a new tab.
  */
 export const certifications = [
   {
     id: 'oracle-sql',
-    title: 'Oracle Database Management Professional in SQL',
+    title: 'Oracle Database SQL Certified Specialist',
     issuer: 'Oracle',
+    issued: 'Nov 2024',
     file: '/certificates/oracle-sql.pdf',
     downloadName: 'Shanmukha-Aditya-Oracle-SQL-Certificate.pdf',
+    image: '/certificates/oracle-sql.jpg',
+    envelope: { from: 'Oracle University', dept: 'Certification Program', postmark: '14 NOV 2024', monogram: 'O' },
     summary: 'Query optimization, relational schema design, indexing, and ACID transaction control.',
     competencies: ['SQL', 'Query Optimization', 'Schema Design', 'Indexing', 'ACID Transactions'],
   },
@@ -69,10 +97,13 @@ export const certifications = [
   },
   {
     id: 'nptel-iot',
-    title: 'NPTEL Internet of Things (IoT)',
+    title: 'NPTEL Introduction to Internet of Things',
     issuer: 'NPTEL',
-    file: '/certificates/nptel-iot.pdf',
-    downloadName: 'Shanmukha-Aditya-NPTEL-IoT-Certificate.pdf',
+    issued: 'Oct 2025',
+    file: '/certificates/nptel-iot.jpg',
+    downloadName: 'Shanmukha-Aditya-NPTEL-IoT-Certificate.jpg',
+    image: '/certificates/nptel-iot.jpg',
+    envelope: { from: 'NPTEL · IIT Kharagpur', dept: 'Online Certification', postmark: 'OCT 2025', monogram: 'N' },
     summary: 'Embedded network protocols, sensor telemetry, and edge-to-cloud security architectures.',
     competencies: ['Embedded Protocols', 'Sensor Telemetry', 'Edge-to-Cloud Security', 'MQTT'],
   },

@@ -13,8 +13,6 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   Award,
   ChevronDown,
-  Download,
-  Eye,
   GraduationCap,
   MapPin,
 } from "lucide-react";
@@ -32,66 +30,9 @@ import {
 import "./About.css"; // shared blueprint sheet styles (panels, heading, grid)
 import "./Experience.css";
 import HalftoneFigure from "../components/HalftoneFigure.jsx";
+import CertificateActions from "../components/certificates/CertificateActions.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
-
-/* ---------- certificate files: only link what actually exists ---------- */
-const fileChecks = new Map();
-/** True once the PDF is confirmed to exist (SPA fallbacks answer missing files with index.html). */
-function useFileAvailable(url) {
-  const [ok, setOk] = useState(() => fileChecks.get(url) === true);
-  useEffect(() => {
-    if (!url) return undefined;
-    let alive = true;
-    if (!fileChecks.has(url)) {
-      fileChecks.set(
-        url,
-        fetch(url, { method: "HEAD" })
-          .then(
-            (r) =>
-              r.ok &&
-              !(r.headers.get("content-type") || "").includes("text/html"),
-          )
-          .catch(() => false),
-      );
-    }
-    Promise.resolve(fileChecks.get(url)).then((v) => {
-      fileChecks.set(url, v);
-      if (alive) setOk(v);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [url]);
-  return ok;
-}
-
-function CertificateActions({ cert }) {
-  const available = useFileAvailable(cert.file);
-  if (!cert.file || !available)
-    return <span className="ex__pending">Certificate file pending</span>;
-  return (
-    <span className="ex__actions">
-      <a
-        href={cert.file}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="ex__act"
-        aria-label={`View ${cert.title} certificate (opens in a new tab)`}
-      >
-        <Eye aria-hidden="true" /> View
-      </a>
-      <a
-        href={cert.file}
-        download={cert.downloadName}
-        className="ex__act"
-        aria-label={`Download ${cert.title} certificate`}
-      >
-        <Download aria-hidden="true" /> Download
-      </a>
-    </span>
-  );
-}
 
 /* ---------- shared bits ---------- */
 const MONTHS = [
@@ -882,6 +823,12 @@ function Mission({ job, n, active, onHover, reduced }) {
             <li key={s}>{s}</li>
           ))}
         </ul>
+        {job.certificate && (
+          <div className="ex__cred-row">
+            <span className="ab__k">CERTIFICATE // {job.certificate.label.toUpperCase()}</span>
+            <CertificateActions cert={job.certificate} />
+          </div>
+        )}
       </article>
     </motion.li>
   );

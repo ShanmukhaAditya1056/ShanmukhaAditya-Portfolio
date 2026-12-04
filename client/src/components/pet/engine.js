@@ -57,6 +57,12 @@ function loadHome() {
   return clampHome({ x: 16, y: EDGE_Y });
 }
 
+/** The hello happened on the "who's viewing?" stage (pet/AskStage.jsx): count it, so no small one follows. */
+export function markGreeted() {
+  writeStore('sessionStorage', GREETED_KEY, '1');
+  writeStore('localStorage', MET_KEY, '1');
+}
+
 function welcomeLines() {
   if (readStore('sessionStorage', GREETED_KEY)) return null;
   writeStore('sessionStorage', GREETED_KEY, '1');

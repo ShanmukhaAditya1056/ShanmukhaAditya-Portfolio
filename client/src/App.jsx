@@ -22,6 +22,9 @@ const Playground = lazy(loadPlayground);
 const Gallery = lazy(loadGallery);
 registerPreload({ '/playground': loadPlayground, '/gallery': loadGallery });
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
+const loadBrief = () => import('./pages/Brief.jsx'); // recruiter / HR one-sheet summaries
+const Brief = lazy(loadBrief);
+registerPreload({ '/recruiter': loadBrief, '/hr': loadBrief });
 const loadResume = () => import('./components/resume/ResumeViewer.jsx');
 const ResumeViewer = lazy(loadResume);
 
@@ -42,6 +45,8 @@ function resolve(path) {
   if (m && CASE_STUDIES[m[1]]) return { name: 'case', slug: m[1], title: `${CASE_STUDIES[m[1]].name} case study | ${profile.name}` };
   if (path === '/playground') return { name: 'playground' };
   if (path === '/gallery') return { name: 'gallery' };
+  if (path === '/recruiter') return { name: 'brief', kind: 'recruiter', title: `Recruiter summary | ${profile.name}` };
+  if (path === '/hr') return { name: 'brief', kind: 'hr', title: `HR fact sheet | ${profile.name}` };
   return { name: 'notfound', title: `Page not found | ${profile.name}` };
 }
 
@@ -75,6 +80,8 @@ export default function App() {
   const { path, hash } = useLocation();
   const route = resolve(path);
   const [introRun, setIntroRun] = useState(1); // 1 = plays on load
+  // Links straight to a recruiter / HR summary get the short intro: a taste of the design, then the facts.
+  const [shortIntro] = useState(() => route.name === 'brief');
   const [resumeOpen, setResumeOpen] = useState(false);
   const first = useRef(true);
 
@@ -124,6 +131,7 @@ export default function App() {
   else if (route.name === 'case') page = <CaseStudy slug={route.slug} />;
   else if (route.name === 'playground') page = <Playground />;
   else if (route.name === 'gallery') page = <Gallery />;
+  else if (route.name === 'brief') page = <Brief key={route.kind} kind={route.kind} />;
   else page = <NotFound />;
 
   return (
@@ -134,7 +142,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <IntroLoader key={introRun} force={introRun > 1} />
+      <IntroLoader key={introRun} force={introRun > 1} short={shortIntro && introRun === 1} />
       <SiteBackground />
       <SiteNav route={route.name} />
       <CommandPalette />

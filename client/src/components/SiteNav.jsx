@@ -3,7 +3,8 @@ import gsap from 'gsap';
 import { Box, Command, Download, FileText, Sparkles } from 'lucide-react';
 import { navItems, profile } from '../data/profile.js';
 import useScrollSpy from '../hooks/useScrollSpy.js';
-import { goToSection, Link } from '../lib/router.jsx';
+import { goToSection, Link, useLocation } from '../lib/router.jsx';
+import { AUDIENCES, chooseAudience } from '../lib/audience.js';
 import { isPaper, PAPER_CHANGE_EVENT, setPaper } from '../lib/paperMode.js';
 import { onResumeLinkClick } from '../lib/resume.js';
 import { LogoMark } from './Logo.jsx';
@@ -337,6 +338,68 @@ function MenuOverlay({ active, origin, onRequestClose, closingRef, panelRef }) {
   );
 }
 
+/**
+ * "View as": recruiter summary, HR fact sheet or the full portfolio (lib/audience.js). Shows which one is open;
+ * the same choice Compass asks about after the intro. Hidden while the menu is open.
+ */
+function AudienceSwitch() {
+  const { path } = useLocation();
+  const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+  const current = Object.keys(AUDIENCES).find((id) => AUDIENCES[id].path === path);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !wrap.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      wrap.current?.querySelector('.view-btn')?.focus();
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const label = current && current !== 'visitor' ? AUDIENCES[current].label : 'View as';
+  return (
+    <div ref={wrap} className="view-switch">
+      <button type="button" className="menu-btn view-btn" aria-expanded={open} aria-controls="view-as" onClick={() => setOpen((o) => !o)}>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="7" r="3.25" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M3.5 17c.9-3.2 3.4-5 6.5-5s5.6 1.8 6.5 5" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <span className="view-btn__label">
+          {current && current !== 'visitor' && <span className="sr-only">Viewing as </span>}
+          {label}
+        </span>
+      </button>
+      {open && (
+        <ul id="view-as" className="view-menu" aria-label="View the portfolio as">
+          {Object.entries(AUDIENCES).map(([id, a]) => (
+            <li key={id}>
+              <button
+                type="button"
+                aria-current={id === current ? 'page' : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  chooseAudience(id);
+                }}
+              >
+                <b>{a.label}</b>
+                <span>{a.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** Replaces the old top navbar: a section rail on the right edge and a floating Menu button. */
 /** Blueprint / paper switch (see lib/paperMode.js). Hidden while the menu is open. */
 function PaperToggle() {
@@ -428,6 +491,7 @@ export default function SiteNav({ route = 'home' }) {
       </Link>
       {route === 'home' && <SectionRail active={active} />}
       <div className="corner">
+        {!open && <AudienceSwitch />}
         {!open && <PaperToggle />}
         <button
           ref={button}

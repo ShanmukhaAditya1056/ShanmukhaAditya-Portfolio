@@ -682,3 +682,70 @@
     transform: none;
   }
 }
+
+/* ---------- View as (recruiter / HR / visitor) ---------- */
+.view-switch {
+  position: relative;
+}
+.view-btn {
+  padding: 0 16px 0 14px;
+  gap: 9px;
+}
+.view-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.view-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 232px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid rgb(242 242 242 / 0.55);
+  background: #000091;
+  color: var(--ink);
+}
+.view-menu button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border-left: 2px solid transparent;
+  text-align: left;
+  transition: background-color 0.2s;
+}
+.view-menu button:hover,
+.view-menu button:focus-visible {
+  background: rgb(242 242 242 / 0.1);
+}
+.view-menu button[aria-current='page'] {
+  border-left-color: var(--ink);
+}
+.view-menu b {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.view-menu span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+/* phones: the icon alone keeps the corner to three buttons' width */
+@media (max-width: 520px) {
+  .view-btn {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+  .view-btn__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,282 @@
+/* "Who's viewing?" stage (pet/AskStage.jsx): a full drawing sheet with a big Compass. Hermes palette only. */
+html.is-asking {
+  overflow: hidden;
+}
+.ask {
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  position: fixed;
+  inset: 0;
+  z-index: 9000; /* over the nav and corner buttons, like the other dialogs */
+  overflow-y: auto;
+  color: #F2F2F2;
+  outline: none; /* focused on open so screen readers start at the question; the sheets show focus */
+}
+.ask__bg {
+  position: fixed;
+  inset: 0;
+  background-color: rgb(0 0 145 / 0.9);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+  backdrop-filter: blur(6px);
+}
+.ask__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'pet copy'
+    'opts opts'
+    'skip skip';
+  align-items: center;
+  gap: 28px 40px;
+  max-width: 1100px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 48px 28px;
+  align-content: center;
+}
+
+/* Compass */
+.ask__pet {
+  grid-area: pet;
+  justify-self: center;
+  line-height: 0;
+}
+.ask__pet .pet__fig {
+  margin-bottom: 0; /* the flight back to the corner measures the drawing itself */
+  transition: none;
+}
+.ask__pet.is-wave .pet__leg--r {
+  animation: pet-wave 0.45s ease-in-out 6 alternate; /* keyframes in Compass.css */
+}
+
+/* the question */
+.ask__copy {
+  grid-area: copy;
+}
+.ask__k {
+  margin: 0 0 14px;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.ask__q {
+  margin: 0;
+  font-size: clamp(34px, 5.4vw, 74px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.ask__w {
+  display: inline-block;
+}
+.ask__sub {
+  margin: 16px 0 0;
+  font: 500 15px/1.6 var(--mono);
+  opacity: 0.85;
+}
+
+/* the hello after a pick takes the question's place, and the stage closes up around it (Compass glides) */
+.ask__hello {
+  grid-area: copy;
+}
+.ask.is-hello .ask__copy,
+.ask.is-hello .ask__opts,
+.ask.is-hello .ask__skip {
+  display: none;
+}
+.ask.is-hello {
+  cursor: pointer; /* a click moves on */
+}
+
+/* the three sheets */
+.ask__opts {
+  grid-area: opts;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ask__opt {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 22px 22px 54px;
+  border: 1px solid rgb(242 242 242 / 0.6);
+  outline: 1px dashed rgb(242 242 242 / 0.25);
+  outline-offset: 6px;
+  background: #0000C2;
+  color: #F2F2F2;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    outline-color 0.2s,
+    outline-offset 0.2s;
+}
+.ask__opt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.ask__opt-top svg {
+  width: 26px;
+  height: 26px;
+}
+.ask__opt b {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.ask__desc {
+  font-size: 14.5px;
+  line-height: 1.5;
+  opacity: 0.88;
+}
+.ask__go {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  width: 22px;
+  height: 22px;
+  transition: transform 0.2s;
+}
+.ask__opt:hover,
+.ask__opt:focus-visible,
+.ask__opt.is-picked {
+  background: #F2F2F2;
+  color: #0000C2;
+  outline-color: rgb(242 242 242 / 0.7);
+  outline-offset: 9px;
+}
+.ask__opt:focus-visible {
+  outline: 2px solid #F2F2F2;
+}
+.ask__opt:hover .ask__go,
+.ask__opt:focus-visible .ask__go {
+  transform: translateX(5px);
+}
+
+.ask__skip {
+  grid-area: skip;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: #F2F2F2;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.ask__skip kbd {
+  padding: 2px 6px;
+  border: 1px solid rgb(242 242 242 / 0.6);
+  font: inherit;
+  text-decoration: none;
+}
+@media (hover: none) {
+  .ask__skip kbd {
+    display: none; /* no Esc key on a touch screen */
+  }
+}
+.ask__skip:focus-visible {
+  outline: 2px solid #F2F2F2;
+  outline-offset: 2px;
+}
+
+/* tablets: the sheets stack under the question */
+@media (max-width: 860px) {
+  .ask__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'pet' 'copy' 'opts' 'skip';
+    gap: 20px;
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .ask__pet .pet__fig {
+    width: 120px;
+    height: auto;
+  }
+  .ask__k {
+    margin-bottom: 10px;
+  }
+  .ask__sub {
+    margin-top: 12px;
+    font-size: 13.5px;
+  }
+  .ask__opts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    text-align: left;
+  }
+  .ask__opt {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 4px 14px;
+    padding: 14px 48px 14px 16px;
+  }
+  .ask__opt > * {
+    grid-column: 2;
+  }
+  .ask__opt-top {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin: 2px 0 0;
+  }
+  .ask__opt-top span {
+    display: none; /* the sheet numbers are decoration; phones keep the icon */
+  }
+  .ask__opt-top svg {
+    width: 22px;
+    height: 22px;
+  }
+  .ask__opt b {
+    font-size: 21px;
+  }
+  .ask__desc {
+    font-size: 13.5px;
+  }
+  .ask__go {
+    top: 50%;
+    bottom: auto;
+    right: 18px;
+    margin-top: -11px;
+  }
+}
+@media (max-width: 860px) and (max-height: 720px) {
+  .ask__inner {
+    gap: 14px;
+    padding: 20px 16px;
+  }
+  .ask__pet .pet__fig {
+    width: 84px;
+  }
+}
+
+@media print {
+  .ask {
+    display: none;
+  }
+}

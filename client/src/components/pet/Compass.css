@@ -12,6 +12,9 @@
 .pet.is-peek {
   z-index: 9001; /* pops up over the résumé backdrop for a look */
 }
+.pet.is-away {
+  visibility: hidden; /* asking full screen (pet/AskStage.jsx) */
+}
 .pet__body {
   display: block;
   padding: 0;

@@ -13,6 +13,8 @@ export const INTRO_TIMING = {
   roll: 1.5, // the curtain winds up onto its roll, bottom to top
   reducedFade: 0.3, // prefers-reduced-motion: plain fade
 };
+/** The short intro (links straight to the recruiter / HR summaries): the same sequence, about half as long. */
+export const INTRO_TIMING_SHORT = { ...INTRO_TIMING, mark: 0.45, sign: 1, count: 1.2, maxWait: 2.5, hold: 0.15, lift: 0.35, roll: 1 };
 
 /** Fired on window as the page is revealed (hero entrance waits for it). */
 export const INTRO_DONE_EVENT = 'portfolio:intro-done';
@@ -40,11 +42,11 @@ const assetsReady = (maxWait) =>
  * fills as the progress bar. Then the pull cord is tugged (or the visitor pulls it) and the curtain
  * rolls up like a blind, bottom to top, onto a roll that climbs the screen and reveals the page.
  * Click, Enter, Space or Esc skips it; dragging the cord's tassel down opens it too. With reduced motion everything is shown still and fades out.
- * `force` (replay) scrolls to the top first; `onComplete` fires as the page is revealed.
+ * `force` (replay) scrolls to the top first; `short` plays it about twice as fast; `onComplete` fires as the page is revealed.
  */
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function IntroLoader({ onComplete, force = false }) {
+export default function IntroLoader({ onComplete, force = false, short = false }) {
   const [visible, setVisible] = useState(true);
   const rootRef = useRef(null);
   const onCompleteRef = useRef(onComplete);
@@ -69,7 +71,7 @@ export default function IntroLoader({ onComplete, force = false }) {
     const main = document.getElementById('main');
     const page = [main, document.querySelector('.site-chrome'), document.querySelector('footer')].filter(Boolean);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const T = INTRO_TIMING;
+    const T = short ? INTRO_TIMING_SHORT : INTRO_TIMING;
     let exiting = false;
     let done = false;
     let cancelled = false;

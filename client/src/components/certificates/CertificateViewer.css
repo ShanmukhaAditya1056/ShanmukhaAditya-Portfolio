@@ -1,0 +1,367 @@
+/* Certificate viewer: blueprint overlay, the certificate delivered in a sealed envelope. Hermes palette only. */
+.cv {
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --paper: #F2F2F2;
+  --ink: #000091;
+  position: fixed;
+  inset: 0;
+  z-index: 9000; /* over the site chrome and menu, under the intro */
+  color: var(--paper);
+  font-family: var(--font-sans);
+}
+.cv__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: #000091;
+  background-image:
+    linear-gradient(rgb(242 242 242 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(242 242 242 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(242 242 242 / 0.03) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+}
+
+/* ---------- toolbar ---------- */
+.cv__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 60px;
+  padding: 0 20px;
+  border-bottom: 1px solid rgb(242 242 242 / 0.25);
+  background: #000091;
+  opacity: 0;
+}
+.cv__title {
+  overflow: hidden;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cv__title b {
+  font-weight: 500;
+  opacity: 0.7;
+}
+.cv__acts {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.cv__act {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgb(242 242 242 / 0.5);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper);
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.cv__act svg {
+  width: 15px;
+  height: 15px;
+}
+.cv__act:hover,
+.cv__act:focus-visible {
+  border-color: var(--paper);
+}
+.cv__close {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+
+/* ---------- stage: envelope and the settled certificate share the centre ---------- */
+.cv__stage {
+  position: absolute;
+  inset: 60px 0 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.cv__env,
+.cv__free {
+  grid-area: 1 / 1;
+}
+.cv__free {
+  width: min(92vw, 1100px, calc((100dvh - 108px) * var(--a, 1.41)));
+  height: auto;
+  aspect-ratio: var(--a, 1.41);
+  outline: 1px solid rgb(242 242 242 / 0.5);
+  outline-offset: 6px;
+  user-select: none;
+}
+
+.cv__env {
+  position: relative;
+  width: min(520px, 84vw, calc((100dvh - 60px) * 0.95));
+  aspect-ratio: 3 / 2;
+  color: var(--ink);
+}
+.cv__front,
+.cv__rear {
+  position: absolute;
+  inset: 0;
+}
+
+/* address side: airmail border round plain paper */
+.cv__front {
+  padding: 8px;
+  background: repeating-linear-gradient(
+    135deg,
+    #0000F2 0 12px,
+    var(--paper) 12px 22px,
+    #000091 22px 34px,
+    var(--paper) 34px 44px
+  );
+}
+.cv__front-in {
+  position: relative;
+  height: 100%;
+  background: var(--paper);
+  font-size: clamp(11px, 2.6vw, 14px);
+}
+.cv__from,
+.cv__to {
+  position: absolute;
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+}
+.cv__from span,
+.cv__to span {
+  font: 600 0.72em var(--mono);
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+}
+.cv__from {
+  top: 7%;
+  left: 5%;
+  max-width: 55%;
+  font-size: 0.9em;
+}
+.cv__from b {
+  font-weight: 700;
+}
+.cv__to {
+  top: 50%;
+  left: 30%;
+  padding-left: 12px;
+  border-left: 2px solid var(--ink);
+}
+.cv__to b {
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+/* postage stamp: monogram, perforated edge */
+.cv__stamp {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 15%;
+  aspect-ratio: 4 / 5;
+  background: #0000C2;
+  color: var(--paper);
+  outline: 3px dotted var(--paper);
+  outline-offset: -3px;
+  box-shadow: 0 0 0 2px #0000C2;
+}
+.cv__stamp b {
+  font: 700 2.2em/1 Georgia, 'Times New Roman', serif;
+}
+.cv__stamp span {
+  font: 600 0.5em var(--mono);
+  letter-spacing: 0.12em;
+}
+
+/* cancellation: ring with the date, wavy lines running off it */
+.cv__postmark {
+  position: absolute;
+  top: 9%;
+  right: 17%;
+  display: flex;
+  align-items: center;
+  color: #0000C2;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+.cv__waves {
+  width: 5.5em;
+  margin-right: -0.6em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.cv__pm-ring {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 5.6em;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px currentColor;
+  background: rgb(242 242 242 / 0.6);
+  font: 700 0.78em/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.cv__pm-ring small {
+  font-size: 0.75em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* rubber stamp for an award */
+.cv__award {
+  position: absolute;
+  right: 6%;
+  bottom: 9%;
+  padding: 4px 10px;
+  border: 2px solid #0000F2;
+  color: #0000F2;
+  font: 700 0.85em var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+}
+
+/* sealed side: inside, certificate, pocket, flap (the flap drops behind the certificate once open) */
+.cv__rear {
+  perspective: 1100px;
+}
+.cv__back {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgb(0 0 145 / 0.16), rgb(0 0 145 / 0.16)),
+    var(--paper);
+}
+.cv__inner {
+  position: absolute;
+  z-index: 3;
+  max-width: none;
+  outline: 1px solid rgb(0 0 145 / 0.15);
+  user-select: none;
+}
+.cv__pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--paper);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+/* the side folds meet in the middle */
+.cv__pocket::before,
+.cv__pocket::after {
+  content: '';
+  position: absolute;
+  top: 54%;
+  bottom: 0;
+  width: 50%;
+}
+.cv__pocket::before {
+  left: 0;
+  background: linear-gradient(to top right, transparent calc(50% - 0.75px), rgb(0 0 145 / 0.22) 50%, transparent calc(50% + 0.75px));
+}
+.cv__pocket::after {
+  right: 0;
+  background: linear-gradient(to top left, transparent calc(50% - 0.75px), rgb(0 0 145 / 0.22) 50%, transparent calc(50% + 0.75px));
+}
+.cv__flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58%;
+  z-index: 5;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 1.5px 0 rgb(0 0 145 / 0.4)) drop-shadow(0 6px 8px rgb(0 0 145 / 0.12));
+}
+.cv__flap-paper {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+/* once lifted, the flap shows its inside */
+.cv__flap-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 145 / 0.16);
+  opacity: var(--inside, 0);
+}
+
+/* wax seal with the issuer's monogram, made of two halves that crack apart */
+.cv__seal {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: clamp(54px, 15%, 76px);
+  aspect-ratio: 1;
+  translate: -50% -58%;
+}
+.cv__seal-half {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 34% 30%, #2828E9, #0000C2 55%, #000091);
+  box-shadow: 0 0 0 3px #0000C2;
+  color: var(--paper);
+}
+.cv__seal-half b {
+  font: 700 1.7em/1 Georgia, 'Times New Roman', serif;
+  opacity: 0.9;
+}
+.cv__seal-ring {
+  position: absolute;
+  inset: 16%;
+  border: 1.5px solid rgb(242 242 242 / 0.4);
+  border-radius: 50%;
+}
+.cv__seal-half--l {
+  clip-path: polygon(-10% -10%, 54% -10%, 44% 28%, 58% 50%, 46% 74%, 52% 110%, -10% 110%);
+}
+.cv__seal-half--r {
+  clip-path: polygon(54% -10%, 110% -10%, 110% 110%, 52% 110%, 46% 74%, 58% 50%, 44% 28%);
+}
+
+@media (max-width: 600px) {
+  .cv__title b {
+    display: none;
+  }
+  .cv__act span {
+    display: none;
+  }
+}
+
+@media print {
+  .cv {
+    display: none;
+  }
+}
