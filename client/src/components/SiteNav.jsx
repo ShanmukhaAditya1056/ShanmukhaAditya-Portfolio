@@ -432,6 +432,7 @@ export default function SiteNav({ route = 'home' }) {
   const [open, setOpen] = useState(false); // overlay mounted
   const [closing, setClosing] = useState(false);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
+  const [tucked, setTucked] = useState(false); // phones: the corner slides away while scrolling down
   const button = useRef(null);
   const panel = useRef(null);
   const closingAnim = useRef(null);
@@ -455,6 +456,22 @@ export default function SiteNav({ route = 'home' }) {
 
   const closeRef = useRef(closeMenu);
   closeRef.current = closeMenu;
+
+  // Scrolling down tucks the logo and corner buttons away, any scroll up (or the top of the page) brings them
+  // back. The CSS only acts on this below 900px.
+  useEffect(() => {
+    setTucked(false);
+    if (open) return undefined;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setTucked(y > last && y > 64);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [open]);
 
   // Scroll lock, Escape, and a focus trap spanning the overlay + the toggle button.
   useEffect(() => {
@@ -485,7 +502,7 @@ export default function SiteNav({ route = 'home' }) {
 
   const expanded = open && !closing;
   return (
-    <div className="site-chrome">
+    <div className={`site-chrome${tucked ? ' is-tucked' : ''}`}>
       <Link to="/" className="brand-home" aria-label={`${profile.name}, home`}>
         <LogoMark size={46} />
       </Link>

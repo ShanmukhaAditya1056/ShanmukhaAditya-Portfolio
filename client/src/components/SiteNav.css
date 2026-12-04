@@ -641,6 +641,22 @@
   .menu__link {
     grid-template-columns: 28px minmax(0, 1fr);
   }
+
+  /* scrolling down tucks the logo and corner buttons above the screen; scrolling up brings them back (SiteNav.jsx) */
+  .site-chrome .brand-home,
+  .site-chrome .corner {
+    transition: transform 0.35s var(--ease);
+  }
+  .site-chrome.is-tucked .brand-home:not(:focus-visible),
+  .site-chrome.is-tucked .corner:not(:focus-within) {
+    transform: translateY(-90px);
+  }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .site-chrome .brand-home,
+  .site-chrome .corner {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
