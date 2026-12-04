@@ -365,3 +365,23 @@
     display: none;
   }
 }
+
+/* ---------- paper mode: the scans keep their real colours ----------
+   The page's paper filter (html.paper, index.css) can't be undone on an image, so while the opaque backdrop
+   covers the page the viewer lifts it (cv-true, set in the opening timeline) and recolours only its own
+   drawing. The two outlines sit on the scans themselves, so they get their paper colours directly. */
+html.paper.cv-true {
+  filter: none;
+}
+html.paper.cv-true .cv :is(.cv__backdrop, .cv__bar, .cv__front, .cv__back, .cv__pocket) {
+  filter: url(#paper);
+}
+html.paper.cv-true .cv__flap {
+  filter: drop-shadow(0 1.5px 0 rgb(0 0 145 / 0.4)) drop-shadow(0 6px 8px rgb(0 0 145 / 0.12)) url(#paper);
+}
+html.paper.cv-true .cv__free {
+  outline-color: rgb(0 0 242 / 0.5);
+}
+html.paper.cv-true .cv__inner {
+  outline-color: rgb(242 242 242 / 0.15);
+}

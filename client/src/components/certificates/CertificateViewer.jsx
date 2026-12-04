@@ -87,8 +87,12 @@ export default function CertificateViewer({ cert, onClose }) {
     };
     gsap.set(free, { autoAlpha: 0 });
     gsap.set(q('.cv__rear'), { autoAlpha: 0 });
+    // Paper mode recolours the page with a filter on <html> that would turn the scan into a negative. Once the
+    // opaque backdrop hides the page, that filter is lifted and only the viewer's drawing keeps it (CSS: cv-true).
+    const html = document.documentElement;
     const tl = gsap.timeline({ onComplete: finish });
     tl.fromTo(q('.cv__backdrop'), { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out' }, 0)
+      .to({}, { duration: 0.01, onStart: () => html.classList.add('cv-true'), onReverseComplete: () => html.classList.remove('cv-true') }, 0.25)
       // delivered: slides up, address side first
       .fromTo(envEl, { y: window.innerHeight * 0.75, rotation: -7 }, { y: 0, rotation: 0, duration: 0.75, ease: 'power3.out' }, 0.05)
       // turned over to the sealed side
@@ -112,7 +116,10 @@ export default function CertificateViewer({ cert, onClose }) {
       .fromTo(q('.cv__bar'), { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }, 3.4);
     tlRef.current = tl;
     if (reducedMotion()) tl.progress(1);
-    return () => tl.kill();
+    return () => {
+      tl.kill();
+      html.classList.remove('cv-true');
+    };
   }, [aspect]);
 
   const skip = () => {
