@@ -70,7 +70,8 @@ export const education = [
 /**
  * Certificates: files live in client/public/certificates/. "Download" saves `file` as `downloadName`.
  * With an `image` and `envelope`, "View" opens the envelope viewer (components/certificates/CertificateViewer.jsx):
- * the certificate arrives in an envelope from `from`, postmarked `postmark` and sealed with `monogram`.
+ * the certificate arrives in an envelope from `from`, postmarked `postmark` and sealed with `monogram`
+ * (or the issuer's mark, when `logo` names one in CertificateViewer.jsx).
  * Without them, "View" opens the file in a new tab.
  */
 export const certifications = [
@@ -82,7 +83,7 @@ export const certifications = [
     file: '/certificates/oracle-sql.pdf',
     downloadName: 'Shanmukha-Aditya-Oracle-SQL-Certificate.pdf',
     image: '/certificates/oracle-sql.jpg',
-    envelope: { from: 'Oracle University', dept: 'Certification Program', postmark: '14 NOV 2024', monogram: 'O' },
+    envelope: { from: 'Oracle University', dept: 'Certification Program', postmark: '14 NOV 2024', monogram: 'O', logo: 'oracle' },
     summary: 'Query optimization, relational schema design, indexing, and ACID transaction control.',
     competencies: ['SQL', 'Query Optimization', 'Schema Design', 'Indexing', 'ACID Transactions'],
   },
@@ -103,7 +104,7 @@ export const certifications = [
     file: '/certificates/nptel-iot.jpg',
     downloadName: 'Shanmukha-Aditya-NPTEL-IoT-Certificate.jpg',
     image: '/certificates/nptel-iot.jpg',
-    envelope: { from: 'NPTEL · IIT Kharagpur', dept: 'Online Certification', postmark: 'OCT 2025', monogram: 'N' },
+    envelope: { from: 'NPTEL · IIT Kharagpur', dept: 'Online Certification', postmark: 'OCT 2025', monogram: 'N', logo: 'nptel' },
     summary: 'Embedded network protocols, sensor telemetry, and edge-to-cloud security architectures.',
     competencies: ['Embedded Protocols', 'Sensor Telemetry', 'Edge-to-Cloud Security', 'MQTT'],
   },

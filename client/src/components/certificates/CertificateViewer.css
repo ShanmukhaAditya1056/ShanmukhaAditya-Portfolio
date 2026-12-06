@@ -187,6 +187,10 @@
 .cv__stamp b {
   font: 700 2.2em/1 Georgia, 'Times New Roman', serif;
 }
+.cv__stamp .cv__logo {
+  width: 62%;
+  margin-bottom: 0.35em;
+}
 .cv__stamp span {
   font: 600 0.5em var(--mono);
   letter-spacing: 0.12em;
@@ -336,6 +340,10 @@
 }
 .cv__seal-half b {
   font: 700 1.7em/1 Georgia, 'Times New Roman', serif;
+  opacity: 0.9;
+}
+.cv__seal-half .cv__logo {
+  width: 56%;
   opacity: 0.9;
 }
 .cv__seal-ring {

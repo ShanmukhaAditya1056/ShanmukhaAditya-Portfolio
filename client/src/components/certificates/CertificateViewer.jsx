@@ -7,6 +7,23 @@ import './CertificateViewer.css';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Issuer marks for the stamp and seal (envelope.logo), drawn in the envelope's ink. */
+const LOGOS = {
+  oracle: (
+    <svg className="cv__logo" viewBox="0 0 718 447">
+      <rect x="45" y="45" width="628" height="357" rx="178.5" fill="none" stroke="currentColor" strokeWidth="90" />
+    </svg>
+  ),
+  // segmented ring in two halves around an eight-petal flower
+  nptel: (
+    <svg className="cv__logo" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+      <path d="M46.34 8.16A42 42 0 0 0 46.34 91.84M60.87 9.43A42 42 0 0 1 53.66 91.84" strokeWidth="9" strokeDasharray="5 2.6" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <ellipse key={a} cx="50" cy="33" rx="4.5" ry="13" strokeWidth="3" transform={`rotate(${a} 50 50)`} />
+      ))}
+    </svg>
+  ),
+};
 /** Largest w × h of aspect `a` that fits in maxW × maxH. */
 const fit = (a, maxW, maxH) => {
   const w = Math.min(maxW, maxH * a);
@@ -167,10 +184,11 @@ export default function CertificateViewer({ cert, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const mark = LOGOS[env.logo] ?? <b>{env.monogram}</b>;
   const seal = (
     <>
       <span className="cv__seal-ring" aria-hidden="true" />
-      <b>{env.monogram}</b>
+      {mark}
     </>
   );
 
@@ -212,7 +230,7 @@ export default function CertificateViewer({ cert, onClose }) {
                   {env.dept}
                 </p>
                 <span className="cv__stamp">
-                  <b>{env.monogram}</b>
+                  {mark}
                   <span>CERTIFIED</span>
                 </span>
                 <span className="cv__postmark">
