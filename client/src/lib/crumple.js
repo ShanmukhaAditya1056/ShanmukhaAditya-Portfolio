@@ -2,10 +2,10 @@
  * Crumpled-paper sheet on a 2D canvas. A jittered grid of triangles is blended between a crumpled ball and
  * the flat sheet `rect`; each facet is flat-shaded from its tilt, so the creases read as light and shadow.
  * At p = 1 every facet is level and the canvas shows plain paper exactly where the real sheet sits.
- * Colours are the Hermes paper/ink pair, shadows are ink mixed into paper.
+ * Colours are the palette's paper (cream) and ink, read when the sheet is created; shadows are ink mixed into paper.
  */
-const PAPER = [242, 242, 242];
-const INK = [0, 0, 145];
+import { rgb } from './palette.js';
+
 const L = (() => {
   const v = [-0.45, -0.55, 0.7];
   const n = Math.hypot(...v);
@@ -17,6 +17,8 @@ const SPREAD = 0.4; // how much later the corners open than the centre
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 
 export function createCrumple(canvas, rect) {
+  const PAPER = rgb('ink', canvas); // the sheet's scoped colours (ResumeViewer.css)
+  const INK = rgb('cream', canvas);
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const W = window.innerWidth;
@@ -124,7 +126,7 @@ export function createCrumple(canvas, rect) {
       ctx.stroke();
       const crease = Math.max(creases, (1 - open) * 0.5);
       if (crease > 0.01) {
-        ctx.strokeStyle = `rgb(0 0 194 / ${(0.4 * crease * t.w).toFixed(3)})`;
+        ctx.strokeStyle = `rgb(${INK.join(' ')} / ${(0.25 * crease * t.w).toFixed(3)})`;
         ctx.lineWidth = 0.7;
         ctx.stroke();
       }

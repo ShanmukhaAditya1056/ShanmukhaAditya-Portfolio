@@ -401,7 +401,7 @@ function AudienceSwitch() {
 }
 
 /** Replaces the old top navbar: a section rail on the right edge and a floating Menu button. */
-/** Blueprint / paper switch (see lib/paperMode.js). Hidden while the menu is open. */
+/** Day / night switch (see lib/paperMode.js). Hidden while the menu is open. */
 function PaperToggle() {
   const [paper, setPaperState] = useState(isPaper);
   useEffect(() => {
@@ -415,8 +415,8 @@ function PaperToggle() {
       type="button"
       className="paper-btn"
       aria-pressed={paper}
-      aria-label="Paper mode"
-      title={paper ? 'Back to blueprint' : 'Print on paper'}
+      aria-label="Night mode"
+      title={paper ? 'Back to day' : 'Switch to night'}
       onClick={toggle}
     >
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">

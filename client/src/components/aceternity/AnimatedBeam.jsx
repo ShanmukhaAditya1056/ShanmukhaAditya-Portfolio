@@ -46,10 +46,10 @@ export default function AnimatedBeam({ containerRef, fromRef, toRef, active = fa
 
   return (
     <svg aria-hidden="true" data-beam={active ? 'active' : 'idle'} className="pointer-events-none absolute left-0 top-0" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} fill="none">
-      <path d={geo.d} stroke="rgb(255 255 255 / 0.16)" strokeWidth={2} strokeLinecap="round" />
+      <path d={geo.d} stroke="rgb(var(--rgb-ink)/0.16)" strokeWidth={2} strokeLinecap="round" />
       {active && (
         <>
-          <path d={geo.d} stroke={reduced ? '#F2F2F2' : `url(#${id})`} strokeWidth={3} strokeLinecap="round" />
+          <path d={geo.d} stroke={reduced ? 'rgb(var(--rgb-ink))' : `url(#${id})`} strokeWidth={3} strokeLinecap="round" />
           {!reduced && (
             <defs>
               <motion.linearGradient
@@ -59,10 +59,10 @@ export default function AnimatedBeam({ containerRef, fromRef, toRef, active = fa
                 animate={gradient}
                 transition={{ duration, ease: [0.16, 1, 0.3, 1], repeat: Infinity, repeatDelay: 0.2 }}
               >
-                <stop stopColor="#F2F2F2" stopOpacity="0" />
-                <stop stopColor="#F2F2F2" />
-                <stop offset="32.5%" stopColor="#F2F2F2" />
-                <stop offset="100%" stopColor="#F2F2F2" stopOpacity="0" />
+                <stop stopColor="rgb(var(--rgb-ink))" stopOpacity="0" />
+                <stop stopColor="rgb(var(--rgb-ink))" />
+                <stop offset="32.5%" stopColor="rgb(var(--rgb-ink))" />
+                <stop offset="100%" stopColor="rgb(var(--rgb-ink))" stopOpacity="0" />
               </motion.linearGradient>
             </defs>
           )}

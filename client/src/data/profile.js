@@ -19,13 +19,6 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/shanmukhaaditya-madala/'
 };
 
-export const stats = [
-  { value: '12', label: 'Technologies' },
-  { value: '2', label: 'Internships' },
-  { value: '3+', label: 'Years Coding' },
-  { value: '5+', label: 'Projects Built' },
-];
-
 export const skillGroups = [
   {
     title: 'Frontend',

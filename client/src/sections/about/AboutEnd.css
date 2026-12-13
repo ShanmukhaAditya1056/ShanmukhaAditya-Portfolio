@@ -1,0 +1,241 @@
+/* The end of About (AboutEnd.jsx). Each sits on the plain yellow between About and Skills. */
+.ae {
+  position: relative;
+  z-index: 2;
+  color: rgb(var(--rgb-ink));
+  background: rgb(var(--rgb-ground));
+}
+
+/* ---------- edge: the front of the desk, seen as you step back from it ---------- */
+.ae--edge {
+  margin-top: clamp(-56px, -4vw, -28px); /* close under the desk */
+  padding: 0 clamp(20px, 5vw, 80px) clamp(24px, 4vw, 48px);
+}
+.ae__desk {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 56px; /* room for the legs */
+}
+.ae__lip {
+  display: block;
+  height: 22px;
+  border: 3px solid rgb(var(--rgb-ink));
+  border-radius: 12px 12px 4px 4px;
+  background: rgb(var(--rgb-cream));
+}
+.ae__panel {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 14px;
+  margin: -3px 24px 0;
+  padding: 14px;
+  border: 3px solid rgb(var(--rgb-ink));
+  border-radius: 0 0 12px 12px;
+  background: #2a211b;
+  box-shadow: 8px 8px 0 rgb(var(--rgb-ink));
+}
+.ae__drawer {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  height: 84px;
+  border: 2px solid #1e1712;
+  border-radius: 6px;
+  background: #fff4cf;
+  color: #1e1712;
+  text-decoration: none;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.1);
+}
+.ae__knob {
+  width: 40%;
+  height: 10px;
+  border: 2px solid #1e1712;
+  border-radius: 999px;
+  background: #8a7d70;
+}
+.ae__drawer--go {
+  background: #ffe27a;
+  transition:
+    translate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    box-shadow 0.3s;
+}
+.ae__drawer--go:hover,
+.ae__drawer--go:focus-visible {
+  translate: 0 10px;
+  box-shadow:
+    inset 0 -5px 0 rgb(0 0 0 / 0.1),
+    0 -10px 0 #120d0a;
+}
+.ae__drawer--go:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 4px;
+}
+.ae__tag {
+  padding: 4px 12px;
+  border: 1.5px solid #1e1712;
+  background: #fff;
+  font: 700 13px 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.06em;
+}
+.ae__tag::after {
+  content: '\00a0\2193';
+}
+.ae__leg {
+  position: absolute;
+  bottom: 0;
+  width: 26px;
+  height: 64px;
+  border: 3px solid rgb(var(--rgb-ink));
+  border-top: 0;
+  background: #2a211b;
+}
+.ae__leg--l {
+  left: 52px;
+}
+.ae__leg--r {
+  right: 52px;
+}
+
+/* ---------- sign: signed off, then stamped ---------- */
+.ae--sign {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 20px clamp(40px, 6vw, 72px);
+  text-align: center;
+}
+.ae__sig-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* the signature image is the shape; the ink is the theme's, so it reads on both grounds */
+.ae__sig {
+  display: block;
+  width: min(420px, 72vw);
+  aspect-ratio: 800 / 206;
+  background: rgb(var(--rgb-ink));
+  -webkit-mask: url('/signature.png') center / contain no-repeat;
+  mask: url('/signature.png') center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.8s cubic-bezier(0.55, 0.1, 0.35, 1);
+}
+.ae--sign.is-in .ae__sig {
+  clip-path: inset(0 0 0 0);
+}
+.ae__stamp {
+  position: absolute;
+  right: -48px;
+  bottom: -14px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 3px solid rgb(var(--rgb-red));
+  border-radius: 50%;
+  color: rgb(var(--rgb-red));
+  rotate: -14deg;
+  opacity: 0;
+  scale: 1.8;
+  mix-blend-mode: multiply;
+  transition:
+    opacity 0.15s 1.7s,
+    scale 0.35s 1.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+html.paper .ae__stamp {
+  mix-blend-mode: normal;
+}
+.ae--sign.is-in .ae__stamp {
+  opacity: 0.9;
+  scale: 1;
+}
+.ae__next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(var(--rgb-ink));
+  font: 700 17px var(--font-sans);
+  text-decoration: none;
+}
+.ae__next svg {
+  width: 18px;
+  height: 18px;
+  color: rgb(var(--rgb-red-text));
+}
+.ae__next:hover {
+  text-decoration: underline;
+}
+.ae__next:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 4px;
+}
+@media (max-width: 560px) {
+  .ae__stamp {
+    top: -40px;
+    right: -14px;
+    bottom: auto;
+    width: 60px;
+    height: 60px;
+  }
+  .ae__stamp svg {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- torn: the page rips off along a ragged edge, its shadow falling on the next ---------- */
+.ae--torn {
+  height: 0;
+  background: none;
+}
+.ae__tear {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: clamp(22px, 2.6vw, 34px);
+  overflow: visible;
+  filter: drop-shadow(0 6px 4px rgb(var(--rgb-shadow) / 0.35));
+}
+.ae__tear-paper {
+  fill: rgb(var(--rgb-ground));
+}
+.ae__tear-fibre {
+  fill: none;
+  stroke: rgb(var(--rgb-cream));
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+html.paper .ae__tear-fibre {
+  stroke: rgb(var(--rgb-ink) / 0.45);
+}
+
+@media (max-width: 699px) {
+  .ae__panel {
+    grid-template-columns: 1fr;
+    margin: -3px 12px 0;
+    box-shadow: 5px 5px 0 rgb(var(--rgb-ink));
+  }
+  .ae__drawer:not(.ae__drawer--go) {
+    display: none;
+  }
+  .ae__leg--l {
+    left: 28px;
+  }
+  .ae__leg--r {
+    right: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ae__sig,
+  .ae__stamp,
+  .ae__drawer--go {
+    transition: none;
+  }
+}

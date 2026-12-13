@@ -10,11 +10,10 @@ import { cn } from '../../lib/cn.js';
  */
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
-export const DialogClose = DialogPrimitive.Close;
 export const DialogPortal = DialogPrimitive.Portal;
 
 export const DialogOverlay = forwardRef(function DialogOverlay({ className, ...props }, ref) {
-  return <DialogPrimitive.Overlay ref={ref} className={cn('ui-overlay fixed inset-0 z-[80] bg-[#000091]/65 backdrop-blur-sm', className)} {...props} />;
+  return <DialogPrimitive.Overlay ref={ref} className={cn('ui-overlay fixed inset-0 z-[80] bg-av-cream/65 backdrop-blur-sm', className)} {...props} />;
 });
 
 const WIDTHS = { md: 'sm:max-w-3xl', lg: 'sm:max-w-4xl', xl: 'sm:max-w-5xl' };
@@ -28,7 +27,7 @@ export const DialogContent = forwardRef(function DialogContent({ className, size
         ref={ref}
         data-lenis-prevent
         className={cn(
-          'ui-dialog fixed inset-x-0 bottom-0 z-[81] flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-white/20 bg-[#000091]/95 text-ivory shadow-2xl outline-none backdrop-blur-xl',
+          'ui-dialog fixed inset-x-0 bottom-0 z-[81] flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-white/20 bg-av-cream/95 text-ivory shadow-2xl outline-none backdrop-blur-xl',
           'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88vh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl',
           WIDTHS[size] ?? WIDTHS.md,
           className
@@ -62,7 +61,6 @@ export const DialogDescription = forwardRef(function DialogDescription({ classNa
 /* ---------- Sheet: the same primitive sliding in from an edge ---------- */
 export const Sheet = DialogPrimitive.Root;
 export const SheetTrigger = DialogPrimitive.Trigger;
-export const SheetClose = DialogPrimitive.Close;
 export const SheetTitle = DialogTitle;
 export const SheetDescription = DialogDescription;
 
@@ -78,7 +76,7 @@ export const SheetContent = forwardRef(function SheetContent({ side = 'bottom', 
       <DialogPrimitive.Content
         ref={ref}
         data-lenis-prevent
-        className={cn('ui-sheet fixed z-[81] flex flex-col overflow-y-auto border-white/20 bg-[#000091]/97 p-5 text-ivory shadow-2xl outline-none', SIDES[side], className)}
+        className={cn('ui-sheet fixed z-[81] flex flex-col overflow-y-auto border-white/20 bg-av-cream/97 p-5 text-ivory shadow-2xl outline-none', SIDES[side], className)}
         {...props}
       >
         {children}

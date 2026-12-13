@@ -4,7 +4,7 @@ import { RotateCcw } from 'lucide-react';
 /**
  * Spline slot. With VITE_SPLINE_SCENE_URL set (an exported Spline scene, .splinecode), the Spline runtime
  * is loaded on demand and renders it. No scene ships with this repo, so the shipped experience is the
- * local fallback below: a CSS 3D sculpture of stacked blue rings (drag, or use the arrow keys, to turn it).
+ * local fallback below: a CSS 3D sculpture of stacked rings (drag, or use the arrow keys, to turn it).
  */
 export const SPLINE_SCENE_URL = import.meta.env.VITE_SPLINE_SCENE_URL || '';
 
@@ -29,11 +29,11 @@ function SplineScene({ url, onError }) {
 }
 
 const LAYERS = [
-  { c: '#F2F2F2', s: 1, t: 0 },
-  { c: '#2828E9', s: 0.86, t: 36 },
-  { c: '#0000F2', s: 0.72, t: 72 },
-  { c: '#0000C2', s: 0.58, t: 108 },
-  { c: '#000091', s: 0.44, t: 144 },
+  { c: 'rgb(var(--rgb-ink))', s: 1, t: 0 },
+  { c: 'rgb(var(--rgb-red))', s: 0.86, t: 36 },
+  { c: 'rgb(var(--rgb-red-text))', s: 0.72, t: 72 },
+  { c: 'rgb(var(--rgb-ground))', s: 0.58, t: 108 },
+  { c: 'rgb(var(--rgb-ground-2))', s: 0.44, t: 144 },
 ];
 
 function LocalSculpture() {

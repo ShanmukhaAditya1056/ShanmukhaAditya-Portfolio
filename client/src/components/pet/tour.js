@@ -4,15 +4,12 @@ import { markSeen } from './features.js';
 import { TOUR, TOUR_END } from './lines.js';
 
 const STOPS = [
-  ['home', () => document.querySelector('#home .bp__name')],
-  ['about', () => document.querySelector('#about .ab__panel--id')],
-  ['skills', () => {
-    const circuit = document.querySelector('#skills .sk__core')?.ownerSVGElement;
-    return circuit?.getBoundingClientRect().width ? circuit : document.querySelector('#skills .ab__panel'); // phones list the parts instead
-  }],
-  ['experience', () => document.querySelector('#experience .ex__dial')],
-  ['projects', () => document.querySelector('#projects .pj__sheet.is-on')],
-  ['contact', () => document.querySelector('#contact .ct__form')],
+  ['home', () => document.querySelector('#home .hr__name')],
+  ['about', () => document.querySelector('#about [data-tour]')],
+  ['skills', () => document.querySelector('#skills [data-tour]')],
+  ['experience', () => document.querySelector('#experience [data-tour]')],
+  ['projects', () => document.querySelector('#projects [data-tour]')],
+  ['contact', () => document.querySelector('#contact [data-tour]')],
 ];
 const PAD = 10;
 

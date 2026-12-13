@@ -1,0 +1,101 @@
+/* Contact shell: the section on the plain yellow and its heading. Objects inside
+   keep fixed colours in both themes (dark #1e1712, cream #fff4cf, paper #fffaf0, yellow #ffe27a, coral #f08a6e,
+   gold #f7d55f); page-level text uses the theme vars so it flips at night. */
+.cs {
+  --ink: rgb(var(--rgb-ink));
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --dark: #1e1712;
+  --cream: #fff4cf;
+  --paper: #fffaf0;
+  --yellow: #ffe27a;
+  --coral: #f08a6e;
+  --gold: #f7d55f;
+  --pen: #24305e;
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  background: rgb(var(--rgb-ground));
+}
+.cs__wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(84px, 12vh, 140px) clamp(20px, 5vw, 80px) clamp(72px, 10vh, 120px);
+}
+.ch__eyebrow {
+  margin: 0;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ch__title {
+  margin: 12px 0 0;
+  font-size: clamp(40px, 5.2vw, 84px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.ch__lead {
+  max-width: 42em;
+  margin: 16px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.cs :is(button, a, input, textarea):focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 3px;
+}
+/* a small dark-on-paper button for the fixed-colour objects */
+.cs__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--dark);
+  font: 700 13px var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--dark);
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.cs__btn svg {
+  width: 15px;
+  height: 15px;
+}
+.cs__btn:hover {
+  translate: -1px -1px;
+  box-shadow: 3px 3px 0 var(--dark);
+  background: var(--yellow);
+}
+.cs__cd {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+/* the copy buttons inside the objects (CopyButton sets its own 36px size) */
+.cs__copy {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--dark);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.cs__copy:hover {
+  background: var(--yellow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs__btn,
+  .cs__copy {
+    transition: none;
+  }
+}

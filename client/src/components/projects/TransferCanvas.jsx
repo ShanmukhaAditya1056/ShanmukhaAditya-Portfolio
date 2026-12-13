@@ -3,12 +3,11 @@ import { Application, Container, Graphics, Text } from 'pixi.js';
 import 'pixi.js/unsafe-eval'; // Pixi v8 needs this when the page forbids eval-style shader codegen
 import { ACCOUNTS, RISK, TRANSFERS, byId, inr } from './transferData.js';
 import TransferGraph from './TransferGraph.jsx';
+import { num, useThemeVersion } from '../../lib/palette.js';
 
 const VIEW_W = 660;
 const VIEW_H = 400;
 const R = 22;
-const hex = (css) => parseInt(css.slice(1), 16);
-const GOLD = 0xf2f2f2;
 
 /** Point on a straight or quadratic edge at t (0..1), trimmed to the node rims. */
 function edgeGeometry(t) {
@@ -29,7 +28,7 @@ function edgeGeometry(t) {
 
 /**
  * PixiJS (WebGL) renderer for the MuleGraph Transfer Explorer. Nodes are clickable; the selected
- * account's outgoing transfers turn gold, carry amount labels and animated "money" packets.
+ * account's outgoing transfers turn red, carry amount labels and animated "money" packets.
  * The HTML account list next to it is the keyboard / screen-reader control (canvas is aria-hidden).
  * Falls back to the SVG graph if WebGL is unavailable. Destroys the app on unmount.
  */
@@ -39,9 +38,13 @@ export default function TransferCanvas({ selected, onSelect }) {
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const [failed, setFailed] = useState(false);
+  const theme = useThemeVersion(); // day/night: rebuild with the new colours
 
   useEffect(() => {
     let app = null;
+    const INK = num('ink');
+    const RED = num('red');
+    const PANEL = num('cream');
     let destroyed = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,17 +80,17 @@ export default function TransferCanvas({ selected, onSelect }) {
         n.eventMode = 'static';
         n.cursor = 'pointer';
         n.on('pointertap', () => onSelectRef.current(acc.id));
-        const glow = new Graphics().circle(0, 0, R * 2).fill({ color: GOLD, alpha: 0.18 });
+        const glow = new Graphics().circle(0, 0, R * 2).fill({ color: RED, alpha: 0.18 });
         const disc = new Graphics();
-        const id = new Text({ text: acc.id.slice(4), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: '700', fill: 0xf2f2f2 } });
+        const id = new Text({ text: acc.id.slice(4), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: '700', fill: INK } });
         id.anchor.set(0.5);
-        const role = new Text({ text: acc.role, style: { fontFamily: 'Montserrat, sans-serif', fontSize: 10.5, fill: 0xf2f2f2 } });
+        const role = new Text({ text: acc.role, style: { fontFamily: 'Montserrat, sans-serif', fontSize: 10.5, fill: INK } });
         role.alpha = 0.68;
         role.anchor.set(0.5, 0);
         role.y = R + 5;
         n.addChild(glow, disc, id, role);
         nodes.addChild(n);
-        nodeViews[acc.id] = { glow, disc, risk: hex(RISK[acc.risk].color) };
+        nodeViews[acc.id] = { glow, disc, risk: num(RISK[acc.risk].tone), riskAlpha: RISK[acc.risk].alpha };
       });
 
       let current = null;
@@ -99,7 +102,7 @@ export default function TransferCanvas({ selected, onSelect }) {
           const out = t.from === sel;
           const inc = t.to === sel;
           const { at, u0, u1 } = edgeGeometry(t);
-          const color = out ? GOLD : 0xf2f2f2;
+          const color = out ? RED : INK;
           const alpha = out ? 1 : inc ? 0.55 : 0.2;
           const width = out ? 2.5 : 1.5;
           const p0 = at(u0);
@@ -119,10 +122,10 @@ export default function TransferCanvas({ selected, onSelect }) {
           if (out) {
             const { mid } = edgeGeometry(t);
             const label = new Container();
-            const text = new Text({ text: inr(t.amount), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fill: 0xf2f2f2 } });
+            const text = new Text({ text: inr(t.amount), style: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fill: INK } });
             text.anchor.set(0.5);
             const w = text.width + 14;
-            label.addChild(new Graphics().roundRect(-w / 2, -10, w, 20, 10).fill(0x000091).stroke({ width: 1, color: GOLD }), text);
+            label.addChild(new Graphics().roundRect(-w / 2, -10, w, 20, 10).fill(PANEL).stroke({ width: 1, color: RED }), text);
             label.position.set(mid.x, mid.y);
             labels.addChild(label);
           }
@@ -130,7 +133,7 @@ export default function TransferCanvas({ selected, onSelect }) {
         Object.entries(nodeViews).forEach(([id, v]) => {
           const active = id === sel;
           v.glow.visible = active;
-          v.disc.clear().circle(0, 0, R).fill(0x000091).stroke({ width: active ? 3 : 1.6, color: v.risk });
+          v.disc.clear().circle(0, 0, R).fill(PANEL).stroke({ width: active ? 3 : 1.6, color: v.risk, alpha: v.riskAlpha });
         });
       };
 
@@ -144,7 +147,7 @@ export default function TransferCanvas({ selected, onSelect }) {
           const { at, u0, u1 } = edgeGeometry(tr);
           const u = u0 + ((t + i * 0.18) % 1) * (u1 - u0);
           const p = at(u);
-          packets.circle(p.x, p.y, 3.5).fill({ color: 0xf2f2f2 });
+          packets.circle(p.x, p.y, 3.5).fill({ color: RED });
         });
       });
 
@@ -169,7 +172,7 @@ export default function TransferCanvas({ selected, onSelect }) {
       if (app?.renderer) app.destroy({ removeView: true }, { children: true, texture: true });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [theme]);
 
   useEffect(() => {
     api.current?.draw(selected);

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { getProject, types } from '@theatre/core';
 import { Pause, Play, RotateCcw } from 'lucide-react';
+import { hex, useThemeVersion } from '../lib/palette.js';
 
 /**
  * Network sculpture: Three.js geometry + materials, rendered through React Three Fiber, with a
@@ -68,7 +69,7 @@ function Sculpture({ reduced }) {
     const m = new THREE.Matrix4();
     pts.forEach((p, i) => nodes.current.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z)));
     nodes.current.instanceMatrix.needsUpdate = true;
-    pts.forEach((_, i) => nodes.current.setColorAt(i, new THREE.Color(i % 5 === 0 ? '#F2F2F2' : '#2828E9')));
+    pts.forEach((_, i) => nodes.current.setColorAt(i, new THREE.Color(i % 5 === 0 ? hex('ink') : hex('red'))));
     nodes.current.instanceColor.needsUpdate = true;
   }, [pts]);
   useFrame((_, dt) => {
@@ -78,14 +79,14 @@ function Sculpture({ reduced }) {
     <group ref={group}>
       <mesh>
         <torusKnotGeometry args={[1.05, 0.32, 220, 32]} />
-        <meshPhysicalMaterial color="#2828E9" roughness={0.12} metalness={0.1} transmission={0.85} thickness={1.2} ior={1.35} clearcoat={1} />
+        <meshPhysicalMaterial color={hex('red')} roughness={0.12} metalness={0.1} transmission={0.85} thickness={1.2} ior={1.35} clearcoat={1} />
       </mesh>
       <instancedMesh ref={nodes} args={[undefined, undefined, pts.length]}>
         <sphereGeometry args={[0.055, 16, 16]} />
-        <meshStandardMaterial emissive="#F2F2F2" emissiveIntensity={0.6} roughness={0.35} metalness={0.6} />
+        <meshStandardMaterial emissive={hex('ink')} emissiveIntensity={0.6} roughness={0.35} metalness={0.6} />
       </instancedMesh>
       <lineSegments geometry={lines}>
-        <lineBasicMaterial color="#F2F2F2" transparent opacity={0.28} />
+        <lineBasicMaterial color={hex('ink')} transparent opacity={0.28} />
       </lineSegments>
     </group>
   );
@@ -115,6 +116,7 @@ export default function NetworkSculpture() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sheet = useMemo(() => theatreProject().sheet('Orbit'), []);
   const [playing, setPlaying] = useState(false);
+  const theme = useThemeVersion(); // day/night: remount the scene in the new colours
   const [position, setPosition] = useState(0);
 
   useEffect(() => {
@@ -151,12 +153,12 @@ export default function NetworkSculpture() {
 
   return (
     <div>
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#000091]">
-        <Canvas dpr={[1, 1.5]} camera={{ position: [0, 1.5, 9], fov: 45 }} gl={{ antialias: true }} data-engine="r3f" aria-hidden="true">
-          <color attach="background" args={['#000091']} />
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-av-cream">
+        <Canvas key={theme} dpr={[1, 1.5]} camera={{ position: [0, 1.5, 9], fov: 45 }} gl={{ antialias: true }} data-engine="r3f" aria-hidden="true">
+          <color attach="background" args={[hex('cream')]} />
           <ambientLight intensity={0.4} />
-          <directionalLight position={[4, 6, 5]} intensity={2.2} color="#F2F2F2" />
-          <pointLight position={[-4, -2, 3]} intensity={30} color="#2828E9" />
+          <directionalLight position={[4, 6, 5]} intensity={2.2} color={hex('ink')} />
+          <pointLight position={[-4, -2, 3]} intensity={30} color={hex('red')} />
           <Sculpture reduced={reduced} />
           <TheatreCamera sheet={sheet} />
         </Canvas>

@@ -17,13 +17,14 @@ import { Animation } from '@babylonjs/core/Animations/animation';
 import '@babylonjs/core/Culling/ray'; // mesh picking
 import '@babylonjs/core/Animations/animatable'; // scene.beginAnimation
 import projects from '../../../shared/projects.json';
+import { css, hex, useThemeVersion } from '../lib/palette.js';
 import { Link } from '../lib/router.jsx';
 
-/** Three stations, laid out on a circle. Content comes from shared/projects.json. */
+/** Three stations, laid out on a circle. Content comes from shared/projects.json; tone is a palette name (lib/palette.js). */
 const STATIONS = [
-  { id: 'mulegraph-ai', path: '/projects/mulegraph-ai', color: '#F2F2F2' },
-  { id: 'devtrack-se-platform', path: '/projects/devtrack', color: '#2828E9' },
-  { id: 'cyberguard-ai', path: '/projects/cyberguard-ai', color: '#0000C2' },
+  { id: 'mulegraph-ai', path: '/projects/mulegraph-ai', tone: 'red' },
+  { id: 'devtrack-se-platform', path: '/projects/devtrack', tone: 'ink' },
+  { id: 'cyberguard-ai', path: '/projects/cyberguard-ai', tone: 'red-text' },
 ].map((s, i) => ({ ...s, angle: (i / 3) * Math.PI * 2 - Math.PI / 2, project: projects.find((p) => p.id === s.id) }));
 
 /** Station panel art: title + first words of the summary, drawn into a DynamicTexture. */
@@ -31,17 +32,17 @@ function drawPanel(tex, station) {
   const ctx = tex.getContext();
   const { width: w, height: h } = tex.getSize();
   const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, '#0000C2');
-  g.addColorStop(1, '#000091');
+  g.addColorStop(0, hex('ground-2'));
+  g.addColorStop(1, hex('cream'));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = station.color;
+  ctx.fillStyle = hex(station.tone);
   ctx.fillRect(0, 0, w, 10);
-  ctx.fillStyle = '#F2F2F2';
+  ctx.fillStyle = hex('ink');
   ctx.font = 'bold 54px Montserrat, sans-serif';
   ctx.fillText(station.project.title.split(' — ')[0], 40, 110);
   ctx.font = '30px Montserrat, sans-serif';
-  ctx.fillStyle = 'rgba(245,241,232,0.8)';
+  ctx.fillStyle = css('ink', 0.8);
   const words = station.project.outcome.split(' ');
   let line = '';
   let y = 180;
@@ -56,14 +57,14 @@ function drawPanel(tex, station) {
   }
   if (y <= h - 90) ctx.fillText(line, 40, y);
   ctx.font = '26px JetBrains Mono, monospace';
-  ctx.fillStyle = station.color;
+  ctx.fillStyle = hex(station.tone);
   ctx.fillText(station.project.stack.slice(0, 3).join(' · '), 40, h - 40);
   tex.update();
 }
 
 /**
  * Babylon.js 3D gallery: a separately loaded route (own chunk) with three project stations around
- * a blue disc floor. Click a station (or use the HTML station buttons) to glide the camera to it;
+ * a yellow disc floor. Click a station (or use the HTML station buttons) to glide the camera to it;
  * the HTML panel carries the same information as the 3D labels. Engine disposed on leave.
  */
 export default function Gallery() {
@@ -71,6 +72,7 @@ export default function Gallery() {
   const api = useRef(null);
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState(false);
+  const theme = useThemeVersion(); // day/night: rebuild the scene in the new colours
 
   useEffect(() => {
     let engine;
@@ -82,7 +84,7 @@ export default function Gallery() {
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const scene = new Scene(engine);
-    scene.clearColor = Color4.FromHexString('#000091FF');
+    scene.clearColor = Color4.FromHexString(`${hex('cream')}FF`);
 
     const camera = new ArcRotateCamera('cam', STATIONS[0].angle + Math.PI, 1.15, 11, new Vector3(0, 1.2, 0), scene);
     camera.lowerRadiusLimit = 6;
@@ -93,20 +95,20 @@ export default function Gallery() {
 
     new HemisphericLight('sky', new Vector3(0, 1, 0), scene).intensity = 0.9;
     const glow = new PointLight('glow', new Vector3(0, 4, 0), scene);
-    glow.diffuse = Color3.FromHexString('#2828E9');
+    glow.diffuse = Color3.FromHexString(hex('red'));
     glow.intensity = 0.6;
 
     const floor = CreateDisc('floor', { radius: 9, tessellation: 96 }, scene);
     floor.rotation.x = Math.PI / 2;
     const floorMat = new StandardMaterial('floorMat', scene);
-    floorMat.diffuseColor = Color3.FromHexString('#2828E9');
+    floorMat.diffuseColor = Color3.FromHexString(hex('ground'));
     floorMat.specularColor = Color3.Black();
     floorMat.alpha = 0.92;
     floor.material = floorMat;
 
     const ring = CreateTorus('ring', { diameter: 9, thickness: 0.05, tessellation: 96 }, scene);
     const ringMat = new StandardMaterial('ringMat', scene);
-    ringMat.emissiveColor = Color3.FromHexString('#F2F2F2');
+    ringMat.emissiveColor = Color3.FromHexString(hex('ink'));
     ring.material = ringMat;
 
     const pickables = new Map();
@@ -116,8 +118,8 @@ export default function Gallery() {
       const plinth = CreateCylinder(`plinth${i}`, { height: 0.6, diameter: 1.6, tessellation: 48 }, scene);
       plinth.position.set(x, 0.3, z);
       const pm = new StandardMaterial(`pm${i}`, scene);
-      pm.diffuseColor = Color3.FromHexString('#0000C2');
-      pm.emissiveColor = Color3.FromHexString(s.color).scale(0.25);
+      pm.diffuseColor = Color3.FromHexString(hex('ground-2'));
+      pm.emissiveColor = Color3.FromHexString(hex(s.tone)).scale(0.25);
       plinth.material = pm;
 
       const panel = CreatePlane(`panel${i}`, { width: 3.2, height: 2, sideOrientation: 2 }, scene);
@@ -168,14 +170,14 @@ export default function Gallery() {
       scene.dispose();
       engine.dispose();
     };
-  }, []);
+  }, [theme]);
 
   useEffect(() => api.current?.focus(active), [active]);
 
   const station = STATIONS[active];
   return (
     <section className="relative" aria-labelledby="gallery-title">
-      <div className="relative h-[calc(100dvh-0px)] w-full overflow-hidden bg-[#000091]">
+      <div className="relative h-[calc(100dvh-0px)] w-full overflow-hidden bg-av-cream">
         {!failed && <canvas ref={canvas} className="block h-full w-full touch-none outline-none" data-engine="babylon" aria-label="3D gallery with three project stations. Use the station buttons to move between them." />}
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 pt-20 sm:p-6 sm:pt-24">
           <div className="pointer-events-auto flex flex-wrap items-center gap-3">

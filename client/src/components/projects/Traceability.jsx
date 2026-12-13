@@ -42,7 +42,7 @@ export const STAGES = [
     detail: 'Ships with REQ-014 covered: one completed task and one passing test, traceable in both directions.',
   },
 ];
-const STATUS_COLOR = { Approved: '#F2F2F2', Done: '#F2F2F2', Passed: '#F2F2F2', Released: '#F2F2F2' };
+const STATUS_COLOR = { Approved: 'rgb(var(--rgb-ink))', Done: 'rgb(var(--rgb-ink))', Passed: 'rgb(var(--rgb-ink))', Released: 'rgb(var(--rgb-ink))' };
 
 /**
  * Stage cards with Animated Beams between them. The beam into the selected stage is the "active
@@ -81,9 +81,9 @@ function StageTrack({ current, onSelect, baseId }) {
               tabIndex={active ? 0 : -1}
               onClick={() => onSelect(i)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`relative z-[1] flex items-center gap-2.5 rounded-xl border bg-[#000091] px-3 py-2.5 text-left transition sm:flex-col sm:items-start ${
+              className={`relative z-[1] flex items-center gap-2.5 rounded-xl border bg-av-cream px-3 py-2.5 text-left transition sm:flex-col sm:items-start ${
                 active
-                  ? 'border-gold shadow-[0_0_24px_-6px_rgba(242,242,242,0.6)]'
+                  ? 'border-gold shadow-[0_0_24px_-6px_rgb(var(--rgb-ink)/0.6)]'
                   : reached
                     ? 'border-gold/45'
                     : 'border-white/12 hover:border-white/35'
@@ -148,7 +148,7 @@ export function TraceabilityPanel({ demoUrl }) {
 
       <StageTrack current={current} onSelect={select} baseId={baseId} />
 
-      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${current}`} aria-live="polite" className="mt-6 rounded-xl border border-white/15 bg-[#000091]/70 px-4 py-4">
+      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${current}`} aria-live="polite" className="mt-6 rounded-xl border border-white/15 bg-av-cream/70 px-4 py-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ivory/75">{stage.kind}</span>
           <span className="font-mono text-[13px] font-bold text-ivory">{stage.id}</span>

@@ -1,4 +1,4 @@
-/* "Who's viewing?" stage (pet/AskStage.jsx): a full drawing sheet with a big Compass. Hermes palette only. */
+/* "Who's viewing?" stage (pet/AskStage.jsx): a full drawing sheet with a big Compass. Avatar palette only. */
 html.is-asking {
   overflow: hidden;
 }
@@ -8,16 +8,16 @@ html.is-asking {
   inset: 0;
   z-index: 9000; /* over the nav and corner buttons, like the other dialogs */
   overflow-y: auto;
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
   outline: none; /* focused on open so screen readers start at the question; the sheets show focus */
 }
 .ask__bg {
   position: fixed;
   inset: 0;
-  background-color: rgb(0 0 145 / 0.9);
+  background-color: rgb(var(--rgb-cream) / 0.9);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    linear-gradient(rgb(var(--rgb-ink) / 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.1) 1px, transparent 1px);
   background-size: 40px 40px;
   backdrop-filter: blur(6px);
 }
@@ -111,11 +111,11 @@ html.is-asking {
   width: 100%;
   height: 100%;
   padding: 22px 22px 54px;
-  border: 1px solid rgb(242 242 242 / 0.6);
-  outline: 1px dashed rgb(242 242 242 / 0.25);
+  border: 1px solid rgb(var(--rgb-ink) / 0.6);
+  outline: 1px dashed rgb(var(--rgb-ink) / 0.25);
   outline-offset: 6px;
-  background: #0000C2;
-  color: #F2F2F2;
+  background: rgb(var(--rgb-ground-2));
+  color: rgb(var(--rgb-ink));
   text-align: left;
   cursor: pointer;
   transition:
@@ -160,13 +160,13 @@ html.is-asking {
 .ask__opt:hover,
 .ask__opt:focus-visible,
 .ask__opt.is-picked {
-  background: #F2F2F2;
-  color: #0000C2;
-  outline-color: rgb(242 242 242 / 0.7);
+  background: rgb(var(--rgb-ink));
+  color: rgb(var(--rgb-ground-2));
+  outline-color: rgb(var(--rgb-ink) / 0.7);
   outline-offset: 9px;
 }
 .ask__opt:focus-visible {
-  outline: 2px solid #F2F2F2;
+  outline: 2px solid rgb(var(--rgb-ink));
 }
 .ask__opt:hover .ask__go,
 .ask__opt:focus-visible .ask__go {
@@ -182,7 +182,7 @@ html.is-asking {
   padding: 8px 12px;
   border: 0;
   background: none;
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
   font: 600 12px var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -192,7 +192,7 @@ html.is-asking {
 }
 .ask__skip kbd {
   padding: 2px 6px;
-  border: 1px solid rgb(242 242 242 / 0.6);
+  border: 1px solid rgb(var(--rgb-ink) / 0.6);
   font: inherit;
   text-decoration: none;
 }
@@ -202,7 +202,7 @@ html.is-asking {
   }
 }
 .ask__skip:focus-visible {
-  outline: 2px solid #F2F2F2;
+  outline: 2px solid rgb(var(--rgb-ink));
   outline-offset: 2px;
 }
 

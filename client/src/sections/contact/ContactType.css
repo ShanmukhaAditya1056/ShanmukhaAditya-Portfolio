@@ -1,0 +1,799 @@
+/* Contact (ContactType.jsx): a typewriter with its sheet, an OUT tray and a rolodex. */
+.cy {
+  --body: #2e2620;
+  --body-2: #3d3229;
+  --key: #f3e6c4;
+}
+.cy__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+  margin-top: clamp(32px, 4vw, 52px);
+}
+.cy__form {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.cy__machine {
+  display: grid;
+  justify-items: center;
+}
+
+/* ---------- the sheet ---------- */
+.cy__feed {
+  position: relative;
+  z-index: 1;
+  width: 86%;
+  margin-bottom: -30px;
+}
+.cy__paper {
+  position: relative;
+  padding: clamp(18px, 2.6vw, 30px) clamp(16px, 2.6vw, 32px) 48px;
+  border: 3px solid var(--dark);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--paper);
+  color: var(--dark);
+  font-family: var(--mono);
+  transition: translate 0.12s steps(3);
+}
+.cy__paper.is-sending {
+  translate: 0 -16px !important;
+  transition: translate 0.4s;
+}
+/* with a mouse, the sheet's tab pulls it up out of the platen to send it */
+.cy__grip {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 2px solid var(--dark);
+  border-radius: 6px;
+  background: var(--dark);
+  color: var(--gold);
+  font: 700 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  translate: -50% 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.cy__grip:active {
+  cursor: grabbing;
+}
+.cy__grip svg {
+  width: 12px;
+  height: 12px;
+}
+.cy__memo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--dark);
+  font: 700 18px var(--mono);
+  letter-spacing: 0.3em;
+}
+.cy__memo span {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.cy__line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+}
+.cy__line label {
+  font: 500 14px var(--mono);
+}
+.cy__in {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1.5px dotted rgb(30 23 18 / 0.4);
+  background: transparent;
+  color: var(--dark);
+  font: 500 15px var(--mono);
+  caret-color: #b8322a;
+  text-shadow: 0.4px 0 0 rgb(30 23 18 / 0.5);
+}
+.cy__in::placeholder {
+  color: rgb(30 23 18 / 0.35);
+  text-shadow: none;
+}
+.cy__in[aria-invalid='true'] {
+  border-bottom: 2px solid #b8322a;
+}
+.cy__body {
+  display: block;
+  margin-top: 16px;
+  min-height: 170px;
+  border: 0;
+  resize: vertical;
+  line-height: 1.75;
+}
+.cy__note {
+  margin: 4px 0 0 72px;
+  font: 500 12px var(--mono);
+}
+.cy__body + .cy__note {
+  margin-left: 0;
+}
+.cy__note.is-bad {
+  color: #9e2a20;
+  font-weight: 700;
+}
+.cy__suggest {
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cy__sign {
+  margin: 14px 0 0;
+  font: 500 15px var(--mono);
+}
+.cy__caret {
+  display: inline-block;
+  width: 9px;
+  height: 17px;
+  margin-left: 3px;
+  vertical-align: -3px;
+  background: #b8322a;
+  animation: cy-blink 1s steps(1) infinite;
+}
+@keyframes cy-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- the platen ---------- */
+.cy__platen {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.cy__roller {
+  flex: 1;
+  height: 42px;
+  border: 3px solid var(--dark);
+  border-radius: 21px;
+  background: linear-gradient(180deg, #4a3d33, #15100c 55%, #2b231c);
+  display: grid;
+  align-items: start;
+  padding: 0 22px;
+}
+.cy__scale {
+  position: relative;
+  height: 9px;
+  margin-top: -2px;
+  border: 2px solid var(--dark);
+  border-top: 0;
+  background: repeating-linear-gradient(90deg, var(--dark) 0 1.5px, transparent 1.5px 10px), var(--cream);
+}
+.cy__scale i {
+  position: absolute;
+  top: -6px;
+  width: 0;
+  height: 0;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: #b8322a;
+  transition: left 0.2s;
+}
+.cy__knob {
+  flex-shrink: 0;
+  width: 26px;
+  height: 52px;
+  border: 3px solid var(--dark);
+  border-radius: 8px;
+  background: repeating-linear-gradient(180deg, #4a3d33 0 4px, #2b231c 4px 7px);
+}
+
+/* the carriage return lever, on the left of the carriage: click it, or flick it to the right */
+.cy__lever {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  z-index: 3;
+  width: 40px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: grab;
+  transform-origin: 30% 95%;
+}
+.cy__arm {
+  position: absolute;
+  bottom: 0;
+  left: 9px;
+  width: 9px;
+  height: 46px;
+  border: 2px solid #120d0a;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #8f8160, #efe1bd, #8f8160);
+  rotate: -18deg;
+  transform-origin: 50% 100%;
+}
+.cy__arm::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 2px solid #120d0a;
+  border-radius: 50%;
+  background: #3d3229;
+}
+.cy__lever:hover .cy__arm {
+  rotate: -8deg;
+}
+.cy__arm.is-thrown {
+  animation: cy-throw 0.45s ease;
+}
+@keyframes cy-throw {
+  40% {
+    rotate: 26deg;
+  }
+}
+
+/* ---------- the body and keys ---------- */
+.cy__body-shell {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  margin-top: -8px;
+  padding: 26px clamp(14px, 2.4vw, 26px) 20px;
+  border: 3px solid var(--dark);
+  border-radius: 14px 14px 26px 26px;
+  background: linear-gradient(180deg, var(--body-2), var(--body));
+  color: var(--key);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+/* the typebar basket: one bar flicks up for every character typed */
+.cy__basket {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 130px;
+  height: 22px;
+  overflow: hidden;
+  translate: -50% 0;
+}
+.cy__bar {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 3px;
+  height: 18px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #c9b98f;
+  rotate: var(--a);
+  transform-origin: 50% 100%;
+}
+.cy__bar.is-strike {
+  background: var(--gold);
+  animation: cy-strike 0.16s ease-out;
+}
+@keyframes cy-strike {
+  50% {
+    rotate: 0deg;
+    scale: 1 1.5;
+  }
+}
+.cy__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.cy__bell {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--dark);
+}
+.cy__bell svg {
+  width: 16px;
+  height: 16px;
+}
+.cy__bell.is-ding {
+  animation: cy-ding 0.55s ease;
+}
+@keyframes cy-ding {
+  20% {
+    rotate: 18deg;
+  }
+  40% {
+    rotate: -14deg;
+  }
+  60% {
+    rotate: 9deg;
+  }
+  80% {
+    rotate: -4deg;
+  }
+}
+.cy__count {
+  font: 500 12px var(--mono);
+  opacity: 0.75;
+}
+.cy__lamps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.cy__lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1.5px solid rgb(243 230 196 / 0.3);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--key);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cy__lamp i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5a4b3f;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.cy__lamp.is-ok i {
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+.cy__lamps-n {
+  font: 700 12px var(--mono);
+}
+.cy__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cy__key {
+  padding: 7px 12px 8px;
+  border: 2px solid #120d0a;
+  border-radius: 999px;
+  background: var(--key);
+  color: var(--dark);
+  font: 700 12px var(--font-sans);
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #120d0a,
+    inset 0 0 0 2px #fffaf0;
+  transition:
+    translate 0.08s,
+    box-shadow 0.08s;
+}
+.cy__key:hover {
+  background: var(--yellow);
+}
+.cy__key:active,
+.cy__key[aria-pressed='true'] {
+  translate: 0 3px;
+  box-shadow:
+    0 1px 0 #120d0a,
+    inset 0 0 0 2px #fffaf0;
+}
+.cy__key[aria-pressed='true'] {
+  background: var(--gold);
+}
+.cy__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cy__brand {
+  font: 800 12px var(--font-sans);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.cy__return {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid #120d0a;
+  border-radius: 12px;
+  background: #b8322a;
+  color: var(--cream);
+  font: 800 15px var(--font-sans);
+  cursor: pointer;
+  box-shadow: 0 5px 0 #120d0a;
+  transition:
+    translate 0.08s,
+    box-shadow 0.08s;
+}
+.cy__return svg {
+  width: 18px;
+  height: 18px;
+}
+.cy__return:active:not(:disabled) {
+  translate: 0 4px;
+  box-shadow: 0 1px 0 #120d0a;
+}
+.cy__return:disabled {
+  background: #5a4b3f;
+  cursor: default;
+}
+.cy__status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 2px solid var(--dark);
+  border-radius: 10px;
+  background: var(--cream);
+  color: var(--dark);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cy__status p {
+  margin: 0;
+}
+.cy__status.is-bad {
+  background: #ffd9cf;
+  font-weight: 600;
+}
+
+/* ---------- OUT tray ---------- */
+.cy__side {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+.cy__tray {
+  position: relative;
+  padding: 14px;
+  border: 3px solid var(--dark);
+  border-radius: 10px;
+  background: #8a6a4a;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.cy__tray-k {
+  position: absolute;
+  top: -14px;
+  left: 16px;
+  padding: 2px 10px;
+  border: 2px solid var(--dark);
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--dark);
+  font: 800 12px var(--mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.cy__tray-in {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  padding: 12px;
+  min-height: 130px;
+  border: 2px solid var(--dark);
+  border-radius: 6px;
+  background: #6e5238;
+}
+.cy__tray-empty {
+  font: 500 12px var(--mono);
+  color: var(--cream);
+  opacity: 0.7;
+}
+.cy__done {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: 78%;
+  height: 110px;
+  padding: 14px;
+  border: 2px solid var(--dark);
+  background: var(--paper);
+  color: var(--dark);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  rotate: -2deg;
+  animation: cy-drop 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  transition:
+    translate 0.25s,
+    rotate 0.25s;
+}
+.cy__done:hover,
+.cy__done.is-open {
+  translate: 0 -8px;
+  rotate: 0deg;
+}
+.cy__lift {
+  position: absolute;
+  bottom: 10px;
+  left: 14px;
+  font: 600 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+/* the carbon copy: what was sent, in carbon blue */
+.cy__carbon {
+  width: 100%;
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 2px solid var(--dark);
+  background: #e6e3f2;
+  color: #24305e;
+  font: 500 12px var(--mono);
+  line-height: 1.6;
+  animation: cy-drop 0.35s ease both;
+}
+.cy__carbon[hidden] {
+  display: none;
+}
+.cy__carbon p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.cy__carbon-msg {
+  margin-top: 8px !important;
+  white-space: pre-wrap;
+}
+.cy__done i {
+  height: 5px;
+  border-radius: 2px;
+  background: rgb(30 23 18 / 0.25);
+}
+.cy__done i:nth-child(2) {
+  width: 80%;
+}
+.cy__done i:nth-child(3) {
+  width: 55%;
+}
+@keyframes cy-drop {
+  from {
+    opacity: 0;
+    translate: 0 -60px;
+  }
+}
+.cy__stamp {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  display: grid;
+  padding: 4px 10px;
+  border: 3px solid #b8322a;
+  border-radius: 6px;
+  color: #b8322a;
+  font: 900 16px var(--font-sans);
+  letter-spacing: 0.08em;
+  rotate: -10deg;
+  animation: cy-stamp 0.35s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.cy__stamp small {
+  font: 600 9px var(--mono);
+  letter-spacing: 0;
+}
+@keyframes cy-stamp {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+
+/* ---------- rolodex ---------- */
+.cy__dex {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+}
+.cy__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: -2px;
+}
+.cy__tab {
+  position: relative;
+  padding: 6px 10px 8px;
+  border: 2px solid var(--dark);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: #f0e2bb;
+  color: var(--dark);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cy__tab[aria-pressed='true'] {
+  z-index: 1;
+  background: var(--paper);
+}
+.cy__card {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-height: 118px;
+  padding: 16px 18px;
+  border: 3px solid var(--dark);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--dark);
+  transform-origin: 50% 100%;
+  animation: cy-flip 0.35s ease both;
+}
+@keyframes cy-flip {
+  from {
+    transform: perspective(500px) rotateX(-70deg);
+  }
+}
+.cy__card-k {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.cy__card-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cy__card-row--cv {
+  flex-wrap: wrap;
+}
+.cy__card-v {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dark);
+  font: 700 16px var(--font-sans);
+}
+.cy__drum {
+  display: grid;
+  place-items: center;
+  width: 70%;
+  margin-top: -6px;
+  padding: 7px 0 5px;
+  border: 3px solid var(--dark);
+  border-radius: 0 0 12px 12px;
+  background: var(--body);
+}
+/* the knob on the drum spins the rolodex to the next card */
+.cy__spin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--key);
+  font: 600 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cy__spin:hover {
+  color: var(--gold);
+}
+.cy__spin svg {
+  width: 16px;
+  height: 16px;
+  transition: rotate 0.4s;
+}
+@media (pointer: coarse) {
+  .cy__spin {
+    padding-block: 7px; /* a fingertip-sized target */
+  }
+}
+.cy__time {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 18px 0 0;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.cy__time b {
+  font-size: 14px;
+}
+.cy__time .is-on {
+  color: rgb(var(--rgb-red-text));
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .cy__desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .cy__feed {
+    width: 94%;
+  }
+  .cy__line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .cy__note {
+    margin-left: 0;
+  }
+  .cy__lamps {
+    margin-left: 0;
+  }
+  .cy__return {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy__paper,
+  .cy__scale i,
+  .cy__lamp i,
+  .cy__key,
+  .cy__return {
+    transition: none;
+  }
+  .cy__done,
+  .cy__spin svg {
+    transition: none;
+  }
+  .cy__caret,
+  .cy__arm.is-thrown,
+  .cy__bar.is-strike,
+  .cy__carbon,
+  .cy__bell.is-ding,
+  .cy__done,
+  .cy__stamp,
+  .cy__card {
+    animation: none;
+  }
+}

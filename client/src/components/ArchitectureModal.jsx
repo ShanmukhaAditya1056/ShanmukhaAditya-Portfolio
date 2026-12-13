@@ -19,7 +19,7 @@ function Connector({ index }) {
       <span className="absolute left-1/2 h-7 w-px -translate-x-1/2 bg-white/25 md:left-0 md:top-1/2 md:h-px md:w-full md:-translate-y-1/2 md:translate-x-0" />
       {/* travelling request packet */}
       <motion.span
-        className="absolute left-1/2 top-[var(--p)] size-2 rounded-full bg-linen shadow-[0_0_10px_2px_rgba(242,242,242,0.55)] md:left-[var(--p)] md:top-1/2"
+        className="absolute left-1/2 top-[var(--p)] size-2 rounded-full bg-linen shadow-[0_0_10px_2px_rgb(var(--rgb-ink)/0.55)] md:left-[var(--p)] md:top-1/2"
         initial={false}
         animate={{ '--p': ['0%', '100%'] }}
         transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut', delay: index * 0.35, repeatDelay: 0.6 }}
@@ -50,7 +50,7 @@ function SystemFlow({ nodes, baseId }) {
                 aria-describedby={`${baseId}-flow-detail`}
                 className={`relative flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-semibold leading-snug transition md:block md:min-w-0 md:flex-1 md:text-center ${
                   active
-                    ? 'border-linen/80 bg-linen/15 text-white shadow-[0_0_0_1px_rgba(242,242,242,0.35)]'
+                    ? 'border-linen/80 bg-linen/15 text-white shadow-[0_0_0_1px_rgb(var(--rgb-ink)/0.35)]'
                     : 'border-white/20 bg-white/5 text-white/85 hover:border-white/45 hover:bg-white/10'
                 }`}
               >
@@ -138,13 +138,13 @@ function CodeSnippet({ snippet }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/15 bg-[#000091]/90">
+    <div className="overflow-hidden rounded-xl border border-white/15 bg-av-cream/90">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/5 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2">
           <span aria-hidden="true" className="flex gap-1.5">
-            <i className="size-2.5 rounded-full bg-[#F2F2F2]" />
-            <i className="size-2.5 rounded-full bg-[#F2F2F2]" />
-            <i className="size-2.5 rounded-full bg-[#F2F2F2]" />
+            <i className="size-2.5 rounded-full bg-av-ink" />
+            <i className="size-2.5 rounded-full bg-av-ink" />
+            <i className="size-2.5 rounded-full bg-av-ink" />
           </span>
           <span className="truncate font-mono text-[12px] text-white/70">{snippet.filename}</span>
           <span className="hidden rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-white/75 sm:inline">{snippet.language}</span>

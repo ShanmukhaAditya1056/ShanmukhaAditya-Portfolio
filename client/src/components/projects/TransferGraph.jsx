@@ -39,12 +39,12 @@ export default function TransferGraph({ selected, onSelect, showAmounts = true, 
       <defs>
         {['gold', 'soft', 'dim'].map((k) => (
           <marker key={k} id={`${uid}-arrow-${k}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" fill={k === 'gold' ? '#F2F2F2' : k === 'soft' ? 'rgb(255 255 255 / 0.55)' : 'rgb(255 255 255 / 0.2)'} />
+            <path d="M0,0 L10,5 L0,10 z" fill={k === 'gold' ? 'rgb(var(--rgb-red))' : k === 'soft' ? 'rgb(var(--rgb-ink)/0.55)' : 'rgb(var(--rgb-ink)/0.2)'} />
           </marker>
         ))}
         <radialGradient id={`${uid}-glow`}>
-          <stop offset="0%" stopColor="#F2F2F2" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#F2F2F2" stopOpacity="0" />
+          <stop offset="0%" stopColor="rgb(var(--rgb-red))" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="rgb(var(--rgb-red))" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -58,7 +58,7 @@ export default function TransferGraph({ selected, onSelect, showAmounts = true, 
             key={`${t.from}-${t.to}`}
             d={d}
             fill="none"
-            stroke={out ? '#F2F2F2' : inc ? 'rgb(255 255 255 / 0.55)' : 'rgb(255 255 255 / 0.2)'}
+            stroke={out ? 'rgb(var(--rgb-red))' : inc ? 'rgb(var(--rgb-ink)/0.55)' : 'rgb(var(--rgb-ink)/0.2)'}
             strokeWidth={out ? 2.5 : 1.5}
             markerEnd={`url(#${uid}-arrow-${kind})`}
             className={out ? 'tx-flow' : undefined}
@@ -78,11 +78,11 @@ export default function TransferGraph({ selected, onSelect, showAmounts = true, 
             style={{ cursor: onSelect ? 'pointer' : undefined }}
           >
             {active && <circle r={R * 2.2} fill={`url(#${uid}-glow)`} />}
-            <circle r={R} fill="#000091" stroke={risk.color} strokeWidth={active ? 3 : 1.6} />
-            <text textAnchor="middle" dy="4" fill="#F2F2F2" fontSize="11" fontFamily="'JetBrains Mono', ui-monospace, monospace" fontWeight="600">
+            <circle r={R} fill="rgb(var(--rgb-cream))" stroke={risk.color} strokeWidth={active ? 3 : 1.6} />
+            <text textAnchor="middle" dy="4" fill="rgb(var(--rgb-ink))" fontSize="11" fontFamily="'JetBrains Mono', ui-monospace, monospace" fontWeight="600">
               {a.id.slice(4)}
             </text>
-            <text textAnchor="middle" y={R + 15} fill="rgb(255 255 255 / 0.65)" fontSize="10.5" fontFamily="Montserrat, sans-serif">
+            <text textAnchor="middle" y={R + 15} fill="rgb(var(--rgb-ink)/0.65)" fontSize="10.5" fontFamily="Montserrat, sans-serif">
               {a.role}
             </text>
           </g>
@@ -96,8 +96,8 @@ export default function TransferGraph({ selected, onSelect, showAmounts = true, 
           const w = label.length * 6.6 + 12;
           return (
             <g key={`amt-${t.to}`} transform={`translate(${mx} ${my})`}>
-              <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="#000091" stroke="#F2F2F2" strokeWidth="1" />
-              <text textAnchor="middle" dy="4" fill="#F2F2F2" fontSize="11" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+              <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="rgb(var(--rgb-cream))" stroke="rgb(var(--rgb-ink))" strokeWidth="1" />
+              <text textAnchor="middle" dy="4" fill="rgb(var(--rgb-ink))" fontSize="11" fontFamily="'JetBrains Mono', ui-monospace, monospace">
                 {label}
               </text>
             </g>

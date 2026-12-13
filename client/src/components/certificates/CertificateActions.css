@@ -18,7 +18,7 @@
 }
 .ex__act:hover {
   background: var(--ink, currentColor);
-  color: var(--color-hermes-secondary);
+  color: var(--color-av-cream);
 }
 .ex__act svg {
   width: 14px;

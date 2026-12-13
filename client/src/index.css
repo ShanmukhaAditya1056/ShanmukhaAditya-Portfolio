@@ -1,32 +1,54 @@
 @import "tailwindcss";
 
+/* Avatar palette, taken from the hero avatar (yellow ground, hair-black ink, hoodie red). The only colours the
+   site uses. Each is an "r g b" triplet so CSS can add alpha: rgb(var(--rgb-ink) / 0.5). html.paper is night:
+   ground and ink swap, red stays red. Canvas/WebGL code reads the same variables through src/lib/palette.js. */
+:root {
+  --rgb-ground: 247 213 95; /* #F7D55F, the avatar's background */
+  --rgb-ground-2: 248 224 138; /* #F8E08A, raised yellow */
+  --rgb-cream: 255 244 207; /* #FFF4CF, panels; text on ink */
+  --rgb-ink: 30 23 18; /* #1E1712, text and lines */
+  --rgb-red: 191 58 47; /* #BF3A2F, accent fills (4.9:1 with cream text) */
+  --rgb-red-text: 158 42 32; /* #9E2A20, red small text (5.2:1 on ground) */
+  --rgb-shadow: 30 23 18;
+}
+html.paper {
+  --rgb-ground: 30 23 18;
+  --rgb-ground-2: 38 30 23;
+  --rgb-cream: 46 36 27;
+  --rgb-ink: 247 213 95;
+  --rgb-red: 224 80 63; /* 4.6:1 with ink-dark text */
+  --rgb-red-text: 240 112 95;
+  --rgb-shadow: 0 0 0;
+}
+
 @theme {
-  /* Hermes palette: the only colours the site uses */
-  --color-hermes-bg: #0000F2;
-  --color-hermes-primary: #0000C2;
-  --color-hermes-secondary: #000091;
-  --color-hermes-tertiary: #2828E9;
-  --color-hermes-text: #F2F2F2;
-  --color-hermes-overlay: rgb(255 255 255 / 0.1);
-  --color-white: #F2F2F2; /* Tailwind white/black utilities resolve into the palette too */
-  --color-black: #000091;
+  --color-av-ground: rgb(var(--rgb-ground));
+  --color-av-ground-2: rgb(var(--rgb-ground-2));
+  --color-av-cream: rgb(var(--rgb-cream));
+  --color-av-red: rgb(var(--rgb-red));
+  --color-av-red-text: rgb(var(--rgb-red-text));
+  --color-av-ink: rgb(var(--rgb-ink));
+  --color-av-overlay: rgb(var(--rgb-ink) / 0.06);
+  --color-white: rgb(var(--rgb-ink)); /* Tailwind white/black utilities resolve into the palette too */
+  --color-black: rgb(var(--rgb-cream));
 
   /* Older token names, kept so existing classes resolve into the palette */
-  --color-sky: var(--color-hermes-text);
-  --color-cream: var(--color-hermes-text);
-  --color-navy: var(--color-hermes-secondary);
-  --color-linen: var(--color-hermes-text); /* primary button fill */
-  --color-linen-hover: var(--color-hermes-text);
-  --color-ink-text: var(--color-hermes-secondary); /* text on light buttons */
-  --color-cyan: var(--color-hermes-text);
-  --color-card: var(--color-hermes-overlay);
-  --color-ivory: var(--color-hermes-text);
-  --color-ink: var(--color-hermes-secondary);
-  --color-gold: var(--color-hermes-text);
-  --color-gold-soft: var(--color-hermes-text);
-  --color-blossom: var(--color-hermes-tertiary);
-  --color-blossom-soft: var(--color-hermes-text);
-  --color-mist: var(--color-hermes-text);
+  --color-sky: var(--color-av-ink);
+  --color-cream: var(--color-av-ink);
+  --color-navy: var(--color-av-cream);
+  --color-linen: var(--color-av-ink); /* primary button fill */
+  --color-linen-hover: var(--color-av-ink);
+  --color-ink-text: var(--color-av-cream); /* text on ink buttons */
+  --color-cyan: var(--color-av-ink);
+  --color-card: var(--color-av-overlay);
+  --color-ivory: var(--color-av-ink);
+  --color-ink: var(--color-av-cream);
+  --color-gold: var(--color-av-ink);
+  --color-gold-soft: var(--color-av-ink);
+  --color-blossom: var(--color-av-red);
+  --color-blossom-soft: var(--color-av-ink);
+  --color-mist: var(--color-av-ink);
 
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 }
@@ -37,17 +59,17 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-hermes-bg font-sans text-ivory antialiased;
+    @apply bg-av-ground font-sans text-ivory antialiased;
   }
   #root {
     container-type: inline-size;
   }
   ::selection {
-    background: rgb(242 242 242 / 0.45);
-    color: #000091;
+    background: rgb(var(--rgb-ink) / 0.45);
+    color: rgb(var(--rgb-cream));
   }
   :focus-visible {
-    outline: 2px solid var(--color-gold-soft);
+    outline: 2px solid var(--color-av-red);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -72,11 +94,6 @@ html.lenis {
   min-height: calc(768 * var(--u));
   overflow: hidden; /* transparent: the fixed .site-bg shows through every page with no seams */
 }
-/* Desktop: every page fills the viewport. The canvas is centered on the first page
-   and top-aligned on the others, matching the Canva site. */
-.page--desktop {
-  height: 100vh;
-}
 
 /* ---- Layer 1 (z-0): ONE fixed blueprint grid for the whole site (same drafting grid as the .ab sheets),
    so pages without their own sheet (playground, case studies, 404) sit on the blueprint too. */
@@ -85,57 +102,21 @@ html.lenis {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: #0000F2;
+  background-color: rgb(var(--rgb-ground));
   background-image:
-    linear-gradient(rgb(242 242 242 / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.08) 1px, transparent 1px),
-    linear-gradient(rgb(242 242 242 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.035) 1px, transparent 1px);
+    linear-gradient(rgb(var(--rgb-ink) / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.08) 1px, transparent 1px),
+    linear-gradient(rgb(var(--rgb-ink) / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.035) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
-/* ---- Layer 3 (z-20): the 1366×768 content layer ---- */
-.canvas {
-  position: absolute;
-  z-index: 20;
-  left: 50%;
-  top: 0;
-  width: calc(1366 * var(--u));
-  height: calc(768 * var(--u));
-  transform: translateX(-50%);
-}
-.page--first .canvas {
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
 /* ---- Shared visual pieces ---- */
-.card {
-  background: var(--color-card);
-  border-radius: calc(26 * var(--u));
-}
-
-.chip {
-  display: inline-block;
-  border: 1px solid rgb(255 255 255 / 0.4);
-  background: rgb(255 255 255 / 0.14);
-  color: #F2F2F2;
-  border-radius: 999px;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
-}
-.chip:hover {
-  background: rgb(255 255 255 / 0.26);
-  border-color: rgb(242 242 242 / 0.9);
-}
-
 .input {
   width: 100%;
-  border: 1px solid rgb(255 255 255 / 0.45);
-  background: rgb(255 255 255 / 0.14);
-  color: #F2F2F2;
+  border: 1px solid rgb(var(--rgb-ink) / 0.45);
+  background: rgb(var(--rgb-ink) / 0.14);
+  color: rgb(var(--rgb-ink));
   border-radius: calc(10 * var(--u));
   outline: none;
   transition:
@@ -143,23 +124,23 @@ html.lenis {
     background-color 0.2s;
 }
 .input::placeholder {
-  color: rgb(255 255 255 / 0.65);
+  color: rgb(var(--rgb-ink) / 0.65);
 }
 .input:focus {
   border-color: var(--color-cream);
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(var(--rgb-ink) / 0.2);
 }
 .input[aria-invalid="true"] {
-  border-color: #F2F2F2;
+  border-color: rgb(var(--rgb-ink));
 }
 
 /* Frosted glass: toggle-group pill */
 .pillnav {
-  background: rgb(0 0 145 / 0.55);
+  background: rgb(var(--rgb-cream) / 0.55);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
-  border: 1px solid rgb(255 255 255 / 0.16);
-  box-shadow: 0 10px 30px -12px rgb(0 0 145 / 0.55);
+  border: 1px solid rgb(var(--rgb-ink) / 0.16);
+  box-shadow: 0 10px 30px -12px rgb(var(--rgb-shadow) / 0.28);
 }
 .pillnav {
   border-radius: 999px;
@@ -183,7 +164,7 @@ html.lenis {
 .btn-cyan {
   background: var(--color-linen);
   color: var(--color-ink-text);
-  box-shadow: 0 8px 24px -10px rgb(242 242 242 / 0.55);
+  box-shadow: 0 8px 24px -10px rgb(var(--rgb-ink) / 0.55);
 }
 .btn-cyan:hover {
   background: var(--color-linen-hover);
@@ -191,14 +172,14 @@ html.lenis {
 }
 .btn-glass {
   color: var(--color-linen);
-  border: 1px solid rgb(242 242 242 / 0.55);
-  background: rgb(242 242 242 / 0.12);
+  border: 1px solid rgb(var(--rgb-ink) / 0.55);
+  background: rgb(var(--rgb-ink) / 0.12);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 .btn-glass:hover {
   border-color: var(--color-linen);
-  background: rgb(242 242 242 / 0.24);
+  background: rgb(var(--rgb-ink) / 0.24);
   transform: translateY(-1px);
 }
 
@@ -206,71 +187,6 @@ html.lenis {
   cursor: wait;
   opacity: 0.75;
   transform: none;
-}
-
-/* Split glass button (e.g. Resume: view | download) */
-.btn-split {
-  display: inline-flex;
-  align-items: stretch;
-  overflow: hidden;
-  color: var(--color-linen);
-  font-weight: 600;
-  white-space: nowrap;
-  border: 1px solid rgb(242 242 242 / 0.55);
-  background: rgb(242 242 242 / 0.12);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  transition:
-    border-color 0.2s,
-    transform 0.2s;
-}
-.btn-split:hover {
-  border-color: var(--color-linen);
-  transform: translateY(-1px);
-}
-/* Solid oat-milk variant (navbar) — matches the primary buttons */
-.btn-split--solid {
-  background: var(--color-linen);
-  color: var(--color-ink-text);
-  font-weight: 600;
-  border-color: var(--color-linen);
-  box-shadow: 0 8px 24px -10px rgb(242 242 242 / 0.55);
-}
-.btn-split--solid .btn-split__seg + .btn-split__seg {
-  border-left-color: rgb(0 0 145 / 0.25);
-}
-.btn-split--solid .btn-split__seg:hover {
-  background: var(--color-linen-hover);
-  color: var(--color-ink-text);
-}
-.btn-split__seg {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
-.btn-split__seg + .btn-split__seg {
-  border-left: 1px solid rgb(242 242 242 / 0.4);
-}
-.btn-split__seg:hover {
-  background: rgb(242 242 242 / 0.16);
-  color: #F2F2F2;
-}
-
-/* ---- Mobile (< 900px): same look, stacked flow ---- */
-.mpage {
-  position: relative;
-  z-index: 20;
-  min-height: 100vh;
-  padding: 88px 16px 96px; /* clears the fixed 72px navbar */
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.mpage .card {
-  border-radius: 22px;
 }
 
 /* Flow page (Projects): grows with its content. --s = 1 canvas unit on desktop, 1px on phones. */
@@ -296,12 +212,12 @@ html.lenis {
 
 
 /* ===================== Shared visual system (redesign) ===================== */
-/* Reading surface: deep ink-blue, subtle blue border. Sizes use --s (canvas unit on desktop, 1px on phones). */
+/* Reading surface: palette panel, subtle ink border. Sizes use --s (canvas unit on desktop, 1px on phones). */
 .surface {
-  background: rgb(0 0 194 / 0.84);
-  border: 1px solid rgb(242 242 242 / 0.18);
+  background: rgb(var(--rgb-ground-2) / 0.84);
+  border: 1px solid rgb(var(--rgb-ink) / 0.18);
   border-radius: max(18px, calc(22 * var(--s, 1px)));
-  box-shadow: 0 24px 50px -30px rgb(0 0 145 / 0.75);
+  box-shadow: 0 24px 50px -30px rgb(var(--rgb-shadow) / 0.38);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -333,22 +249,22 @@ html.lenis {
 .type-lead {
   font-size: max(16px, calc(17.5 * var(--s, 1px)));
   line-height: 1.65;
-  color: rgb(242 242 242 / 0.86);
+  color: rgb(var(--rgb-ink) / 0.86);
 }
 .type-body {
   font-size: max(14.5px, calc(15.5 * var(--s, 1px)));
   line-height: 1.6;
-  color: rgb(242 242 242 / 0.82);
+  color: rgb(var(--rgb-ink) / 0.82);
 }
 .text-link {
   color: var(--color-ivory);
   text-decoration: underline;
-  text-decoration-color: rgb(242 242 242 / 0.55);
+  text-decoration-color: rgb(var(--rgb-ink) / 0.55);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.2s, color 0.2s;
 }
 .text-link:hover {
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
   text-decoration-color: var(--color-gold);
 }
 .tag {
@@ -357,10 +273,10 @@ html.lenis {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid rgb(242 242 242 / 0.28);
-  background: rgb(242 242 242 / 0.07);
+  border: 1px solid rgb(var(--rgb-ink) / 0.28);
+  background: rgb(var(--rgb-ink) / 0.07);
   font-size: max(12px, calc(12.5 * var(--s, 1px)));
-  color: rgb(242 242 242 / 0.88);
+  color: rgb(var(--rgb-ink) / 0.88);
   white-space: nowrap;
 }
 
@@ -394,8 +310,8 @@ html.lenis {
   min-height: 40px;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgb(242 242 242 / 0.3);
-  background: rgb(242 242 242 / 0.08);
+  border: 1px solid rgb(var(--rgb-ink) / 0.3);
+  background: rgb(var(--rgb-ink) / 0.08);
   font-size: 13.5px;
   font-weight: 600;
   color: var(--color-ivory);
@@ -403,15 +319,15 @@ html.lenis {
 }
 .pg-btn:hover {
   border-color: var(--color-gold);
-  background: rgb(242 242 242 / 0.12);
+  background: rgb(var(--rgb-ink) / 0.12);
 }
 .pg-chip {
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid rgb(242 242 242 / 0.25);
+  border: 1px solid rgb(var(--rgb-ink) / 0.25);
   font-size: 13px;
   font-weight: 600;
-  color: rgb(242 242 242 / 0.85);
+  color: rgb(var(--rgb-ink) / 0.85);
   transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .pg-chip.is-on {
@@ -419,52 +335,9 @@ html.lenis {
   border-color: var(--color-linen);
   color: var(--color-ink-text);
 }
-.pg-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-  color: rgb(242 242 242 / 0.8);
-}
-.pg-field span {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.pg-field input[type='range'] {
-  accent-color: var(--color-gold);
-  min-height: 28px;
-}
-.pg-field input[type='number'],
-.pg-field select {
-  min-height: 40px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  border: 1px solid rgb(242 242 242 / 0.3);
-  background: rgb(0 0 194 / 0.9);
-  color: var(--color-ivory);
-}
 
-/* ---- Paper mode: one colour matrix (#paper in index.html) on the root turns the blueprint into blue ink on
-   #F2F2F2 paper; canvases, WebGL and the dot figures follow for free. The root is the one element whose filter
-   doesn't capture position: fixed descendants. Photos get the matrix again so they print as a blue duotone,
-   not a negative. Toggle and roll animation: src/lib/paperMode.js. */
-.paper-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-html.paper {
-  filter: url(#paper);
-}
-html.paper .bp__scan img {
-  filter: grayscale(1) brightness(1.12) contrast(1.08) url(#paper);
-  mix-blend-mode: normal;
-}
-html.paper .project-media img {
-  filter: grayscale(1) url(#paper);
-}
+/* ---- Night mode (html.paper): the palette variables at the top of this file swap, so photos and the avatar keep
+   their true colours. Toggle and roll animation: src/lib/paperMode.js. */
 /* the roll that rides the sheet's edge during the switch (only ever seen inside the view transition) */
 .paper-roll {
   position: fixed;
@@ -474,11 +347,11 @@ html.paper .project-media img {
   z-index: 9998;
   height: 34px;
   pointer-events: none;
-  border-block: 1px solid #0000C2;
+  border-block: 1px solid rgb(var(--rgb-ground-2));
   background:
-    repeating-linear-gradient(180deg, transparent 0 5px, rgb(0 0 194 / 0.22) 5px 6px),
-    #F2F2F2;
-  box-shadow: 0 12px 26px rgb(0 0 145 / 0.45);
+    repeating-linear-gradient(180deg, transparent 0 5px, rgb(var(--rgb-ground-2) / 0.22) 5px 6px),
+    rgb(var(--rgb-ink));
+  box-shadow: 0 12px 26px rgb(var(--rgb-shadow) / 0.23);
   view-transition-name: paper-roll;
 }
 html.vt-unroll::view-transition-old(root),
@@ -535,10 +408,10 @@ html.vt-rollup::view-transition-old(paper-roll) {
   perspective: 900px;
   overflow: hidden;
   border-radius: 12px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(var(--rgb-ink) / 0.12);
   background:
-    radial-gradient(circle at 50% 60%, rgb(242 242 242 / 0.18), transparent 60%),
-    #000091;
+    radial-gradient(circle at 50% 60%, rgb(var(--rgb-ink) / 0.18), transparent 60%),
+    rgb(var(--rgb-cream));
   cursor: grab;
 }
 .sculpt {
@@ -562,7 +435,7 @@ html.vt-rollup::view-transition-old(paper-roll) {
   width: 60px;
   height: 120px;
   border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
-  background: radial-gradient(circle at 50% 80%, #F2F2F2, #F2F2F2 55%, rgb(242 242 242 / 0.6));
+  background: radial-gradient(circle at 50% 80%, rgb(var(--rgb-ink)), rgb(var(--rgb-ink)) 55%, rgb(var(--rgb-ink) / 0.6));
   opacity: 0.55;
 }
 .sculpt__core {
@@ -572,7 +445,7 @@ html.vt-rollup::view-transition-old(paper-roll) {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: radial-gradient(circle, #F2F2F2, #F2F2F2);
-  box-shadow: 0 0 40px #F2F2F2;
+  background: radial-gradient(circle, rgb(var(--rgb-ink)), rgb(var(--rgb-ink)));
+  box-shadow: 0 0 40px rgb(var(--rgb-ink));
 }
 

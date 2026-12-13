@@ -6,7 +6,7 @@ import { cn } from '../../lib/cn.js';
  * pointer. It also lights up (centred) while a control inside has keyboard focus, so keyboard users
  * get the same affordance. No effect on touch; all content and actions stay visible regardless.
  */
-export default function SpotlightCard({ as: Tag = 'div', children, className, spotlightColor = 'rgba(242, 242, 242, 0.14)', ...props }) {
+export default function SpotlightCard({ as: Tag = 'div', children, className, spotlightColor = 'rgb(var(--rgb-ink)/0.14)', ...props }) {
   const ref = useRef(null);
   const [opacity, setOpacity] = useState(0);
   const [pos, setPos] = useState(null);

@@ -1,0 +1,64 @@
+/* Project media (ProjectMedia.jsx): a screenshot or an interface preview, 16:10, sized for its container (cqw). */
+.project-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 80% 0%, rgb(var(--rgb-ink) / 0.1), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(var(--rgb-ink) / 0.08), transparent 45%),
+    rgb(var(--rgb-cream));
+  border-bottom: 1px solid rgb(var(--rgb-ink) / 0.15);
+}
+.project-media--preview {
+  background-image:
+    linear-gradient(rgb(var(--rgb-ink) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.06) 1px, transparent 1px),
+    radial-gradient(circle at 80% 0%, rgb(var(--rgb-ink) / 0.1), transparent 45%),
+    radial-gradient(circle at 0% 100%, rgb(var(--rgb-ink) / 0.08), transparent 45%);
+  background-size:
+    22px 22px,
+    22px 22px,
+    auto,
+    auto;
+  background-color: rgb(var(--rgb-cream));
+}
+.project-media img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.project-media__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--rgb-ink) / 0.2);
+  background: rgb(var(--rgb-cream) / 0.82);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--rgb-ink) / 0.75);
+}
+
+/* MuleGraph Transfer Explorer: money flowing along highlighted edges */
+.tx-flow {
+  stroke-dasharray: 7 6;
+  animation: tx-dash 0.9s linear infinite;
+}
+@keyframes tx-dash {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-media img {
+    transition: none;
+  }
+  .tx-flow {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

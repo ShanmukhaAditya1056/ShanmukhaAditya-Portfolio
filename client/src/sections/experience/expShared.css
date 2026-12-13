@@ -1,0 +1,65 @@
+/* The Experience section on the plain yellow, and its heading (ExpHead.jsx). Objects inside keep fixed
+   colours in both themes (dark #1e1712, cream #fff4cf, yellow #ffe27a, coral #f08a6e, gold #f7d55f). */
+.xs {
+  --ink: rgb(var(--rgb-ink));
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --dark: #1e1712;
+  --cream: #fff4cf;
+  --paper: #fffaf0;
+  --yellow: #ffe27a;
+  --coral: #f08a6e;
+  --gold: #f7d55f;
+  --red: #c8372d;
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  background: rgb(var(--rgb-ground));
+}
+.xs__wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(84px, 12vh, 140px) clamp(20px, 5vw, 80px) clamp(72px, 10vh, 120px);
+}
+.xh__eyebrow {
+  margin: 0;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.xh__title {
+  margin: 12px 0 0;
+  font-size: clamp(40px, 5.2vw, 84px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.xh__lead {
+  max-width: 42em;
+  margin: 16px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+/* certificate View / Download on the fixed-colour objects: dark ink, cream on hover */
+.xs .ex__actions {
+  flex-wrap: wrap;
+}
+.xs .ex__act {
+  --ink: var(--dark);
+  color: var(--dark);
+  background: rgb(255 255 255 / 0.55);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.xs .ex__act:hover {
+  background: var(--dark);
+  color: var(--cream);
+}
+.xs .ex__act:focus-visible,
+.xs button:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 3px;
+}
+.xs .ex__pending {
+  color: var(--dark);
+}

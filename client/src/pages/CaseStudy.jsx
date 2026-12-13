@@ -11,7 +11,6 @@ import { projectArchitecture } from '../data/projectArchitectureData.js';
 import projects from '../../../shared/projects.json';
 import { Link } from '../lib/router.jsx';
 import { useLenis } from '../lib/smoothScroll.js';
-import '../sections/Projects.css';
 
 const SECTIONS = [
   { id: 'problem', label: 'Problem' },
@@ -183,7 +182,7 @@ export default function CaseStudy({ slug }) {
               <Heading id="decision">Technical decision: {study.decisionTitle}</Heading>
               <p className="type-body mt-3 max-w-[72ch]">{decision}</p>
               <p className="type-body mt-3 text-[14px] text-ivory/65">From {arch.snippet.filename}:</p>
-              <pre className="mt-2 max-h-[420px] overflow-auto rounded-xl border border-white/15 bg-[#000091]/95 p-4 font-mono text-[12.5px] leading-[1.6] text-ivory" tabIndex={0} aria-label={`Code: ${arch.snippet.filename}`}>
+              <pre className="mt-2 max-h-[420px] overflow-auto rounded-xl border border-white/15 bg-av-cream/95 p-4 font-mono text-[12.5px] leading-[1.6] text-ivory" tabIndex={0} aria-label={`Code: ${arch.snippet.filename}`}>
                 <code>{arch.snippet.code}</code>
               </pre>
             </section>

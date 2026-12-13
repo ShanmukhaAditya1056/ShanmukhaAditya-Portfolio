@@ -1,15 +1,15 @@
 /**
  * SA monogram (same drawing as /public/logo-mark.svg and the favicon).
- * `tile` draws the blue rounded tile; without it the strokes use currentColor for use on any surface.
+ * `tile` draws the yellow rounded tile; without it the strokes use currentColor for use on any surface.
  */
 export function LogoMark({ size = 40, tile = true, className = '' }) {
-  const ink = tile ? '#F2F2F2' : 'currentColor';
+  const ink = tile ? 'rgb(var(--rgb-ink))' : 'currentColor';
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} fill="none" aria-hidden="true" focusable="false" className={className}>
       {tile && (
         <>
-          <rect width="64" height="64" rx="16" fill="#0000F2" />
-          <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#2828E9" strokeWidth="3" />
+          <rect width="64" height="64" rx="16" fill="rgb(var(--rgb-ground))" />
+          <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="rgb(var(--rgb-red))" strokeWidth="3" />
         </>
       )}
       <path d="M13 18 Q32 10.5 51 18" stroke={ink} strokeWidth="2.4" strokeLinecap="round" opacity="0.6" />

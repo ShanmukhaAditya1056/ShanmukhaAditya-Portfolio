@@ -6,7 +6,7 @@ import './NotFound.css';
 
 /**
  * 404 as a rejected drawing: the sheet for the requested address is an empty, crossed-out frame with a
- * REJECTED stamp, and a title block that names the missing path. Hermes palette only; paper mode swaps it.
+ * REJECTED stamp, and a title block that names the missing path. Avatar palette only; night mode swaps it.
  */
 export default function NotFound() {
   const { path } = useLocation();

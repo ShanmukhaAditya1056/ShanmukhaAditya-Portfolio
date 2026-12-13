@@ -1,0 +1,664 @@
+/* About, version "desk" (AboutDesk.jsx): his desk from above, flat-drawn in the avatar palette. The desk mat is
+   the background; no lines. Sizes inside the desk are in --u, 1% of the desk's width, so the drawing scales as
+   one. On phones each object is its own container and --u is rescaled to it (see the end). */
+.ad {
+  --ink: rgb(var(--rgb-ink));
+  --cream: rgb(var(--rgb-cream));
+  --paper: #fffaf0;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --serif: Georgia, 'Times New Roman', serif;
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  background: rgb(var(--rgb-ground));
+}
+html.paper .ad {
+  --paper: #f3ead4;
+}
+.ad__wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(84px, 12vh, 140px) clamp(20px, 5vw, 80px) clamp(72px, 10vh, 120px);
+}
+.ad__eyebrow,
+.ad__k {
+  margin: 0;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ad__title {
+  margin: 12px 0 0;
+  font-size: clamp(40px, 5.2vw, 84px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.ad__lead {
+  margin: 16px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.ad__room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
+  gap: clamp(20px, 2.6vw, 40px);
+  align-items: start;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+/* ---------- the desk mat ---------- */
+.ad__desk {
+  --u: 1cqw;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 16 / 10;
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgb(255 255 255 / 0.35), transparent 60%),
+    var(--cream);
+  box-shadow: 10px 10px 0 var(--ink);
+}
+html.paper .ad__desk {
+  background: var(--cream);
+}
+
+/* every object: lies at an angle, lifts when you reach for it */
+.ad__obj {
+  --r: 0deg;
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  rotate: var(--r);
+  filter: drop-shadow(calc(var(--u) * 0.4) calc(var(--u) * 0.6) calc(var(--u) * 0.5) rgb(var(--rgb-shadow) / 0.25));
+  transition:
+    rotate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    translate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    scale 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    filter 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ad__obj:hover,
+.ad__obj:focus-visible,
+.ad__obj.is-on {
+  z-index: 5;
+  rotate: calc(var(--r) * 0.3);
+  translate: 0 calc(var(--u) * -0.8);
+  scale: 1.04;
+  filter: drop-shadow(calc(var(--u) * 1.2) calc(var(--u) * 2) calc(var(--u) * 1.4) rgb(var(--rgb-shadow) / 0.3));
+}
+.ad__obj:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+/* laptop, open flat: screen above the keyboard */
+.ad__obj--laptop {
+  --w: 35;
+  --r: -3deg;
+  left: 4%;
+  top: 6%;
+  width: 35%;
+}
+.ad__screen {
+  display: block;
+  aspect-ratio: 16 / 10.5;
+  padding: calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 1.4) calc(var(--u) * 1.4) calc(var(--u) * 0.4) calc(var(--u) * 0.4);
+  background: var(--ink);
+}
+.ad__file {
+  display: block;
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 0.8);
+  border-radius: calc(var(--u) * 0.5) calc(var(--u) * 0.5) 0 0;
+  background: rgb(var(--rgb-red));
+  color: #fff4cf;
+  font: 600 calc(var(--u) * 0.95) var(--mono);
+}
+.ad__doc {
+  display: block;
+  height: calc(100% - calc(var(--u) * 2.2));
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1);
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--u) * 0.5) calc(var(--u) * 0.5);
+  background: var(--paper);
+  color: #1e1712;
+  font: 500 calc(var(--u) * 1.08)/1.5 var(--mono);
+}
+.ad__caret {
+  display: inline-block;
+  width: calc(var(--u) * 0.5);
+  height: calc(var(--u) * 1.2);
+  margin-left: 1px;
+  vertical-align: calc(var(--u) * -0.2);
+  background: rgb(var(--rgb-red));
+  animation: ad-caret 1s steps(2) infinite;
+}
+@keyframes ad-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.ad__keys {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 7.5;
+  margin-top: calc(var(--u) * 0.3);
+  border-radius: calc(var(--u) * 0.4) calc(var(--u) * 0.4) calc(var(--u) * 1.6) calc(var(--u) * 1.6);
+  /* keys: a field of rounded dots */
+  background:
+    radial-gradient(circle at 50% 50%, rgb(var(--rgb-cream) / 0.22) 0 calc(var(--u) * 0.55), transparent calc(var(--u) * 0.62)) calc(var(--u) * 1.2) calc(var(--u) * 1) / calc(var(--u) * 2.05) calc(var(--u) * 1.9) repeat-x,
+    radial-gradient(circle at 50% 50%, rgb(var(--rgb-cream) / 0.22) 0 calc(var(--u) * 0.55), transparent calc(var(--u) * 0.62)) calc(var(--u) * 1.9) calc(var(--u) * 2.9) / calc(var(--u) * 2.05) calc(var(--u) * 1.9) repeat-x,
+    radial-gradient(circle at 50% 50%, rgb(var(--rgb-cream) / 0.22) 0 calc(var(--u) * 0.55), transparent calc(var(--u) * 0.62)) calc(var(--u) * 1.2) calc(var(--u) * 4.8) / calc(var(--u) * 2.05) calc(var(--u) * 1.9) repeat-x,
+    #3a2e25;
+}
+.ad__pad {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 0.9);
+  width: 32%;
+  height: 34%;
+  translate: -50% 0;
+  border-radius: calc(var(--u) * 0.6);
+  background: rgb(var(--rgb-cream) / 0.14);
+}
+
+/* notebook, open */
+.ad__obj--notebook {
+  --w: 29;
+  --r: -6deg;
+  left: 7%;
+  top: 66%;
+  width: 29%;
+}
+.ad__pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 3 / 1.8;
+  padding: calc(var(--u) * 0.6);
+  border-radius: calc(var(--u) * 0.8);
+  background: rgb(var(--rgb-red));
+}
+.ad__page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.35);
+  padding: calc(var(--u) * 1) calc(var(--u) * 1.1);
+  border-radius: calc(var(--u) * 0.4) 0 0 calc(var(--u) * 0.4);
+  background: var(--paper);
+  color: #1e1712;
+}
+.ad__page--right {
+  border-radius: 0 calc(var(--u) * 0.4) calc(var(--u) * 0.4) 0;
+  background:
+    radial-gradient(circle, #1e1712 0 calc(var(--u) * 0.28), transparent calc(var(--u) * 0.32)) 0 calc(var(--u) * 0.6) / calc(var(--u) * 1) calc(var(--u) * 1.4) repeat-y,
+    var(--paper);
+}
+.ad__hand {
+  font: italic calc(var(--u) * 1.25)/1.25 var(--serif);
+}
+.ad__page .ad__hand:first-child {
+  margin-bottom: calc(var(--u) * 0.3);
+  font-weight: 700;
+  font-size: calc(var(--u) * 1.45);
+  color: rgb(var(--rgb-red-text));
+}
+
+/* ID card on its lanyard */
+.ad__obj--id {
+  --w: 10;
+  --r: 11deg;
+  left: 45%;
+  top: 8%;
+  width: 10%;
+}
+.ad__strap {
+  position: absolute;
+  left: 50%;
+  bottom: 96%;
+  width: calc(var(--u) * 1.4);
+  height: calc(var(--u) * 9);
+  translate: -50% 0;
+  border-radius: calc(var(--u) * 0.3);
+  background: repeating-linear-gradient(0deg, rgb(var(--rgb-red)) 0 calc(var(--u) * 1.2), #fff4cf calc(var(--u) * 1.2) calc(var(--u) * 1.5));
+}
+.ad__badge {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: calc(var(--u) * 0.4);
+  aspect-ratio: 2 / 3;
+  padding: calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 0.9);
+  background: linear-gradient(160deg, #e3643d, #f2a83b 60%, #f7d55f);
+  color: #1e1712;
+}
+.ad__badge-mark {
+  position: absolute;
+  top: calc(var(--u) * 1.2);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 3.6);
+  border: calc(var(--u) * 0.25) solid #1e1712;
+  border-radius: 50%;
+  font: 900 calc(var(--u) * 1.4) var(--font-sans);
+}
+.ad__badge-name {
+  font: 900 calc(var(--u) * 0.95)/1.1 var(--font-sans);
+  text-transform: uppercase;
+}
+.ad__badge-bar {
+  height: calc(var(--u) * 1);
+  background: repeating-linear-gradient(90deg, #1e1712 0 calc(var(--u) * 0.15), transparent calc(var(--u) * 0.15) calc(var(--u) * 0.3), #1e1712 calc(var(--u) * 0.3) calc(var(--u) * 0.4), transparent calc(var(--u) * 0.4) calc(var(--u) * 0.6));
+}
+
+/* certificates, fanned */
+.ad__obj--certs {
+  --w: 21;
+  left: 61%;
+  top: 6%;
+  width: 21%;
+  aspect-ratio: 1 / 1.2;
+}
+.ad__cert {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 1.2);
+  border-radius: calc(var(--u) * 0.4);
+  background: var(--paper);
+  color: #1e1712;
+  box-shadow: 0 calc(var(--u) * 0.2) calc(var(--u) * 0.5) rgb(0 0 0 / 0.12);
+  rotate: calc((var(--i) - 1) * 7deg);
+  transition: rotate 0.35s, translate 0.35s;
+}
+.ad__cert:nth-child(1) {
+  z-index: 3;
+}
+.ad__cert:nth-child(2) {
+  z-index: 2;
+}
+.ad__obj--certs:hover .ad__cert,
+.ad__obj--certs.is-on .ad__cert {
+  rotate: calc((var(--i) - 1) * 16deg);
+  translate: calc((var(--i) - 1) * calc(var(--u) * 2.4)) 0;
+}
+.ad__cert-title {
+  font: 700 calc(var(--u) * 1.1)/1.3 var(--serif);
+  text-align: center;
+}
+.ad__seal {
+  align-self: flex-end;
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0503f 55%, #9e2a20 56% 62%, #e0503f 63%);
+}
+
+/* sticky notes, the path */
+.ad__obj--notes {
+  --w: 42;
+  left: 40%;
+  top: 70%;
+  width: 42%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--u) * 1.2);
+}
+.ad__sticky {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.4);
+  aspect-ratio: 1;
+  padding: calc(var(--u) * 0.9);
+  background: #ffe27a;
+  color: #1e1712;
+  font: italic calc(var(--u) * 1.1)/1.25 var(--serif);
+  rotate: calc((var(--i) - 1) * 4deg + 2deg);
+  box-shadow: 0 calc(var(--u) * 0.3) calc(var(--u) * 0.4) rgb(0 0 0 / 0.12);
+}
+.ad__sticky:nth-child(2) {
+  background: #f08a6e;
+}
+.ad__sticky:nth-child(3) {
+  background: #fff4cf;
+}
+.ad__sticky b {
+  font: 700 calc(var(--u) * 0.85) var(--mono);
+  font-style: normal;
+}
+
+/* polaroid */
+.ad__obj--photo {
+  --w: 13;
+  --r: 7deg;
+  left: 64%;
+  top: 44%;
+  width: 13%;
+}
+.ad__polaroid {
+  display: block;
+  padding: calc(var(--u) * 0.7) calc(var(--u) * 0.7) calc(var(--u) * 0.4);
+  background: #fffdf7;
+}
+.ad__polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 4%;
+  background: #f7d647;
+}
+.ad__polaroid .ad__hand {
+  display: block;
+  padding: calc(var(--u) * 0.3) 0;
+  text-align: center;
+  color: #1e1712;
+}
+
+/* phone */
+.ad__obj--phone {
+  --w: 11;
+  --r: -14deg;
+  left: 85%;
+  top: 38%;
+  width: 11%;
+}
+.ad__phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.5);
+  aspect-ratio: 1 / 1.9;
+  padding: calc(var(--u) * 2) calc(var(--u) * 0.8);
+  border: calc(var(--u) * 0.6) solid #1e1712;
+  border-radius: calc(var(--u) * 1.8);
+  background: #3a2e25;
+}
+.ad__notif {
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 0.6);
+  border-radius: calc(var(--u) * 0.6);
+  background: #fff4cf;
+  color: #1e1712;
+  font: 600 calc(var(--u) * 0.8)/1.2 var(--font-sans);
+}
+.ad__notif b {
+  display: block;
+  font: 900 calc(var(--u) * 1.6)/1 var(--font-sans);
+  color: #9e2a20;
+}
+
+/* the easter egg: an unread message; picking the phone up opens a chat with him */
+.ad__unread {
+  position: absolute;
+  top: calc(var(--u) * -1.6);
+  right: calc(var(--u) * -1.6);
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 2.6);
+  height: calc(var(--u) * 2.6);
+  border: calc(var(--u) * 0.25) solid #fff4cf;
+  border-radius: 50%;
+  background: #e0503f;
+  color: #fff4cf;
+  font: 900 calc(var(--u) * 1.3) / 1 var(--font-sans);
+  animation: ad-ping 2.4s ease-out infinite;
+}
+@keyframes ad-ping {
+  0%,
+  60%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(224 80 63 / 0.55);
+  }
+  30% {
+    box-shadow: 0 0 0 calc(var(--u) * 1.2) rgb(224 80 63 / 0);
+  }
+}
+
+/* the phone buzzing on the desk */
+.ad__phone.is-buzzing {
+  animation: ad-buzz 0.6s linear 2;
+}
+@keyframes ad-buzz {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10%,
+  50%,
+  90% {
+    transform: translate(calc(var(--u) * -0.35), 0) rotate(-3deg);
+  }
+  30%,
+  70% {
+    transform: translate(calc(var(--u) * 0.35), 0) rotate(3deg);
+  }
+}
+
+/* mug (decoration) */
+.ad__mug {
+  --w: 9;
+  position: absolute;
+  left: 86%;
+  top: 10%;
+  width: 9%;
+  aspect-ratio: 1;
+  border: calc(var(--u) * 0.5) solid var(--ink);
+  border-radius: 50%;
+  background: #fff4cf;
+  filter: drop-shadow(calc(var(--u) * 0.4) calc(var(--u) * 0.6) calc(var(--u) * 0.5) rgb(var(--rgb-shadow) / 0.25));
+}
+.ad__mug::after {
+  content: '';
+  position: absolute;
+  right: calc(var(--u) * -2.2);
+  top: 50%;
+  width: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 1.4);
+  translate: 0 -50%;
+  border: calc(var(--u) * 0.5) solid var(--ink);
+  border-left: 0;
+  border-radius: 0 calc(var(--u) * 1) calc(var(--u) * 1) 0;
+}
+.ad__coffee {
+  position: absolute;
+  inset: calc(var(--u) * 0.7);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c89b6d 0 30%, #5b3a22 60%);
+  opacity: 0.95;
+}
+.ad__coffee svg {
+  width: 60%;
+  height: auto;
+  opacity: 0.7;
+}
+
+/* ---------- the note beside the desk ---------- */
+.ad__note {
+  position: sticky;
+  top: 110px;
+  padding: 22px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--cream);
+  box-shadow: 6px 6px 0 var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ad__note.is-on {
+  animation: ad-note 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes ad-note {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-1deg);
+  }
+}
+.ad__note-title {
+  margin: 8px 0 12px;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.ad__note-empty {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+.ad__note-body p {
+  margin: 0 0 12px;
+}
+.ad__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ad__list li {
+  display: grid;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 3px solid rgb(var(--rgb-red));
+}
+.ad__links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ad__note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: rgb(var(--rgb-red-text));
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+.ad__note a svg {
+  width: 15px;
+  height: 15px;
+}
+.ad__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ad__tags li {
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ad__id-dialog {
+  padding: 16px 20px 24px;
+}
+/* on a short screen the card and its buttons shrink together so both fit */
+@media (max-height: 860px) {
+  .ad__id-dialog .hid {
+    zoom: 0.8;
+  }
+}
+
+/* ---------- phones and tablets: a pile in two columns, the note under it ---------- */
+@media (max-width: 899px) {
+  .ad__room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ad__desk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 18px;
+    align-items: center;
+    aspect-ratio: auto;
+    padding: 30px 18px 26px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .ad__obj,
+  .ad__mug {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+  }
+  .ad__obj--laptop,
+  .ad__obj--notebook,
+  .ad__obj--notes {
+    grid-column: 1 / -1;
+  }
+  .ad__obj--notebook {
+    width: 84%;
+    justify-self: center;
+  }
+  .ad__obj--notes {
+    --w: 30;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .ad__obj--notes .ad__sticky {
+    aspect-ratio: 3 / 2;
+  }
+  .ad__obj--id {
+    width: 46%;
+    justify-self: center;
+    margin-top: 40px;
+  }
+  .ad__obj--phone {
+    width: 52%;
+    justify-self: center;
+  }
+  .ad__obj--photo {
+    width: 78%;
+    justify-self: center;
+  }
+  .ad__mug {
+    width: 36%;
+    justify-self: center;
+  }
+  .ad__obj--certs {
+    width: 86%;
+    justify-self: center;
+  }
+  .ad__note {
+    position: static;
+  }
+  /* each object sizes its own drawing: --u becomes 1% of the width it had on the desk */
+  .ad__obj,
+  .ad__mug {
+    container-type: inline-size;
+  }
+  .ad__obj *,
+  .ad__mug * {
+    --u: calc(100cqw / var(--w));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad__obj,
+  .ad__cert {
+    transition: none;
+  }
+  .ad__caret,
+  .ad__note.is-on,
+  .ad__unread {
+    animation: none;
+  }
+}

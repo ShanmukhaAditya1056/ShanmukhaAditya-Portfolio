@@ -1,4 +1,4 @@
-/* Keyboard legend (components/Shortcuts.jsx): a small drawing sheet. Hermes palette only. */
+/* Keyboard legend (components/Shortcuts.jsx): a small drawing sheet. Avatar palette only. */
 .kb {
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   position: fixed;
@@ -7,12 +7,12 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
 }
 .kb__backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(0 0 145 / 0.7);
+  background: rgb(var(--rgb-cream) / 0.7);
 }
 .kb__sheet {
   position: relative;
@@ -20,13 +20,13 @@
   max-height: calc(100vh - 40px);
   overflow: auto;
   padding: 22px 24px 18px;
-  border: 1px solid rgb(242 242 242 / 0.55);
-  background-color: #0000C2;
+  border: 1px solid rgb(var(--rgb-ink) / 0.55);
+  background-color: rgb(var(--rgb-ground-2));
   background-image:
-    linear-gradient(rgb(242 242 242 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.05) 1px, transparent 1px);
+    linear-gradient(rgb(var(--rgb-ink) / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.05) 1px, transparent 1px);
   background-size: 24px 24px;
-  box-shadow: 0 30px 70px rgb(0 0 145 / 0.6);
+  box-shadow: 0 30px 70px rgb(var(--rgb-shadow) / 0.3);
   animation: kb-in 0.2s ease-out both;
 }
 @keyframes kb-in {
@@ -39,7 +39,7 @@
   position: absolute;
   width: 18px;
   height: 18px;
-  border: 0 solid #F2F2F2;
+  border: 0 solid rgb(var(--rgb-ink));
 }
 .kb__tick--tl {
   top: -1px;
@@ -58,7 +58,7 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgb(242 242 242 / 0.3);
+  border-bottom: 1px solid rgb(var(--rgb-ink) / 0.3);
 }
 .kb__head h2 {
   font-weight: 900;
@@ -77,14 +77,14 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid rgb(242 242 242 / 0.5);
-  color: #F2F2F2;
+  border: 1px solid rgb(var(--rgb-ink) / 0.5);
+  color: rgb(var(--rgb-ink));
   transition: background-color 0.2s, border-color 0.2s;
 }
 .kb__close:hover,
 .kb__close:focus-visible {
-  border-color: #F2F2F2;
-  background: rgb(242 242 242 / 0.1);
+  border-color: rgb(var(--rgb-ink));
+  background: rgb(var(--rgb-ink) / 0.1);
 }
 .kb__close svg {
   width: 16px;
@@ -100,7 +100,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px dashed rgb(242 242 242 / 0.2);
+  border-bottom: 1px dashed rgb(var(--rgb-ink) / 0.2);
 }
 .kb__list dd {
   font-size: 14.5px;
@@ -122,11 +122,11 @@
   min-width: 26px;
   height: 26px;
   padding: 0 7px;
-  border: 1px solid #F2F2F2;
-  box-shadow: 0 2px 0 #F2F2F2;
-  background: #000091;
+  border: 1px solid rgb(var(--rgb-ink));
+  box-shadow: 0 2px 0 rgb(var(--rgb-ink));
+  background: rgb(var(--rgb-cream));
   font: 500 12px var(--mono);
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
 }
 .kb__k,
 .kb__foot {

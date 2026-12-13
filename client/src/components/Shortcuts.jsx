@@ -9,7 +9,7 @@ import './Shortcuts.css';
 
 const GO = { h: ['home', 'Home'], a: ['about', 'About'], s: ['skills', 'Skills'], e: ['experience', 'Experience'], p: ['projects', 'Projects'], c: ['contact', 'Contact'] };
 const GENERAL = [
-  [['P'], 'Switch blueprint / paper'],
+  [['P'], 'Switch day / night'],
   [['R'], 'Open the résumé'],
   [[MOD_KEY, 'K'], 'Command palette'],
   [['Shift', 'Drag'], 'Measure anything (Compass)'],
@@ -23,7 +23,7 @@ const typing = (el) => el?.closest?.('input, textarea, select, [contenteditable=
 const modalOpen = () => document.querySelector('[aria-modal="true"]');
 
 /**
- * Single-key shortcuts: P paper, R résumé, G then a letter for a section, L for the legend. Ignored while typing,
+ * Single-key shortcuts: P day/night, R résumé, G then a letter for a section, L for the legend. Ignored while typing,
  * with Ctrl / ⌘ / Alt held, or while a dialog is open, so they never fight the menu, palette or forms.
  */
 export default function Shortcuts() {

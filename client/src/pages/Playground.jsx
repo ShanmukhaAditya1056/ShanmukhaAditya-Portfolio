@@ -24,7 +24,7 @@ const EXPERIMENTS = [
     id: 'sculpture',
     title: 'Desktop sculpture',
     tools: ['Spline (slot)', 'CSS 3D fallback'],
-    about: 'A slot for an interactive Spline scene. No Spline scene ships with this site yet, so it runs a local sculpture of stacked blue rings you can turn by dragging or with the arrow keys.',
+    about: 'A slot for an interactive Spline scene. No Spline scene ships with this site yet, so it runs a local sculpture of stacked rings you can turn by dragging or with the arrow keys.',
     controls: 'Drag or arrow keys to rotate, reset view.',
     Component: lazy(loadSculpture),
     preload: loadSculpture,
@@ -89,7 +89,7 @@ function Experiment({ exp, active, onLaunch, onClose }) {
         <div className="mt-4" aria-live="polite">
           <Suspense
             fallback={
-              <div className="grid aspect-[16/10] place-items-center rounded-xl border border-white/12 bg-[#000091]" role="status">
+              <div className="grid aspect-[16/10] place-items-center rounded-xl border border-white/12 bg-av-cream" role="status">
                 <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/75">Loading {exp.tools[0]}…</span>
               </div>
             }

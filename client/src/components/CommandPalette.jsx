@@ -283,7 +283,7 @@ export default function CommandPalette() {
       {open && (
         <motion.div
           key="palette-backdrop"
-          className="fixed inset-0 z-[90] flex items-start justify-center bg-[#000091]/55 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
+          className="fixed inset-0 z-[90] flex items-start justify-center bg-av-cream/55 px-4 pt-[12vh] backdrop-blur-sm sm:pt-[16vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

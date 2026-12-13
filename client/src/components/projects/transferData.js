@@ -32,10 +32,12 @@ export const TRANSFERS = [
   { from: 'ACC-5590', to: 'ACC-6021', amount: 300, time: '11:40', curve: { x: 560, y: 380 } },
 ];
 
+/** tone + alpha name a palette colour (lib/palette.js) for canvas code; color is the same as a CSS value. */
+const risk = (label, tone, alpha) => ({ label, tone, alpha, color: `rgb(var(--rgb-${tone}) / ${alpha})` });
 export const RISK = {
-  high: { label: 'High risk', color: '#F2F2F2' },
-  medium: { label: 'Medium risk', color: '#2828E9' },
-  low: { label: 'Low risk', color: '#0000C2' },
+  high: risk('High risk', 'red', 1),
+  medium: risk('Medium risk', 'ink', 1),
+  low: risk('Low risk', 'ink', 0.6),
 };
 
 export const byId = Object.fromEntries(ACCOUNTS.map((a) => [a.id, a]));

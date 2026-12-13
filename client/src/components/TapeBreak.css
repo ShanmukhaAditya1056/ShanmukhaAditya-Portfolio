@@ -1,0 +1,61 @@
+/* The tape that closes the hero: a straight ink strip, full width, between the hero and the About desk. Ink and
+   ground swap at night. */
+.tb {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.tb__tape {
+  padding: 14px 0;
+  overflow: hidden;
+  background: rgb(var(--rgb-ink));
+  color: rgb(var(--rgb-ground));
+  box-shadow:
+    inset 0 4px 0 rgb(var(--rgb-ink)),
+    inset 0 6px 0 rgb(var(--rgb-ground) / 0.5),
+    inset 0 -4px 0 rgb(var(--rgb-ink)),
+    inset 0 -6px 0 rgb(var(--rgb-ground) / 0.5),
+    0 10px 24px rgb(var(--rgb-shadow) / 0.22);
+}
+.tb__track {
+  display: flex;
+  width: max-content;
+  animation: tb-roll 32s linear infinite;
+}
+.tb__run {
+  display: flex;
+  flex: none;
+}
+.tb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-right: 0.7em;
+  font: 900 clamp(18px, 2.4vw, 32px) / 1 var(--font-sans);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tb__item i {
+  font-style: normal;
+  color: rgb(var(--rgb-red));
+}
+@keyframes tb-roll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 899px) {
+  .tb__tape {
+    padding: 11px 0;
+  }
+  .tb__item {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb__track {
+    animation: none;
+  }
+}

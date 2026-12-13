@@ -1,0 +1,471 @@
+/* Experience (ExpReceipt.jsx): a thermal printer, its receipt, and the certificates stapled beside it. */
+.rc__room {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 360px);
+  gap: clamp(28px, 5vw, 80px);
+  justify-content: center;
+  align-items: start;
+  margin-top: clamp(32px, 4vw, 52px);
+}
+.rc__machine {
+  display: grid;
+  justify-items: center;
+}
+
+/* ---------- the printer ---------- */
+.rc__printer {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 20px 30px;
+  border: 3px solid var(--ink);
+  border-radius: 22px 22px 12px 12px;
+  background: linear-gradient(180deg, #3a2e25, #2a211b);
+  color: var(--cream);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.rc__panel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+/* the keys choose what gets printed */
+.rc__keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.rc__key {
+  padding: 8px 0 9px;
+  border: 2px solid #120d0a;
+  border-radius: 8px;
+  background: #4a3d33;
+  color: var(--cream);
+  font: 700 12px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #120d0a;
+  transition:
+    translate 0.1s,
+    box-shadow 0.1s,
+    background 0.15s;
+}
+.rc__key:hover {
+  background: #5a4b3f;
+}
+.rc__key.is-on {
+  translate: 0 3px;
+  background: var(--cream);
+  color: var(--dark);
+  box-shadow: 0 1px 0 #120d0a;
+}
+.rc__printer.is-printing {
+  animation: rc-hum 0.12s linear infinite;
+}
+@keyframes rc-hum {
+  50% {
+    translate: 0.6px 0;
+  }
+}
+.rc__led {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #120d0a;
+  border-radius: 50%;
+  background: #6b8f3a;
+}
+.rc__printer.is-printing .rc__led {
+  background: var(--coral);
+  box-shadow: 0 0 10px var(--coral);
+}
+.rc__brand {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.rc__print {
+  padding: 8px 18px;
+  border: 2px solid #120d0a;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--dark);
+  font: 800 13px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #120d0a;
+  transition: translate 0.1s, box-shadow 0.1s;
+}
+.rc__print:active:not(:disabled) {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 #120d0a;
+}
+.rc__print:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* the paper slot along the printer's front */
+.rc__slot {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: #0b0806;
+}
+
+/* ---------- the receipt ---------- */
+.rc__feed {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  width: 86%;
+  margin-top: -12px;
+  filter: drop-shadow(6px 8px 0 rgb(var(--rgb-shadow) / 0.35));
+}
+.rc__paper {
+  padding: 26px 22px 34px;
+  background: #fdfbf4;
+  color: #26201b;
+  font: 500 13px/1.5 var(--mono);
+  /* a zig-zag tear along the bottom */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 9px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 9px repeat-x;
+}
+.rc__ln {
+  margin: 0;
+}
+.rc__head {
+  text-align: center;
+}
+.rc__big {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.rc__rule {
+  height: 0;
+  margin: 12px 0;
+  border-top: 2px dashed rgb(38 32 27 / 0.55);
+}
+.rc__rule--double {
+  border-top: 4px double rgb(38 32 27 / 0.7);
+}
+.rc__k {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.rc__k span {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  opacity: 0.55;
+}
+.rc__items {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rc__row b {
+  font-weight: 800;
+}
+.rc__row span:last-child {
+  white-space: nowrap;
+}
+/* receipt lines that are buttons: an internship that opens, a certificate that points at its slip */
+.rc__toggle,
+.rc__certrow,
+.rc__certln {
+  width: calc(100% + 8px);
+  margin: 0 -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rc__toggle:hover,
+.rc__certrow:hover,
+.rc__certln:hover {
+  background: rgb(247 213 95 / 0.55);
+}
+.rc__toggle i {
+  display: inline-block;
+  width: 1.5ch;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+.rc__certln {
+  margin-top: 6px;
+  padding-left: calc(1.5ch + 4px);
+  color: #b3261e;
+  font-weight: 700;
+}
+/* touch: taller lines, so a fingertip lands on the right one */
+@media (pointer: coarse) {
+  .rc__toggle,
+  .rc__certrow,
+  .rc__certln {
+    padding-block: 6px;
+  }
+}
+.rc__more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.rc__more > div {
+  overflow: hidden;
+}
+.rc__item.is-open .rc__more {
+  grid-template-rows: 1fr;
+}
+.rc__items--tight {
+  gap: 8px;
+}
+.rc__paper :focus-visible {
+  outline: 2px solid #b3261e;
+  outline-offset: 2px;
+}
+.rc__sub {
+  padding-left: 1.5ch;
+  opacity: 0.85;
+}
+.rc__notes {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0 0 0 1.5ch;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.rc__notes li {
+  position: relative;
+  padding-left: 2ch;
+}
+.rc__notes li::before {
+  content: '*';
+  position: absolute;
+  left: 0;
+}
+.rc__tags {
+  margin-top: 6px;
+  padding-left: 1.5ch;
+  font-size: 11.5px;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+.rc__scan {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 14px 0 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.rc__barcode {
+  width: 80%;
+  height: 46px;
+  background: repeating-linear-gradient(90deg, #26201b 0 2px, #0000 2px 4px, #26201b 4px 7px, #0000 7px 8px, #26201b 8px 9px, #0000 9px 12px, #26201b 12px 15px, #0000 15px 17px);
+}
+.rc__thanks {
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.rc__scan-k {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #b3261e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* hover the barcode and a laser sweeps it */
+.rc__laser {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: #ff2a1a;
+  box-shadow: 0 0 8px 2px rgb(255 42 26 / 0.6);
+  opacity: 0;
+}
+.rc__scan:hover .rc__laser,
+.rc__scan:focus-visible .rc__laser {
+  opacity: 1;
+  animation: rc-scan 0.9s ease-in-out infinite alternate;
+}
+@keyframes rc-scan {
+  to {
+    translate: 0 44px;
+  }
+}
+
+/* ---------- stapled certificates ---------- */
+.rc__certs {
+  display: grid;
+  gap: 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc__cert {
+  --r: 0deg;
+  position: relative;
+  background: #fdfbf4;
+  color: #26201b;
+  rotate: var(--r);
+  box-shadow: 6px 7px 0 rgb(var(--rgb-shadow) / 0.35);
+  font: 500 13px/1.5 var(--mono);
+  transition:
+    translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    rotate 0.25s,
+    box-shadow 0.25s;
+}
+.rc__cert:hover,
+.rc__cert:focus-within {
+  translate: 0 -6px;
+  rotate: 0deg;
+  box-shadow: 10px 14px 0 rgb(var(--rgb-shadow) / 0.3);
+}
+.rc__cert.is-flash {
+  animation: rc-flash 0.7s ease-in-out;
+}
+@keyframes rc-flash {
+  20% {
+    rotate: -4deg;
+    scale: 1.04;
+  }
+  45% {
+    rotate: 3deg;
+  }
+  70% {
+    rotate: -1.5deg;
+  }
+}
+.rc__cert-in {
+  position: relative;
+  z-index: 1;
+  padding: 22px 20px 18px;
+}
+.rc__thumb {
+  float: right;
+  width: 82px;
+  margin: 0 0 8px 12px;
+  padding: 4px;
+  background: #fff;
+  rotate: 3deg;
+  box-shadow: 2px 3px 0 rgb(38 32 27 / 0.25);
+}
+.rc__thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.rc__award {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 2px 8px;
+  border: 2px solid #b3261e;
+  color: #b3261e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  rotate: -3deg;
+}
+.rc__staple {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 46px;
+  height: 7px;
+  translate: -50% 0;
+  border: 2px solid #8a8a8a;
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+}
+.rc__cert-k,
+.rc__cert-d {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.rc__cert-d {
+  opacity: 0.65;
+}
+.rc__cert-h {
+  margin: 4px 0;
+  font: 800 16px/1.3 var(--font-sans);
+}
+.rc__cert-s {
+  clear: both;
+  margin: 8px 0 12px;
+  font-size: 12.5px;
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 899px) {
+  .rc__room {
+    grid-template-columns: minmax(0, 460px);
+  }
+}
+@media (max-width: 420px) {
+  .rc__printer {
+    padding: 14px 14px 28px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .rc__brand {
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+  .rc__feed {
+    width: 92%;
+  }
+  .rc__paper {
+    padding: 22px 14px 30px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc__printer.is-printing,
+  .rc__cert.is-flash,
+  .rc__scan:hover .rc__laser,
+  .rc__scan:focus-visible .rc__laser {
+    animation: none;
+  }
+  .rc__more,
+  .rc__cert,
+  .rc__key {
+    transition: none;
+  }
+}

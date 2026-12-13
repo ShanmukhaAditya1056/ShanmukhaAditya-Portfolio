@@ -29,8 +29,5 @@ function useMediaQuery(query, fallback) {
   return matches;
 }
 
-/** true on viewports wide enough for the exact canvas layout. */
-export const useDesktop = () => useMediaQuery('(min-width: 900px)', true);
-
 /** true when the visitor asked the OS for less motion. */
 export const useReducedMotion = () => useMediaQuery('(prefers-reduced-motion: reduce)', false);

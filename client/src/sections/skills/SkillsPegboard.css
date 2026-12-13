@@ -1,0 +1,621 @@
+/* Skills: a workshop wall on the plain yellow. The board, tags, shelf and cabinet keep fixed colours in both themes;
+   the holes are punched into the board itself, the page has no pattern. */
+.pb {
+  --ink: rgb(var(--rgb-ink));
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --dark: #1e1712;
+  --board: #fff4cf;
+  --fe: #fffaf0;
+  --be: #ffe27a;
+  --sec: #f08a6e;
+  position: relative;
+  z-index: 1;
+  color: var(--ink);
+  background: rgb(var(--rgb-ground));
+}
+.pb__wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(84px, 12vh, 140px) clamp(20px, 5vw, 80px) clamp(72px, 10vh, 120px);
+}
+.pb__eyebrow,
+.pb__k {
+  margin: 0;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.pb__title {
+  margin: 12px 0 0;
+  font-size: clamp(40px, 5.2vw, 84px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.pb__lead {
+  max-width: 42em;
+  margin: 16px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.pb__room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: clamp(20px, 2.6vw, 40px);
+  align-items: start;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+/* ---------- the board ---------- */
+.pb__board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: 26px 18px 30px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle, rgb(30 23 18 / 0.2) 0 3px, transparent 4px) 0 0 / 26px 26px,
+    var(--board);
+  box-shadow: 10px 10px 0 var(--ink);
+  color: var(--dark);
+}
+.pb__zone {
+  padding: 0 10px;
+}
+.pb__zone + .pb__zone {
+  border-left: 2px dashed rgb(30 23 18 / 0.25);
+}
+.pb__label {
+  display: inline-flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 6px 12px;
+  rotate: -1.5deg;
+  background: var(--dark);
+  color: #f7d55f;
+  font: 800 13px var(--mono);
+  letter-spacing: 0.14em;
+}
+.pb__label span {
+  opacity: 0.6;
+}
+.pb__tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb__peg {
+  --r: 0deg;
+  position: relative;
+  padding-top: 16px;
+}
+/* a peg hook: the stem in the board, the J it hangs from */
+.pb__hook {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #8a7d70, #3a2e25 70%);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.3);
+}
+.pb__sway {
+  display: block;
+  transform-origin: 50% -9px; /* the hook */
+}
+.pb__tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 62px;
+  padding: 20px 10px 12px;
+  border: 2px solid var(--dark);
+  border-radius: 6px 6px 10px 10px;
+  background: var(--fe);
+  color: var(--dark);
+  font: 700 13.5px/1.25 var(--font-sans);
+  text-align: center;
+  cursor: pointer;
+  rotate: var(--r);
+  transform-origin: 50% -10px;
+  box-shadow: 3px 4px 0 rgb(30 23 18 / 0.35);
+}
+.pb__zone--backend .pb__tag {
+  background: var(--be);
+}
+.pb__zone--security .pb__tag {
+  background: var(--sec);
+}
+.pb__eyelet {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  border: 2px solid var(--dark);
+  border-radius: 50%;
+  background: var(--board);
+}
+.pb:not(.pb--breeze) .pb__tag:hover {
+  animation: pb-swing 0.9s ease-out;
+}
+@keyframes pb-swing {
+  20% {
+    rotate: calc(var(--r) + 9deg);
+  }
+  45% {
+    rotate: calc(var(--r) - 6deg);
+  }
+  70% {
+    rotate: calc(var(--r) + 3deg);
+  }
+}
+.pb__tag.is-on {
+  z-index: 2;
+  rotate: 0deg;
+  translate: 0 -8px;
+  scale: 1.06;
+  box-shadow: 8px 12px 0 rgb(30 23 18 / 0.35);
+  animation: none;
+}
+.pb__tag:focus-visible,
+.pb__drawer:focus-visible,
+.pb__box:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 4px;
+}
+
+/* drag: a held tag rises over everything, and the card it can be dropped on says so */
+.pb--drag .pb__tag {
+  cursor: grab;
+  touch-action: manipulation;
+}
+.pb__peg.is-held {
+  z-index: 20;
+}
+.pb__peg.is-held .pb__tag {
+  cursor: grabbing;
+  box-shadow: 12px 18px 0 rgb(30 23 18 / 0.3);
+  animation: none;
+}
+.pb__note.is-target {
+  outline: 4px dashed rgb(var(--rgb-red));
+  outline-offset: 6px;
+  scale: 1.02;
+}
+.pb__note {
+  transition: scale 0.2s;
+}
+
+/* spotlight: the chosen project's tags light up, the rest fade back into the board */
+.pb__tag.is-dim {
+  opacity: 0.32;
+  filter: saturate(0.4);
+}
+.pb__tag.is-lit {
+  box-shadow:
+    0 0 0 3px rgb(var(--rgb-red)),
+    5px 7px 0 rgb(30 23 18 / 0.4);
+}
+.pb__tag {
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    translate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    scale 0.3s,
+    box-shadow 0.3s,
+    opacity 0.3s,
+    filter 0.3s;
+}
+
+/* ---------- the projects shelf above the board ---------- */
+.pb__shelf {
+  position: relative;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+.pb__shelf-k {
+  margin: 0 0 12px;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.pb__boxes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+.pb__box-wrap {
+  --r: 0deg;
+  display: flex;
+}
+.pb__box {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 12px 14px;
+  border: 2px solid var(--dark);
+  border-radius: 4px;
+  background: #d9a45c; /* a cardboard box */
+  color: var(--dark);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  rotate: var(--r);
+  box-shadow: inset 0 10px 0 rgb(0 0 0 / 0.08);
+  transition:
+    translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    rotate 0.25s,
+    background 0.2s;
+}
+.pb__box b {
+  font: 800 15px/1.2 var(--font-sans);
+}
+.pb__box span {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+.pb__box:hover,
+.pb__box:focus-visible {
+  translate: 0 -6px;
+  rotate: 0deg;
+}
+.pb__box.is-on {
+  translate: 0 -10px;
+  rotate: 0deg;
+  background: #f7d55f;
+  box-shadow:
+    inset 0 10px 0 rgb(0 0 0 / 0.08),
+    0 0 0 3px rgb(var(--rgb-red));
+}
+.pb__plank {
+  display: block;
+  height: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: #8a5a35;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+/* ---------- the label card beside the board ---------- */
+.pb__note {
+  position: sticky;
+  top: 110px;
+  padding: 20px 22px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: rgb(var(--rgb-cream));
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.pb__note.is-on {
+  animation: pb-note 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes pb-note {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.pb__k--frontend,
+.pb__k--backend,
+.pb__k--security {
+  display: inline-block;
+  padding: 3px 8px;
+  border: 2px solid var(--dark);
+  color: var(--dark);
+}
+.pb__k--frontend {
+  background: var(--fe);
+}
+.pb__k--backend {
+  background: var(--be);
+}
+.pb__k--security {
+  background: var(--sec);
+}
+.pb__h {
+  margin: 10px 0 10px;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.pb__blurb {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.pb__uses {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pb__link {
+  display: inline; /* runs as text, so the arrow stays at the end of the last line */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--rgb-red-text));
+  font: 700 14.5px/1.4 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.pb__link:hover {
+  text-decoration: underline;
+}
+/* the arrow is text glued to the last word (no-break space), so it never wraps onto a line of its own */
+.pb__link svg {
+  display: none;
+}
+.pb__link::after {
+  content: '\00a0\2197';
+  font-weight: 700;
+}
+
+/* ---------- the cabinet of drawers ---------- */
+.pb__cabinet {
+  margin-top: clamp(32px, 4vw, 48px);
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #2a211b;
+  box-shadow: 10px 10px 0 var(--ink);
+}
+.pb__drawers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.pb__drawer {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  height: 92px;
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  background: var(--board);
+  color: var(--dark);
+  cursor: pointer;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.1);
+  transition:
+    translate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    background 0.2s,
+    box-shadow 0.3s;
+}
+.pb__drawer:hover {
+  background: #fffaf0;
+}
+.pb__drawer.is-open {
+  translate: 0 8px;
+  background: var(--be);
+  box-shadow:
+    inset 0 -5px 0 rgb(0 0 0 / 0.1),
+    0 -8px 0 #120d0a;
+}
+.pb__card-label {
+  padding: 4px 12px;
+  border: 1.5px solid var(--dark);
+  background: #fff;
+  font: 700 13px var(--mono);
+  letter-spacing: 0.06em;
+}
+.pb__card-label span {
+  opacity: 0.55;
+}
+.pb__handle {
+  width: 46%;
+  height: 10px;
+  border: 2px solid var(--dark);
+  border-radius: 999px;
+  background: #8a7d70;
+}
+.pb__tray {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+.pb__tray.is-open {
+  grid-template-rows: 1fr;
+}
+.pb__tray-in {
+  overflow: hidden;
+}
+.pb__tools,
+.pb__tcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 22px 4px 6px;
+  list-style: none;
+}
+.pb__tools li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  background: var(--board);
+  color: var(--dark);
+}
+.pb__tool-name {
+  font: 800 15px var(--font-sans);
+}
+.pb__tray .pb__link {
+  color: #b3261e;
+}
+
+/* drawers: each tool is a card that flips over to show where it runs */
+.pb__tcard {
+  height: 112px;
+  perspective: 700px;
+}
+.pb__tcard-in {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.pb__tcard.is-flipped .pb__tcard-in {
+  transform: rotateY(180deg);
+}
+.pb__tface {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  background: var(--board);
+  color: var(--dark);
+  text-align: left;
+  backface-visibility: hidden;
+}
+.pb__tface--front {
+  font: inherit;
+  cursor: pointer;
+}
+.pb__tface--front:hover {
+  background: #fffaf0;
+}
+.pb__tface--back {
+  background: var(--be);
+  transform: rotateY(180deg);
+}
+.pb__tface b {
+  font: 800 17px var(--font-sans);
+}
+.pb__tcat,
+.pb__tflip {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.pb__tflip {
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.pb__tback {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--dark);
+  border-radius: 50%;
+  background: var(--board);
+  color: var(--dark);
+  cursor: pointer;
+}
+.pb__tback svg {
+  width: 14px;
+  height: 14px;
+}
+.pb__tface--front:focus-visible,
+.pb__tback:focus-visible,
+.pb__tray .pb__link:focus-visible {
+  outline: 3px solid #f7d55f;
+  outline-offset: 2px;
+}
+
+/* ---------- phones and tablets: zones stacked, the card under the board ---------- */
+@media (max-width: 899px) {
+  .pb__room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pb__board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 22px 12px 26px;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .pb__zone + .pb__zone {
+    padding-top: 22px;
+    border-top: 2px dashed rgb(30 23 18 / 0.25);
+    border-left: 0;
+  }
+  .pb__tags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pb__note {
+    position: static;
+  }
+  .pb__cabinet {
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .pb__drawers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pb__drawer {
+    height: 80px;
+  }
+  .pb__boxes {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 46%);
+    overflow-x: auto;
+    padding: 12px 4px 6px;
+    scroll-snap-type: x mandatory;
+  }
+  .pb__box-wrap {
+    scroll-snap-align: start;
+  }
+  .pb__plank {
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  .pb__tcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .pb__tcard {
+    height: 96px;
+  }
+  .pb__tface {
+    padding: 10px;
+  }
+  .pb__tface b {
+    font-size: 15px;
+  }
+  .pb__tray .pb__link {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb__tag,
+  .pb__drawer,
+  .pb__tray,
+  .pb__box,
+  .pb__note {
+    transition: none;
+  }
+  .pb__tcard-in {
+    transition-duration: 0.01s;
+  }
+  .pb__tag:hover,
+  .pb__note.is-on {
+    animation: none;
+  }
+}

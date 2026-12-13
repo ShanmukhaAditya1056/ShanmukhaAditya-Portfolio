@@ -9,8 +9,8 @@ import { ACCOUNTS, RISK, TRANSFERS, byId, inr } from './transferData.js';
 
 function SampleBadge({ children = 'Synthetic sample data' }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F2F2F2]/40 bg-[#F2F2F2]/10 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#F2F2F2]">
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-[#F2F2F2]" />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-av-ink/40 bg-av-ink/10 px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-av-ink">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-av-ink" />
       {children}
     </span>
   );
@@ -45,7 +45,7 @@ function AccountList({ selected, onSelect }) {
             onClick={() => onSelect(a.id)}
             onKeyDown={(e) => onKey(e, i)}
             className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition md:w-full ${
-              active ? 'border-[#F2F2F2]/80 bg-[#F2F2F2]/12' : 'border-white/12 bg-white/[0.04] hover:border-white/35'
+              active ? 'border-av-ink/80 bg-av-ink/12' : 'border-white/12 bg-white/[0.04] hover:border-white/35'
             }`}
           >
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: RISK[a.risk].color }} />
@@ -69,7 +69,7 @@ function Details({ account, onSelect }) {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-mono text-[15px] font-bold text-white">{account.id}</h3>
-          <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold" style={{ color: risk.color, borderColor: `${risk.color}80` }}>
+          <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold" style={{ color: risk.color, borderColor: `color-mix(in srgb, ${risk.color} 50%, transparent)` }}>
             {risk.label}
           </span>
         </div>
@@ -88,14 +88,14 @@ function Details({ account, onSelect }) {
                 <button
                   type="button"
                   onClick={() => onSelect(t.to)}
-                  className="group flex w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-left transition hover:border-[#F2F2F2]/60"
+                  className="group flex w-full items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-left transition hover:border-av-ink/60"
                   aria-label={`${t.to} ${inr(t.amount)} ${t.time}: transfer to ${t.to}. Select it`}
                 >
                   <span className="flex items-center gap-1.5 font-mono text-[12px] text-white">
-                    <ArrowRight className="size-3.5 text-[#F2F2F2]" aria-hidden="true" />
+                    <ArrowRight className="size-3.5 text-av-ink" aria-hidden="true" />
                     {t.to}
                   </span>{' '}
-                  <span className="font-mono text-[12px] text-[#F2F2F2]">{inr(t.amount)}</span>{' '}
+                  <span className="font-mono text-[12px] text-av-ink">{inr(t.amount)}</span>{' '}
                   <span className="font-mono text-[11px] text-white/75">{t.time}</span>
                 </button>
               </li>
@@ -111,15 +111,15 @@ function Details({ account, onSelect }) {
       </div>
 
       {account.alert ? (
-        <div className="rounded-xl border border-[#F2F2F2]/35 bg-[#F2F2F2]/[0.08] px-3 py-2.5">
-          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#F2F2F2]">
+        <div className="rounded-xl border border-av-ink/35 bg-av-ink/[0.08] px-3 py-2.5">
+          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-av-ink">
             <AlertTriangle className="size-3.5" aria-hidden="true" /> Illustrative alert
           </p>
           <p className="mt-1 text-[13px] leading-relaxed text-white/85">{account.alert}</p>
         </div>
       ) : (
         <div className="rounded-xl border border-white/12 bg-white/[0.04] px-3 py-2.5">
-          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#F2F2F2]">
+          <p className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-av-ink">
             <ShieldCheck className="size-3.5" aria-hidden="true" /> No alert
           </p>
           <p className="mt-1 text-[13px] leading-relaxed text-white/80">Ordinary purchase-and-refund activity in this sample.</p>
@@ -142,7 +142,7 @@ export function TransferExplorerPanel() {
         <div className="order-2 md:order-1">
           <AccountList selected={selected} onSelect={setSelected} />
         </div>
-        <div className="order-1 overflow-hidden rounded-xl border border-white/12 bg-[#000091]/70 md:order-2">
+        <div className="order-1 overflow-hidden rounded-xl border border-white/12 bg-av-cream/70 md:order-2">
           <Suspense fallback={<TransferGraph selected={selected} onSelect={setSelected} className="h-auto w-full" />}>
             <TransferCanvas selected={selected} onSelect={setSelected} />
           </Suspense>

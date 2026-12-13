@@ -1,7 +1,7 @@
 /* Site navigation: section rail (desktop), floating Menu button, full-screen menu (the drawing register).
-   Blueprint style to match the sheets; Hermes palette only. */
+   Blueprint style to match the sheets; Avatar palette only. */
 .site-chrome {
-  --ink: #f2f2f2;
+  --ink: rgb(var(--rgb-ink));
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -38,7 +38,7 @@
   display: block;
   width: 14px;
   height: 1.5px;
-  background: rgb(242 242 242 / 0.55);
+  background: rgb(var(--rgb-ink) / 0.55);
   transition:
     width 0.45s var(--ease),
     background-color 0.3s;
@@ -57,8 +57,8 @@
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
-  background: #000091;
-  border: 1px solid rgb(242 242 242 / 0.4);
+  background: rgb(var(--rgb-cream));
+  border: 1px solid rgb(var(--rgb-ink) / 0.4);
   font: 500 11px var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -107,8 +107,8 @@
   gap: 12px;
   height: 46px;
   padding: 0 14px 0 18px;
-  border: 1px solid rgb(242 242 242 / 0.55);
-  background: #000091;
+  border: 1px solid rgb(var(--rgb-ink) / 0.55);
+  background: rgb(var(--rgb-cream));
   color: var(--ink);
   font: 600 11px var(--mono);
   letter-spacing: 0.22em;
@@ -177,7 +177,7 @@
 }
 .menu-btn.is-open {
   background: var(--ink);
-  color: #000091;
+  color: rgb(var(--rgb-cream));
   border-color: var(--ink);
 }
 .menu-btn__icon {
@@ -233,12 +233,12 @@
   padding: 96px 24px 40px;
   overflow-y: auto;
   color: var(--ink);
-  background-color: #0000f2;
+  background-color: rgb(var(--rgb-ground));
   background-image:
-    linear-gradient(rgb(242 242 242 / 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.08) 1px, transparent 1px),
-    linear-gradient(rgb(242 242 242 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.035) 1px, transparent 1px);
+    linear-gradient(rgb(var(--rgb-ink) / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.08) 1px, transparent 1px),
+    linear-gradient(rgb(var(--rgb-ink) / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.035) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 /* grid lens around the cursor, like the sheets */
@@ -248,9 +248,9 @@
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgb(242 242 242 / 0.28) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.28) 1px, transparent 1px),
-    radial-gradient(circle, rgb(40 40 233 / 0.35), transparent 70%);
+    linear-gradient(rgb(var(--rgb-ink) / 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.28) 1px, transparent 1px),
+    radial-gradient(circle, rgb(var(--rgb-red) / 0.35), transparent 70%);
   background-size: 24px 24px, 24px 24px, 100% 100%;
   -webkit-mask-image: radial-gradient(220px circle at var(--mx) var(--my), #000, transparent 75%);
   mask-image: radial-gradient(220px circle at var(--mx) var(--my), #000, transparent 75%);
@@ -278,7 +278,7 @@
 .menu__cross-x,
 .menu__cross-y {
   position: absolute;
-  background: rgb(242 242 242 / 0.22);
+  background: rgb(var(--rgb-ink) / 0.22);
 }
 .menu__cross-x {
   left: 0;
@@ -299,7 +299,7 @@
   transform: translate(12px, 10px);
   font: 500 10px var(--mono);
   letter-spacing: 0.12em;
-  color: rgb(242 242 242 / 0.7);
+  color: rgb(var(--rgb-ink) / 0.7);
   white-space: nowrap;
 }
 
@@ -335,7 +335,7 @@
 }
 .menu__line {
   overflow: hidden; /* masks the slide-up reveal */
-  border-bottom: 1px dashed rgb(242 242 242 / 0.25);
+  border-bottom: 1px dashed rgb(var(--rgb-ink) / 0.25);
 }
 .menu__line-inner {
   display: block;
@@ -356,7 +356,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(242 242 242 / 0.08);
+  background: rgb(var(--rgb-ink) / 0.08);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.45s var(--ease);
@@ -400,7 +400,7 @@
 .menu__nav:hover .menu__link:not(.is-peek) .menu__text,
 .menu__nav:focus-within .menu__link:not(.is-peek) .menu__text {
   color: transparent;
-  -webkit-text-stroke-color: rgb(242 242 242 / 0.55);
+  -webkit-text-stroke-color: rgb(var(--rgb-ink) / 0.55);
 }
 .menu__link.is-peek .menu__text {
   transform: translateX(12px);
@@ -431,7 +431,7 @@
   position: relative;
   margin: 0;
   border: 1.5px solid var(--ink);
-  background: rgb(0 0 145 / 0.55);
+  background: rgb(var(--rgb-cream) / 0.55);
 }
 .menu__corner {
   position: absolute;
@@ -467,7 +467,7 @@
   display: flex;
   justify-content: space-between;
   padding: 8px 12px;
-  border-bottom: 1px solid rgb(242 242 242 / 0.4);
+  border-bottom: 1px solid rgb(var(--rgb-ink) / 0.4);
   font: 600 10.5px var(--mono);
   letter-spacing: 0.16em;
 }
@@ -507,7 +507,7 @@
   display: grid;
   gap: 4px;
   padding: 10px 12px 12px;
-  border-top: 1px solid rgb(242 242 242 / 0.4);
+  border-top: 1px solid rgb(var(--rgb-ink) / 0.4);
 }
 .menu__plate figcaption b {
   font-size: 18px;
@@ -531,15 +531,15 @@
 /* title block: identity, résumé, links */
 .menu__block {
   margin-top: 26px;
-  border: 1px solid rgb(242 242 242 / 0.4);
-  background: rgb(0 0 145 / 0.45);
+  border: 1px solid rgb(var(--rgb-ink) / 0.4);
+  background: rgb(var(--rgb-cream) / 0.45);
 }
 .menu__id {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border-bottom: 1px solid rgb(242 242 242 / 0.3);
+  border-bottom: 1px solid rgb(var(--rgb-ink) / 0.3);
 }
 .menu__id b {
   display: block;
@@ -571,11 +571,11 @@
 }
 .menu__btn--solid {
   background: var(--ink);
-  color: #000091;
+  color: rgb(var(--rgb-cream));
 }
 .menu__btn:hover,
 .menu__btn:focus-visible {
-  background: rgb(242 242 242 / 0.14);
+  background: rgb(var(--rgb-ink) / 0.14);
   color: var(--ink);
 }
 .menu__btn--solid:hover,
@@ -624,7 +624,7 @@
 .menu__kbd {
   margin-left: 4px;
   padding: 1px 6px;
-  border: 1px solid rgb(242 242 242 / 0.4);
+  border: 1px solid rgb(var(--rgb-ink) / 0.4);
   font: 500 10.5px var(--mono);
   opacity: 0.8;
 }
@@ -687,7 +687,7 @@
   display: grid;
   place-items: center;
   border-radius: 16px;
-  box-shadow: 0 10px 24px -12px rgb(0 0 145 / 0.9);
+  box-shadow: 0 10px 24px -12px rgb(var(--rgb-shadow) / 0.45);
   transition: transform 0.25s ease;
 }
 .brand-home:hover {
@@ -720,8 +720,8 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  border: 1px solid rgb(242 242 242 / 0.55);
-  background: #000091;
+  border: 1px solid rgb(var(--rgb-ink) / 0.55);
+  background: rgb(var(--rgb-cream));
   color: var(--ink);
 }
 .view-menu button {
@@ -735,7 +735,7 @@
 }
 .view-menu button:hover,
 .view-menu button:focus-visible {
-  background: rgb(242 242 242 / 0.1);
+  background: rgb(var(--rgb-ink) / 0.1);
 }
 .view-menu button[aria-current='page'] {
   border-left-color: var(--ink);
@@ -763,5 +763,9 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  /* the icon is the corner's leftmost button: hang the menu from the whole corner, or it runs off the left edge */
+  .view-switch {
+    position: static;
   }
 }

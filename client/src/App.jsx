@@ -5,12 +5,13 @@ import SiteNav from './components/SiteNav.jsx';
 import CommandPalette, { OPEN_INTRO_EVENT } from './components/CommandPalette.jsx';
 import Shortcuts from './components/Shortcuts.jsx';
 import SitePet from './components/pet/SitePet.jsx';
-import Footer from './components/Footer.jsx';
+import Footer from './components/footer/FooterKerb.jsx';
 import { CASE_STUDIES } from './data/caseStudies.js';
 import { profile } from './data/profile.js';
 import { registerPreload, useLocation } from './lib/router.jsx';
 import { OPEN_RESUME_EVENT } from './lib/resume.js';
 import Hero from './sections/Hero.jsx';
+import TapeBreak from './components/TapeBreak.jsx';
 
 // Everything beyond the hero loads on demand (own chunks).
 import IntroLoader from './components/IntroLoader.jsx'; // static: it must cover the page on first paint
@@ -54,6 +55,7 @@ function Home() {
   return (
     <>
       <Hero />
+      <TapeBreak />
       <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
         <HomeRest />
       </Suspense>
@@ -167,14 +169,14 @@ export default function App() {
         toastOptions={{
           duration: 4500,
           style: {
-            background: 'rgba(0, 0, 145, 0.92)',
-            color: '#F2F2F2',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            background: 'rgb(var(--rgb-cream)/0.92)',
+            color: 'rgb(var(--rgb-ink))',
+            border: '1px solid rgb(var(--rgb-ink)/0.15)',
             backdropFilter: 'blur(12px)',
             fontFamily: 'Montserrat, sans-serif',
             fontSize: '15px',
           },
-          success: { iconTheme: { primary: '#F2F2F2', secondary: '#000091' } },
+          success: { iconTheme: { primary: 'rgb(var(--rgb-ink))', secondary: 'rgb(var(--rgb-cream))' } },
         }}
       />
     </MotionConfig>

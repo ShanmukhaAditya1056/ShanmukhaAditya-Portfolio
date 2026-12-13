@@ -1,21 +1,21 @@
-/* Résumé viewer: blueprint overlay, crumpled-paper opening, paper sheet. Hermes palette only. */
+/* Résumé viewer: blueprint overlay, crumpled-paper opening, paper sheet. Avatar palette only. */
 .rs {
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   position: fixed;
   inset: 0;
   z-index: 9000; /* over the site chrome and menu, under the intro */
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
   font-family: var(--font-sans);
 }
 .rs__backdrop {
   position: absolute;
   inset: 0;
-  background-color: #000091;
+  background-color: rgb(var(--rgb-cream));
   background-image:
-    linear-gradient(rgb(242 242 242 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.07) 1px, transparent 1px),
-    linear-gradient(rgb(242 242 242 / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(242 242 242 / 0.03) 1px, transparent 1px);
+    linear-gradient(rgb(var(--rgb-ink) / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(var(--rgb-ink) / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ink) / 0.03) 1px, transparent 1px);
   background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
 }
 
@@ -31,8 +31,8 @@
   gap: 16px;
   height: 60px;
   padding: 0 20px;
-  border-bottom: 1px solid rgb(242 242 242 / 0.25);
-  background: #000091;
+  border-bottom: 1px solid rgb(var(--rgb-ink) / 0.25);
+  background: rgb(var(--rgb-cream));
   opacity: 0;
 }
 .rs__title {
@@ -56,11 +56,11 @@
   gap: 7px;
   height: 36px;
   padding: 0 13px;
-  border: 1px solid rgb(242 242 242 / 0.5);
+  border: 1px solid rgb(var(--rgb-ink) / 0.5);
   font: 500 11px var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
   transition:
     background-color 0.25s,
     color 0.25s,
@@ -70,9 +70,9 @@
   border-left: 0;
 }
 .rs__view button[aria-pressed='true'] {
-  background: #F2F2F2;
-  color: #000091;
-  border-color: #F2F2F2;
+  background: rgb(var(--rgb-ink));
+  color: rgb(var(--rgb-cream));
+  border-color: rgb(var(--rgb-ink));
 }
 .rs__acts {
   display: flex;
@@ -85,12 +85,12 @@
 .rs__view button:hover,
 .rs__act:hover,
 .rs__act:focus-visible {
-  border-color: #F2F2F2;
+  border-color: rgb(var(--rgb-ink));
 }
 .rs__close {
-  background: #F2F2F2;
-  color: #000091;
-  border-color: #F2F2F2;
+  background: rgb(var(--rgb-ink));
+  color: rgb(var(--rgb-cream));
+  border-color: rgb(var(--rgb-ink));
 }
 
 /* ---------- body ---------- */
@@ -134,48 +134,54 @@
 }
 .rs__chip {
   padding: 6px 10px;
-  border: 1px dashed rgb(242 242 242 / 0.55);
+  border: 1px dashed rgb(var(--rgb-ink) / 0.55);
   font: 500 11px var(--mono);
   letter-spacing: 0.06em;
-  color: #F2F2F2;
+  color: rgb(var(--rgb-ink));
   transition:
     background-color 0.2s,
     color 0.2s,
     border-color 0.2s;
 }
 .rs__chip:hover {
-  border-color: #F2F2F2;
+  border-color: rgb(var(--rgb-ink));
 }
 .rs__chip[aria-pressed='true'] {
-  background: #F2F2F2;
-  color: #000091;
-  border: 1px solid #F2F2F2;
+  background: rgb(var(--rgb-ink));
+  color: rgb(var(--rgb-cream));
+  border: 1px solid rgb(var(--rgb-ink));
 }
 
-/* ---------- the sheet (paper) ---------- */
+/* ---------- the sheet (paper) ----------
+   The résumé always reads as paper, in day and night: inside the sheet (and the crumpled-paper canvas, which
+   reads the same variables) the palette roles are pinned to paper white, ink text and red accents. */
+.rs__sheet,
+.rs__crumple {
+  --rgb-ink: 255 250 236;
+  --rgb-cream: 30 23 18;
+  --rgb-ground: 158 42 32;
+  --rgb-ground-2: 214 202 170;
+  --rgb-shadow: 30 23 18;
+}
 .rs__sheet {
   position: relative;
   max-width: 860px;
   margin: 0 auto;
   padding: 56px 60px 64px;
-  border: 1px solid #0000C2;
-  background-color: #F2F2F2;
+  border: 1px solid rgb(var(--rgb-ground-2));
+  background-color: rgb(var(--rgb-ink));
   background-image:
-    linear-gradient(rgb(0 0 242 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(0 0 242 / 0.045) 1px, transparent 1px);
+    linear-gradient(rgb(var(--rgb-ground) / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--rgb-ground) / 0.045) 1px, transparent 1px);
   background-size: 24px 24px;
-  color: #000091;
-  box-shadow: 0 30px 70px rgb(0 0 145 / 0.6);
-}
-/* In paper mode the whole page is colour-swapped; swap the sheet back so the résumé always reads as paper. */
-html.paper .rs__sheet {
-  filter: url(#paper);
+  color: rgb(var(--rgb-cream));
+  box-shadow: 0 30px 70px rgb(var(--rgb-shadow) / 0.3);
 }
 .rs__tick {
   position: absolute;
   width: 20px;
   height: 20px;
-  border: 0 solid #0000F2;
+  border: 0 solid rgb(var(--rgb-ground));
 }
 .rs__tick--tl {
   top: 14px;
@@ -195,7 +201,7 @@ html.paper .rs__sheet {
   line-height: 1;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: #0000F2;
+  color: rgb(var(--rgb-ground));
 }
 .rs__contact {
   display: flex;
@@ -205,7 +211,7 @@ html.paper .rs__sheet {
   font: 500 12.5px var(--mono);
 }
 .rs__contact a {
-  color: #0000F2;
+  color: rgb(var(--rgb-ground));
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
@@ -219,11 +225,11 @@ html.paper .rs__sheet {
   align-items: baseline;
   margin-bottom: 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgb(0 0 242 / 0.35);
+  border-bottom: 1px solid rgb(var(--rgb-ground) / 0.35);
   font: 600 12px var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #0000F2;
+  color: rgb(var(--rgb-ground));
 }
 .rs__sec h3 span {
   opacity: 0.55;
@@ -246,7 +252,7 @@ html.paper .rs__sheet {
   font: 600 11px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #0000F2;
+  color: rgb(var(--rgb-ground));
 }
 .rs__skills dd {
   display: flex;
@@ -255,7 +261,7 @@ html.paper .rs__sheet {
 }
 .rs__skill {
   padding: 2px 8px;
-  border: 1px solid rgb(0 0 242 / 0.25);
+  border: 1px solid rgb(var(--rgb-ground) / 0.25);
   font-size: 14px;
 }
 .rs__entry + .rs__entry {
@@ -300,7 +306,7 @@ html.paper .rs__sheet {
   left: 6px;
   width: 7px;
   height: 7px;
-  border: 1.5px solid #0000F2;
+  border: 1.5px solid rgb(var(--rgb-ground));
 }
 
 /* skill trace: lines that evidence the chosen skill light up, the rest fade */
@@ -317,16 +323,16 @@ html.paper .rs__sheet {
   opacity: 0.25;
 }
 .rs__sheet li.is-hit {
-  background: rgb(0 0 242 / 0.09);
-  box-shadow: inset 3px 0 0 #0000F2;
+  background: rgb(var(--rgb-ground) / 0.09);
+  box-shadow: inset 3px 0 0 rgb(var(--rgb-ground));
 }
 .rs__sheet li.is-hit::before {
-  background: #0000F2;
+  background: rgb(var(--rgb-ground));
 }
 .rs__skill.is-hit {
-  background: #0000F2;
-  border-color: #0000F2;
-  color: #F2F2F2;
+  background: rgb(var(--rgb-ground));
+  border-color: rgb(var(--rgb-ground));
+  color: rgb(var(--rgb-ink));
 }
 
 /* the crumpled paper (lib/crumple.js), drawn over everything while it opens and closes */
@@ -337,9 +343,6 @@ html.paper .rs__sheet {
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-html.paper .rs__crumple {
-  filter: url(#paper);
 }
 
 @media (max-width: 700px) {
@@ -419,7 +422,7 @@ html.paper .rs__crumple {
     background: none;
     box-shadow: none;
     color: inherit;
-    border-color: rgb(0 0 242 / 0.25);
+    border-color: rgb(var(--rgb-ground) / 0.25);
   }
   .rs__sheet li.is-hit::before {
     background: none;

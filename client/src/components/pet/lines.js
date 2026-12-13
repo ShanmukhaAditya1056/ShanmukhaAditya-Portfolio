@@ -42,7 +42,7 @@ export const ASK = {
 export const TIPS = [
   'Press L for every keyboard shortcut.',
   'G then P jumps straight to the projects.',
-  'P flips the whole site to paper.',
+  'P flips the whole site to night.',
   'R opens the résumé from anywhere.',
   `${MOD_KEY} K opens the command palette.`,
   'Hold Shift and drag to measure anything on the page.',
@@ -77,21 +77,21 @@ export const BEST_PROJECT = '/projects/mulegraph-ai';
 /** Guided tour, one stop per home section (targets live in pet/tour.js). */
 export const TOUR = {
   home: `Start here: the title sheet. ${FIRST}'s name, role and the quickest links.`,
-  about: 'The About sheet. Flip the ID card for the details.',
-  skills: 'Skills, drawn as parts on a board. Click any chip to zoom in.',
-  experience: 'The timeline. Turn the dial to move through the years.',
-  projects: 'The projects. Every card opens a full architecture view.',
-  contact: `Last stop: the request form. Sign it and it goes straight to ${FIRST}.`,
+  about: 'His desk. Pick anything up, and check the phone.',
+  skills: 'His workshop wall. Every tag comes off: pull one, or pick a project from the shelf.',
+  experience: 'His career, printed as a receipt. Try the keys on the printer.',
+  projects: 'His projects, filed as records. Pull one out and put it on the turntable.',
+  contact: `Last stop: his typewriter. Type a note and press return; it goes straight to ${FIRST}.`,
 };
 export const TOUR_END = "That's the full set! Click me any time for the menu.";
 
 /** First time someone scrolls into a section (once per visit, never during the tour). */
 export const SECTION_LINES = {
-  about: 'Psst: the ID card flips. Try it.',
-  skills: 'Click a chip and the board zooms in.',
-  experience: 'Turn the dial to travel through the timeline.',
-  projects: 'Every card has an architecture view. Worth a look.',
-  contact: "Sign the request and I'll make sure it's filed.",
+  about: 'Psst: his phone has an unread message.',
+  skills: 'Pick a project on the shelf and watch its tags light up.',
+  experience: 'Press a key on the printer for a fresh receipt.',
+  projects: 'Every record has an architecture view. Worth a look.',
+  contact: "Flick the lever on the typewriter for a new line. Ding!",
 };
 /** First visit to other pages. */
 export const PAGE_LINES = {
@@ -104,5 +104,5 @@ export const HOVER_LINES = [
   ['a[href*="github.com"]', "That's where the code lives."],
   ['a[href*="linkedin.com"]', 'Say hello on LinkedIn.'],
   ['a[href^="mailto:"]', 'Email works too.'],
-  ['.pj__sheet.is-on', 'Ooh, good pick.'],
+  ['.cr__disc', 'Go on, give it a scratch.'],
 ];

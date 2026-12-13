@@ -1,0 +1,38 @@
+/* Footer shell: plain yellow ground, fixed-colour objects, as in the sections. */
+.fs {
+  --ink: rgb(var(--rgb-ink));
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --dark: #1e1712;
+  --cream: #fff4cf;
+  --paper: #fffaf0;
+  --yellow: #ffe27a;
+  --coral: #f08a6e;
+  --gold: #f7d55f;
+  position: relative;
+  z-index: 20;
+  color: var(--ink);
+  background: rgb(var(--rgb-ground));
+}
+.fs__wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(56px, 8vh, 96px) clamp(20px, 5vw, 80px) clamp(24px, 4vh, 40px);
+}
+.fs :is(a, button):focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 3px;
+}
+/* the signature PNG, inked dark for the paper objects it sits on */
+.fs__sig {
+  display: block;
+  width: min(340px, 100%);
+  height: auto;
+  filter: brightness(0);
+  opacity: 0.88;
+}
+/* keyboard shortcuts only make sense with a keyboard: hidden on touch-only devices */
+@media (hover: none) and (pointer: coarse) {
+  .fs__kbd {
+    display: none !important;
+  }
+}

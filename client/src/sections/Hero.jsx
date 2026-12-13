@@ -1,487 +1,278 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Send, FileText } from 'lucide-react';
 import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
-import { profile, skillGroups } from '../data/profile.js';
+import { profile } from '../data/profile.js';
 import { onResumeLinkClick } from '../lib/resume.js';
+import { HERO_CUT, HERO_GAZE, HERO_HELLO, HERO_IRISES, HERO_LANDED_EVENT, HERO_REST, HERO_VIEW, HERO_WHITES } from '../lib/heroFigure.js';
 import './Hero.css';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const FIRST = 'SHANMUKHA';
-const ROLES = profile.roles;
-const TICKER = skillGroups.flatMap((g) => g.skills);
-
-/** Spec callouts around the portrait. `at` = anchor in the figure's 100×124 drawing space, `chip` = label box in % of the figure. */
-const CALLOUTS = [
-  { k: 'FRONTEND', v: 'React · Tailwind · JS', path: 'M55 8 L66 4 H76', chip: { left: '76%', top: '1%' } },
-  { k: 'SECURITY', v: 'JWT · RBAC · Wireshark', path: 'M61 45 L71 30 H79', chip: { left: '79%', top: '21%' } },
-  { k: 'BACKEND', v: 'Node · Express · REST', path: 'M68 62 L73 57 H79', chip: { left: '79%', top: '43%' } },
-  { k: 'DATA', v: 'MongoDB · SQL', path: 'M33 92 L24 70 H18', chip: { right: '82%', top: '53%' } },
+/** Stack stickers around the hero card (desktop); a wrapped row under it on phones. */
+const STICKERS = [
+  { k: 'Frontend', v: 'React · Tailwind · JS' },
+  { k: 'Backend', v: 'Node · Express · REST' },
+  { k: 'Security', v: 'JWT · RBAC · Wireshark' },
+  { k: 'Data', v: 'MongoDB · SQL' },
 ];
 
-const TERMINAL = [
-  '$ whoami',
-  `> ${profile.name.toLowerCase().replace(' ', '-')} · full-stack developer`,
-  '$ ls ./stack',
-  '> react  node  express  mongodb  tailwind  linux',
-  '$ sudo nmap -sV portfolio.local',
-  '> 443/tcp  open  https  (secure · fast · accessible)',
-  '$ cat mission.txt',
-  '> fast, secure, beautiful web experiences.',
-];
-
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>#$%&*+=';
-
-/** Decode effect (Magic UI "hyper text" style): random glyphs settle into `text` left to right. */
-function decode(el, text, duration = 0.7) {
-  const o = { p: 0 };
-  return gsap.to(o, {
-    p: 1,
-    duration,
-    ease: 'none',
-    onUpdate: () => {
-      const n = Math.floor(o.p * text.length);
-      el.textContent = [...text].map((ch, i) => (i < n || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
-    },
-    onComplete: () => {
-      el.textContent = text;
-    },
-  });
-}
-
-/** Types the terminal script line by line, keeps the last 5 lines, then loops. Returns a cancel function. */
-function runTerminal(el) {
-  let timer;
-  let lines = [];
-  let li = 0;
-  let ci = 0;
-  const render = (partial) => {
-    const all = [...lines, partial].filter((l) => l != null).slice(-5);
-    el.replaceChildren(
-      ...all.map((l) => {
-        const row = document.createElement('div');
-        row.className = l.startsWith('$') ? 'bp__cmd' : 'bp__out';
-        row.textContent = l;
-        return row;
-      })
-    );
-  };
-  const tick = () => {
-    if (li >= TERMINAL.length) {
-      timer = setTimeout(() => {
-        lines = [];
-        li = 0;
-        tick();
-      }, 3200);
-      return;
-    }
-    const line = TERMINAL[li];
-    if (line.startsWith('>')) {
-      lines.push(line); // output appears at once
-      render(null);
-      li++;
-      timer = setTimeout(tick, 650);
-      return;
-    }
-    ci++;
-    render(line.slice(0, ci));
-    if (ci >= line.length) {
-      lines.push(line);
-      li++;
-      ci = 0;
-      timer = setTimeout(tick, 320);
-    } else timer = setTimeout(tick, 45 + Math.random() * 50);
-  };
-  tick();
-  return () => clearTimeout(timer);
-}
-
-/** Magnetic wrapper (Motion springs): the button leans toward a mouse cursor. */
-function Magnetic({ children }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const spring = { stiffness: 260, damping: 18, mass: 0.4 };
-  const sx = useSpring(x, spring);
-  const sy = useSpring(y, spring);
-  return (
-    <motion.span
-      className="bp__mag"
-      style={{ x: sx, y: sy }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        const r = e.currentTarget.getBoundingClientRect();
-        x.set((e.clientX - r.left - r.width / 2) * 0.3);
-        y.set((e.clientY - r.top - r.height / 2) * 0.4);
-      }}
-      onPointerLeave={() => {
-        x.set(0);
-        y.set(0);
-      }}
-    >
-      {children}
-    </motion.span>
-  );
-}
+/** A box (video px) inside the card, which shows the video's region HERO_VIEW. */
+const place = (b) => ({
+  left: `${((b.x - HERO_VIEW.x) / HERO_VIEW.w) * 100}%`,
+  top: `${((b.y - HERO_VIEW.y) / HERO_VIEW.h) * 100}%`,
+  width: `${(b.w / HERO_VIEW.w) * 100}%`,
+  height: `${(b.h / HERO_VIEW.h) * 100}%`,
+});
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Blueprint hero. Layers: OGL grid (z0) → portrait figure with drafting overlay (z1) → copy (z2) → crosshair (z3).
- * Entrance (GSAP timeline and counters) waits for the intro curtain to roll away.
- * prefers-reduced-motion: everything is shown in its final state, nothing loops.
+ * Hero: Aditya, waist-up, in a tilted sticker card (from his Intro video, lib/heroFigure.js). He says hi with a
+ * namaskara and a speech bubble; then his eyes follow the cursor, or your finger on touch screens. The stack as
+ * stickers.
+ * Entrance waits for the intro. When the intro's hero is on his way (IntroLoader → intro/actor.js), the card
+ * waits empty (.is-empty) until he lands in it (HERO_LANDED_EVENT); then he says hi. A click says hi again.
+ * prefers-reduced-motion: everything is shown in its final state.
  */
 export default function Hero() {
   const root = useRef(null);
+  const card = useRef(null);
+  const video = useRef(null);
+  const whites = useRef(null);
+  const irises = useRef([]);
+  const greeted = useRef(false);
+  const [greeting, setGreeting] = useState(0); // bumps on every hi, replaying the bubble's pop
+  const [reduced] = useState(reducedMotion);
+
+  // hi: the bubble pops and he does a namaskara (the clip covers the rest still and ends on its first frame)
+  const hi = () => {
+    setGreeting((n) => n + 1);
+    const c = card.current;
+    const v = video.current;
+    if (!c || !v || reducedMotion()) return;
+    v.currentTime = greeted.current ? HERO_HELLO.replayFrom : 0;
+    greeted.current = true;
+    c.classList.add('is-hello');
+    v.play().catch(() => c.classList.remove('is-hello'));
+  };
+  const helloDone = () => card.current?.classList.remove('is-hello');
+  useEffect(() => {
+    window.addEventListener(HERO_LANDED_EVENT, hi);
+    return () => window.removeEventListener(HERO_LANDED_EVENT, hi);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- hi only touches refs and a state setter
+
+  // his eyes follow the cursor; on touch screens they follow your finger (taps, drags and scrolls), drift back to
+  // you when you let go, and glance around now and then while nothing is touched
+  useEffect(() => {
+    const eyes = whites.current;
+    if (!eyes || reduced) return undefined;
+    const moves = irises.current.map((el) => ({
+      x: gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' }),
+      y: gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' }),
+    }));
+    // ux, uy: direction and strength, each -1 … 1
+    const touchy = window.matchMedia('(hover: none)').matches;
+    const reach = touchy ? 1.4 : 1; // a bigger look on touch screens, where the card is small
+    const look = (ux, uy) => {
+      const px = (eyes.offsetWidth / HERO_WHITES.w) * reach; // screen px per video px
+      moves.forEach((m) => (m.x(ux * HERO_GAZE.x * px), m.y(uy * HERO_GAZE.y * px)));
+    };
+    const lookAt = (x, y) => {
+      const r = eyes.getBoundingClientRect();
+      const dx = x - (r.left + r.width / 2);
+      const dy = y - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, d / 260) / d; // full gaze from 260px away
+      look(dx * k, dy * k);
+    };
+
+    // touch screens: idle glances, and back to you after a touch
+    const GLANCES = [
+      [0, 0],
+      [-1, 0],
+      [1, 0],
+      [-0.7, -0.7],
+      [0.7, -0.7],
+      [0, 1],
+      [0, 0],
+    ];
+    let idle = 0;
+    const glance = () => {
+      if (!document.hidden) look(...GLANCES[Math.floor(Math.random() * GLANCES.length)]);
+      idle = setTimeout(glance, 1400 + Math.random() * 1600);
+    };
+    const rest = (delay) => {
+      clearTimeout(idle);
+      idle = setTimeout(() => {
+        look(0, 0);
+        idle = setTimeout(glance, 2200);
+      }, delay);
+    };
+    if (touchy) rest(2500);
+
+    const onPointer = (e) => e.pointerType !== 'touch' && lookAt(e.clientX, e.clientY);
+    const onTouch = (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      lookAt(t.clientX, t.clientY);
+      rest(1200);
+    };
+    const onLeave = () => look(0, 0);
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerdown', onPointer, { passive: true });
+    window.addEventListener('touchstart', onTouch, { passive: true });
+    window.addEventListener('touchmove', onTouch, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('touchstart', onTouch);
+      window.removeEventListener('touchmove', onTouch);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+      clearTimeout(idle);
+      gsap.killTweensOf(irises.current);
+    };
+  }, [reduced]);
 
   useLayoutEffect(() => {
     const el = root.current;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const q = gsap.utils.selector(el);
-    const cleanups = [];
-
-    // The WebGL grid (and its OGL library) loads in its own chunk so it never delays first paint; the CSS grid
-    // shows until it's ready. If the entrance already played, it draws itself in on arrival.
-    let grid = null;
-    let gone = false;
-    let revealOnLoad = false;
-    import('../lib/blueprintGrid.js').then(({ createBlueprintGrid }) => {
-      if (gone) return;
-      grid = createBlueprintGrid(el, { reducedMotion: reduced });
-      if (!grid) return;
-      el.classList.add('has-gl');
-      if (revealOnLoad) gsap.to(grid.uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
-    });
-
-    // Live local time in the title block
-    const clock = q('[data-clock]')[0];
-    const setTime = () => {
-      if (clock) clock.textContent = new Date().toLocaleTimeString('en-GB');
-    };
-    setTime();
-    const clockId = setInterval(setTime, 1000);
-    cleanups.push(() => clearInterval(clockId));
-
-    // Real figure size → dimension labels
-    const fig = q('.bp__figure')[0];
-    const dims = () => ({ w: Math.round(fig.offsetWidth), h: Math.round(fig.offsetHeight) });
-    const pad = (n) => String(n).padStart(4, '0');
-
-    if (reduced) {
-      const { w, h } = dims();
-      q('[data-dim="w"]')[0].textContent = `W ${pad(w)} PX`;
-      q('[data-dim="h"]')[0].textContent = `H ${pad(h)} PX`;
-      q('.bp__term-body')[0].replaceChildren(
-        ...TERMINAL.slice(-4).map((l) => Object.assign(document.createElement('div'), { className: l.startsWith('$') ? 'bp__cmd' : 'bp__out', textContent: l }))
-      );
-      return () => {
-        gone = true;
-        cleanups.forEach((f) => f());
-        grid?.destroy();
-      };
-    }
 
     let started = false;
+    let landing = false; // the intro's hero jumps in and says hi himself
+    let empty = 0;
     const ctx = gsap.context(() => {
-      // Hidden until the entrance plays (set before first paint by useLayoutEffect)
-      gsap.set(q('.bp__char'), { yPercent: 110 });
-      gsap.set(q('.bp__outline text'), { strokeDashoffset: 1000, fillOpacity: 0 });
-      gsap.set(q('.bp__tag, .bp__roles, .bp__term, .bp__ctas, .bp__chips-m, .bp__titleblock, .bp__scroll, .bp__ticker, .bp__status, .bp__dim-label'), { autoAlpha: 0 });
-      gsap.set(q('.bp__scan'), { clipPath: 'inset(0% 0% 100% 0%)' });
-      gsap.set(q('.bp__ln'), { strokeDashoffset: 1 });
-      gsap.set(q('.bp__chip'), { autoAlpha: 0, scale: 0.85, transformOrigin: '0% 50%' });
-      gsap.set(q('.bp__reticle'), { autoAlpha: 0, scale: 1.6, transformOrigin: '50% 50%' });
+      // hidden until the entrance plays (set before first paint by useLayoutEffect)
+      gsap.set(q('.hr__line > span'), { yPercent: 110 });
+      gsap.set(q('.hr__squiggle path'), { strokeDashoffset: 1 });
+      gsap.set(q('.hr__tagline, .hr__intro, .hr__ctas'), { autoAlpha: 0, y: 16 });
+      gsap.set(q('.hr__card'), { autoAlpha: 0, scale: 0.86, rotation: -6 }); // on top of the CSS tilt (rotate)
+      gsap.set(q('.hr__sticker, .hr__hint'), { autoAlpha: 0, scale: 0.6 });
     }, el);
 
     const play = () => {
       if (started) return;
       started = true;
       ctx.add(() => {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        if (grid) tl.to(grid.uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' }, 0);
-        else revealOnLoad = true;
-        tl.set(q('.bp__tag'), { autoAlpha: 1 }, 0.1)
-          .add(decode(q('.bp__tag')[0], q('.bp__tag')[0].dataset.text, 0.9), 0.1)
-          .to(q('.bp__char'), { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.045 }, 0.2)
-          .to(q('.bp__outline text'), { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut' }, 0.45)
-          .to(q('.bp__outline text'), { fillOpacity: 0.12, duration: 0.6 }, 1.9)
-          // security scan reveals the portrait, the laser rides the edge
-          .to(q('.bp__scan'), { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'power2.inOut' }, 0.5)
-          .fromTo(q('.bp__laser'), { top: '0%', autoAlpha: 1 }, { top: '100%', duration: 1.5, ease: 'power2.inOut' }, 0.5)
-          .to(q('.bp__laser'), { autoAlpha: 0, duration: 0.3 }, 2)
-          .to(q('.bp__ln'), { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.08 }, 0.9)
-          .to(q('.bp__reticle'), { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'back.out(1.6)' }, 1.3)
-          .set(q('.bp__dim-label'), { autoAlpha: 1 }, 1.3)
-          .call(() => {
-            const { w, h } = dims();
-            const n = { w: 0, h: 0 };
-            // counters for the dimension labels
-            gsap.to(n, {
-              w,
-              h,
-              duration: 1.4,
-              ease: 'expo.out',
-              onUpdate: () => {
-                q('[data-dim="w"]')[0].textContent = `W ${pad(Math.round(n.w))} PX`;
-                q('[data-dim="h"]')[0].textContent = `H ${pad(Math.round(n.h))} PX`;
-              },
-            });
-          }, null, 1.3)
-          .to(q('.bp__chip'), { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.16 }, 1.7)
-          .to(q('.bp__roles, .bp__term'), { autoAlpha: 1, duration: 0.7, stagger: 0.12 }, 1.0)
-          .fromTo(q('.bp__ctas, .bp__chips-m'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 1.25)
-          .to(q('.bp__titleblock, .bp__scroll, .bp__ticker'), { autoAlpha: 1, duration: 0.8, stagger: 0.1 }, 1.6)
-          .set(q('.bp__status'), { autoAlpha: 1 }, 2)
-          .add(decode(q('.bp__status-v')[0], 'IDENTITY VERIFIED', 0.8), 2)
-          .call(() => cleanups.push(runTerminal(q('.bp__term-body')[0])), null, 1.2);
-
-        // Pulsing anchor pins
-        gsap.fromTo(
-          q('.bp__pin-ring'),
-          { scale: 1, opacity: 0.9 },
-          { scale: 2.6, opacity: 0, duration: 1.8, ease: 'power1.out', transformOrigin: '50% 50%', stagger: { each: 0.26, repeat: -1 } }
-        );
-
-        // Roles: decode to the next one every few seconds
-        const roleEl = q('.bp__role')[0];
-        let ri = 0;
-        const roleId = setInterval(() => {
-          ri = (ri + 1) % ROLES.length;
-          decode(roleEl, ROLES[ri], 0.6);
-        }, 2800);
-        cleanups.push(() => clearInterval(roleId));
-
-        // Periodic re-scan of the portrait
-        gsap.timeline({ repeat: -1, repeatDelay: 6, delay: 5 })
-          .fromTo(q('.bp__laser'), { top: '0%', autoAlpha: 0 }, { top: '100%', autoAlpha: 1, duration: 1.6, ease: 'sine.inOut' })
-          .to(q('.bp__laser'), { autoAlpha: 0, duration: 0.3 });
-
-        // Scroll: layers drift apart as the hero leaves
-        gsap.to(q('.bp__figure'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
-        gsap.to(q('.bp__copy'), { yPercent: -10, autoAlpha: 0.15, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
+        gsap
+          .timeline({ defaults: { ease: 'power3.out' } })
+          .to(q('.hr__line > span'), { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }, 0.1)
+          .to(q('.hr__squiggle path'), { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 0.6)
+          .to(q('.hr__tagline, .hr__intro, .hr__ctas'), { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 0.5)
+          .to(q('.hr__card'), { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(1.6)' }, landing ? 0.2 : 0.7)
+          .call(() => landing || hi(), null, 0.85)
+          .to(q('.hr__sticker'), { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2.2)', stagger: 0.12 }, 1.6)
+          .to(q('.hr__hint'), { autoAlpha: 1, scale: 1, duration: 0.4 }, 2.4)
+          .set(q('.hr__sticker, .hr__hint, .hr__card'), { clearProps: 'transform,opacity,visibility' }, 2.9);
       });
     };
 
-    // The intro dispatches its event from inside its own GSAP context; start on the next frame so the
-    // hero's tweens are not recorded into (and reverted with) the intro's context when it unmounts.
+    // The intro dispatches its event from inside its own GSAP context; start on the next frame so these tweens
+    // aren't recorded into (and reverted with) the intro's context when it unmounts.
     let frame = 0;
-    const onDone = () => (frame = requestAnimationFrame(play));
+    const onDone = (e) => {
+      landing = !!e.detail?.heroLanding;
+      if (landing) empty = setTimeout(() => card.current?.classList.remove('is-empty'), 6000); // never leave the box empty
+      frame = requestAnimationFrame(play);
+    };
     if (document.querySelector('.intro')) window.addEventListener(INTRO_DONE_EVENT, onDone, { once: true });
     else play();
-    // Safety net: never leave the hero hidden if the event is missed
-    const fallback = setTimeout(play, 9000);
-
-    // Mouse parallax + crosshair (fine pointers only)
-    if (finePointer) {
-      const fx = gsap.quickTo(q('.bp__figure-in'), 'x', { duration: 0.8, ease: 'power3' });
-      const fy = gsap.quickTo(q('.bp__figure-in'), 'y', { duration: 0.8, ease: 'power3' });
-      const cx = gsap.quickTo(q('.bp__copy-in'), 'x', { duration: 1, ease: 'power3' });
-      const xh = gsap.quickSetter(q('.bp__xh'), 'y', 'px');
-      const yh = gsap.quickSetter(q('.bp__yh'), 'x', 'px');
-      const cxs = gsap.quickSetter(q('.bp__coord'), 'x', 'px');
-      const cys = gsap.quickSetter(q('.bp__coord'), 'y', 'px');
-      const coord = q('.bp__coord')[0];
-      const onMove = (e) => {
-        const r = el.getBoundingClientRect();
-        const x = e.clientX - r.left;
-        const y = e.clientY - r.top;
-        const nx = x / r.width - 0.5;
-        const ny = y / r.height - 0.5;
-        fx(nx * -18);
-        fy(ny * -10);
-        cx(nx * 8);
-        xh(y);
-        yh(x);
-        cxs(x + 14);
-        cys(y + 14);
-        coord.textContent = `X ${pad(Math.round(x))}  Y ${pad(Math.round(y))}`;
-        el.classList.add('is-pointing');
-      };
-      const onLeave = () => el.classList.remove('is-pointing');
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerleave', onLeave);
-      cleanups.push(() => {
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerleave', onLeave);
-      });
-    }
+    const fallback = setTimeout(play, 9000); // never leave the hero hidden if the event is missed
 
     return () => {
       window.removeEventListener(INTRO_DONE_EVENT, onDone);
       cancelAnimationFrame(frame);
       clearTimeout(fallback);
-      gone = true;
-      cleanups.forEach((f) => f());
+      clearTimeout(empty);
       ctx.revert();
-      grid?.destroy();
     };
   }, []);
 
-  const tag = '// PORTFOLIO — v2026 · DRAWING NO. SA-01';
-
   return (
-    <section id="home" aria-label="Home" className="bp" ref={root}>
-      <div className="bp__inner">
-        <div className="bp__copy">
-          <div className="bp__copy-in">
-            <p className="bp__tag" data-text={tag}>
-              {tag}
-            </p>
-            <h1 tabIndex={-1} className="bp__name">
-              <span className="bp__line" aria-hidden="true">
-                {[...FIRST].map((ch, i) => (
-                  <span key={i} className="bp__char">
-                    {ch}
-                  </span>
-                ))}
+    <section id="home" aria-label="Home" className="hr" ref={root}>
+      <div className="hr__inner">
+        <div className="hr__copy">
+          <h1 tabIndex={-1} className="hr__name">
+            <span className="hr__line">
+              <span>Shanmukha</span>
+            </span>{' '}
+            <span className="hr__line">
+              <span className="hr__last">
+                Aditya
+                <svg className="hr__squiggle" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="1" d="M3 10 Q 20 2 37 10 T 71 10 T 105 10 T 139 10 T 173 10 T 197 8" />
+                </svg>
               </span>
-              <svg className="bp__outline" viewBox="0 0 476 96" aria-hidden="true">
-                <text x="3" y="84" textLength="468" lengthAdjust="spacingAndGlyphs">
-                  ADITYA
-                </text>
-              </svg>
-              <span className="sr-only">{profile.name}</span>
-            </h1>
-            <p className="bp__roles">
-              <span className="bp__roles-k">ROLE //</span> <span className="bp__role">{ROLES[0]}</span>
-            </p>
-            <p className="sr-only">{profile.intro}</p>
-
-            <div className="bp__term" aria-label="Terminal">
-              <div className="bp__term-bar" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <span>zsh — aditya@portfolio</span>
-              </div>
-              <div className="bp__term-body" aria-live="off" />
-              <span className="bp__cur" aria-hidden="true" />
-            </div>
-
-            <div className="bp__ctas">
-              <Magnetic>
-                <a href="#projects" className="bp__btn bp__btn--solid">
-                  View projects <ArrowRight aria-hidden="true" />
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a href="#contact" className="bp__btn bp__btn--ghost">
-                  Contact <Send aria-hidden="true" />
-                </a>
-              </Magnetic>
-              <a href={profile.resume} className="bp__link" onClick={onResumeLinkClick}>
-                <FileText aria-hidden="true" /> View résumé
-              </a>
-            </div>
+            </span>
+          </h1>
+          <p className="hr__tagline">Full-stack developer who likes things fast, secure and good-looking.</p>
+          <p className="hr__intro">{profile.intro}</p>
+          <div className="hr__ctas">
+            <a href="#projects" className="hr__btn hr__btn--red">
+              View projects <ArrowRight aria-hidden="true" />
+            </a>
+            <a href="#contact" className="hr__btn">
+              Say hello <Send aria-hidden="true" />
+            </a>
+            <a href={profile.resume} className="hr__link" onClick={onResumeLinkClick}>
+              <FileText aria-hidden="true" /> Résumé
+            </a>
           </div>
         </div>
 
-        <figure className="bp__figure">
-          <div className="bp__figure-in">
-            <div className="bp__scan">
-              <img
-                src={profile.portrait}
-                srcSet="/portrait-640.webp 640w, /portrait.webp 1127w"
-                sizes="(max-width: 899px) min(74vw, 340px), min(68vh, 727px)"
-                alt={`Portrait of ${profile.name}`}
-                width="1127"
-                height="1396"
-                fetchpriority="high"
-              />
-            </div>
-            <div className="bp__laser" aria-hidden="true" />
-
-            <svg className="bp__draft" viewBox="0 0 100 124" aria-hidden="true">
-              {/* dimension lines */}
-              <path className="bp__ln" pathLength="1" d="M0 -5 H100 M0 -7.5 V-2.5 M100 -7.5 V-2.5" />
-              <path className="bp__ln" pathLength="1" d="M105 4 V124 M102.5 4 H107.5" />
-              {/* reticle on the face */}
-              <g className="bp__reticle">
-                <circle className="bp__ret-ring" cx="40" cy="40" r="15" />
-                <circle className="bp__ret-ticks" cx="40" cy="40" r="18.5" />
-                <path className="bp__ret-cross" d="M40 20 V30 M40 50 V60 M20 40 H30 M50 40 H60" />
-              </g>
-              {/* callout leaders */}
-              {CALLOUTS.map((c) => (
-                <path key={c.k} className="bp__ln bp__leader" pathLength="1" d={c.path} />
+        <div className="hr__stage">
+          <button ref={card} type="button" className={`hr__card${reduced ? '' : ' is-hello'}`} onClick={hi} aria-label="Say hi to Aditya">
+            <span className="hr__media">
+              <img ref={whites} className="hr__eye" src={HERO_WHITES.src} alt="" style={place(HERO_WHITES)} draggable="false" />
+              {HERO_IRISES.map((iris, i) => (
+                <img
+                  key={iris.src}
+                  ref={(el) => {
+                    irises.current[i] = el;
+                  }}
+                  className="hr__eye"
+                  src={iris.src}
+                  alt=""
+                  style={place(iris)}
+                  draggable="false"
+                />
               ))}
-              {CALLOUTS.map((c) => {
-                const [, x, y] = c.path.match(/^M([\d.]+) ([\d.]+)/);
-                return (
-                  <g key={c.k} className="bp__pin">
-                    <circle className="bp__pin-ring" cx={x} cy={y} r="1.4" />
-                    <circle className="bp__pin-dot" cx={x} cy={y} r="0.9" />
-                  </g>
-                );
-              })}
+              <img className="hr__rest" src={HERO_REST} alt="" fetchpriority="high" draggable="false" />
+              <video
+                ref={video}
+                className="hr__hello"
+                src={HERO_HELLO.src}
+                poster={HERO_HELLO.poster}
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                tabIndex={-1}
+                onEnded={helloDone}
+              />
+            </span>
+            {/* where the intro's hero lands (intro/actor.js measures it): his whole cut-out, legs below the card */}
+            <span className="hr__figure" style={place(HERO_CUT)} />
+          </button>
+          <p key={greeting} className={`hr__bubble${greeting ? ' is-on' : ''}`} aria-hidden="true">
+            Hi, I'm Aditya!
+            <span>welcome to my portfolio</span>
+          </p>
+          <ul className="hr__stickers" aria-label="Focus areas">
+            {STICKERS.map((s) => (
+              <li key={s.k} className="hr__sticker">
+                <b>{s.k}</b> {s.v}
+              </li>
+            ))}
+          </ul>
+          <p className="hr__hint" aria-hidden="true">
+            <svg viewBox="0 0 26 20">
+              <path d="M24 17 C 14 17 6 12 4 3 M4 3 L1 9 M4 3 L9 7" />
             </svg>
-
-            <span className="bp__dim-label bp__dim-label--w" data-dim="w">
-              W 0000 PX
-            </span>
-            <span className="bp__dim-label bp__dim-label--h" data-dim="h">
-              H 0000 PX
-            </span>
-
-            {CALLOUTS.map((c) => (
-              <span key={c.k} className={`bp__chip ${c.chip.right ? 'bp__chip--l' : ''}`} style={c.chip}>
-                <b>{c.k}</b>
-                {c.v}
-              </span>
-            ))}
-          </div>
-          <figcaption className="bp__status">
-            SCAN // <span className="bp__status-v">IDENTITY VERIFIED</span>
-          </figcaption>
-        </figure>
-
-        <ul className="bp__chips-m" aria-label="Focus areas">
-          {CALLOUTS.map((c) => (
-            <li key={c.k}>
-              <b>{c.k}</b> {c.v}
-            </li>
-          ))}
-        </ul>
+            <span className="hr__hint-fine">click me to say hi</span>
+            <span className="hr__hint-touch">tap me to say hi</span>
+          </p>
+        </div>
       </div>
-
-      <dl className="bp__titleblock" aria-hidden="true">
-        <div>
-          <dt>Project</dt>
-          <dd>Portfolio</dd>
-        </div>
-        <div>
-          <dt>Drawn by</dt>
-          <dd>S. Aditya</dd>
-        </div>
-        <div>
-          <dt>Sheet</dt>
-          <dd>01 / 06</dd>
-        </div>
-        <div>
-          <dt>Local time</dt>
-          <dd data-clock>--:--:--</dd>
-        </div>
-      </dl>
-
-      <a href="#about" className="bp__scroll">
-        <span>Scroll</span>
-        <i aria-hidden="true" />
-      </a>
-
-      <div className="bp__ticker" aria-hidden="true">
-        {[0, 1].map((n) => (
-          <div key={n} className="bp__ticker-track">
-            {TICKER.map((s) => (
-              <span key={s}>{s}</span>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <div className="bp__xh" aria-hidden="true" />
-      <div className="bp__yh" aria-hidden="true" />
-      <div className="bp__coord" aria-hidden="true" />
     </section>
   );
 }

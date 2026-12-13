@@ -109,10 +109,3 @@ export const certifications = [
     competencies: ['Embedded Protocols', 'Sensor Telemetry', 'Edge-to-Cloud Security', 'MQTT'],
   },
 ];
-
-/** Filter toggle options shown at the top of the section. */
-export const experienceFilters = [
-  { id: 'all', label: 'All' },
-  { id: 'work', label: 'Engineering & Internships' },
-  { id: 'credentials', label: 'Certifications & Education' },
-];

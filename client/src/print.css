@@ -20,7 +20,7 @@
   .corner,
   .intro,
   [data-rht-toaster],
-  footer.ft {
+  footer.fs {
     display: none !important;
   }
 
@@ -32,16 +32,16 @@
   #contact {
     break-before: page;
   }
-  .ct__panel {
+  .cy__form {
     break-inside: avoid;
   }
   /* the sheet is taller than a screen and these paddings are vh-based: screen-sized gaps instead */
-  .ab__wrap {
+  .cs__wrap {
     padding-top: 64px;
     padding-bottom: 48px;
   }
   /* likewise the hero name, which would grow and wrap */
-  .bp__name {
+  .hr__name {
     font-size: 5.2vw;
   }
 
@@ -50,24 +50,19 @@
     display: none;
   }
 
-  /* the scroll-lit bio prints fully lit */
-  .ab__word {
-    opacity: 1 !important;
+  /* the record crate prints every record's notes as a list instead of the crate and the turntable */
+  .cr__room {
+    display: none;
   }
-
-  /* the project deck deals every card, one under another, instead of a stack showing only the top one */
-  .pj__deck {
-    gap: 28px;
-    overflow: visible;
-    padding-block: 16px;
+  .cr__print {
+    display: grid;
+    gap: 14px;
+    margin: 24px 0 0;
+    padding-left: 20px;
+    font-size: 12pt;
+    line-height: 1.5;
   }
-  .pj__deck .pj__sheet {
-    grid-area: auto;
-    transform: none;
-    translate: none;
-    filter: none !important;
-    animation: none !important;
-    opacity: 1 !important;
+  .cr__print li {
     break-inside: avoid;
   }
 
@@ -78,10 +73,10 @@
     bottom: 0;
     z-index: 50;
     display: flex;
-    border-top: 1px solid #F2F2F2;
-    border-left: 1px solid #F2F2F2;
-    background: #000091;
-    color: #F2F2F2;
+    border-top: 1px solid rgb(var(--rgb-ink));
+    border-left: 1px solid rgb(var(--rgb-ink));
+    background: rgb(var(--rgb-cream));
+    color: rgb(var(--rgb-ink));
     font: 600 10px/1 'JetBrains Mono', ui-monospace, monospace;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -90,6 +85,6 @@
     padding: 7px 12px;
   }
   .print-block > span + span {
-    border-left: 1px solid rgb(242 242 242 / 0.45);
+    border-left: 1px solid rgb(var(--rgb-ink) / 0.45);
   }
 }
