@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, Fingerprint, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import ProjectDialog from '../ProjectDialog.jsx';
 import TransferGraph from './TransferGraph.jsx';
 
@@ -74,9 +74,6 @@ function Details({ account, onSelect }) {
           </span>
         </div>
         <p className="mt-0.5 text-[13px] text-white/70">{account.role}</p>
-        <p className="mt-1 flex items-center gap-1.5 font-mono text-[11.5px] text-ivory/75">
-          <Fingerprint className="size-3.5" aria-hidden="true" /> Device {account.device}
-        </p>
       </div>
 
       <div>

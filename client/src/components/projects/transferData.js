@@ -3,20 +3,20 @@
  * Every account, amount and alert here is invented to illustrate the patterns the product detects.
  */
 export const ACCOUNTS = [
-  { id: 'ACC-1001', role: 'Source account', risk: 'high', x: 84, y: 200, device: 'fp-41ad',
+  { id: 'ACC-1001', role: 'Source account', risk: 'high', x: 84, y: 200,
     alert: 'Structuring: three transfers of ₹47,500–₹49,000 within 3 minutes, each just under a ₹50,000 review threshold, to accounts opened in the same week.' },
-  { id: 'ACC-2045', role: 'Pass-through', risk: 'high', x: 250, y: 84, device: 'fp-9c1e',
-    alert: 'Pass-through mule: forwards 99.6% of incoming funds within 19 minutes. Shares device fingerprint fp-9c1e with ACC-2078.' },
-  { id: 'ACC-2078', role: 'Pass-through', risk: 'high', x: 250, y: 200, device: 'fp-9c1e',
-    alert: 'Pass-through mule: forwards 99.4% of incoming funds within 21 minutes. Shares device fingerprint fp-9c1e with ACC-2045.' },
-  { id: 'ACC-3110', role: 'Pass-through', risk: 'medium', x: 250, y: 316, device: 'fp-77b0',
-    alert: 'Rapid forwarding: 99.2% of incoming funds leave within 21 minutes. No shared device yet.' },
-  { id: 'ACC-4402', role: 'Collector', risk: 'high', x: 420, y: 200, device: 'fp-0d3f',
+  { id: 'ACC-2045', role: 'Pass-through', risk: 'high', x: 250, y: 84,
+    alert: 'Pass-through mule: forwards 99.6% of incoming funds within 19 minutes, inside an hour of receiving them.' },
+  { id: 'ACC-2078', role: 'Pass-through', risk: 'high', x: 250, y: 200,
+    alert: 'Pass-through mule: forwards 99.4% of incoming funds within 21 minutes, into the same collector as ACC-2045.' },
+  { id: 'ACC-3110', role: 'Pass-through', risk: 'medium', x: 250, y: 316,
+    alert: 'Rapid forwarding: 99.2% of incoming funds leave within 21 minutes. Only one sender so far.' },
+  { id: 'ACC-4402', role: 'Collector', risk: 'high', x: 420, y: 200,
     alert: 'Fan-in collector: receives from three newly linked accounts, moves ₹1,40,000 to a wallet and returns ₹2,000 to ACC-1001, closing a circular flow.' },
-  { id: 'ACC-7300', role: 'Cash-out wallet', risk: 'medium', x: 572, y: 108, device: 'fp-5a12',
+  { id: 'ACC-7300', role: 'Cash-out wallet', risk: 'medium', x: 572, y: 108,
     alert: 'Cash-out endpoint: receives the consolidated amount and has no outgoing transfers in this sample.' },
-  { id: 'ACC-6021', role: 'Retail customer', risk: 'low', x: 470, y: 336, device: 'fp-c210', alert: null },
-  { id: 'ACC-5590', role: 'Merchant', risk: 'low', x: 588, y: 290, device: 'fp-e9b4', alert: null },
+  { id: 'ACC-6021', role: 'Retail customer', risk: 'low', x: 470, y: 336, alert: null },
+  { id: 'ACC-5590', role: 'Merchant', risk: 'low', x: 588, y: 290, alert: null },
 ];
 
 export const TRANSFERS = [

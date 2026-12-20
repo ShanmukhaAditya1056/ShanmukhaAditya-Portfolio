@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, PhoneOff, Send } from 'lucide-react';
 import HoloID from '../../components/about/HoloID.jsx';
 import { Link } from '../../lib/router.jsx';
-import { APPROACH, CASE_STUDIES, EDU, EVIDENCE, EXTRA, PATH, PORTRAIT, certifications, prefersReducedMotion, profile, workExperience } from './aboutData.js';
+import { APPROACH, CASE_STUDIES, EDU, EVIDENCE, EXTRA, PATH, PORTRAIT, certifications, internshipCertificates, prefersReducedMotion, profile, workExperience } from './aboutData.js';
 import './AboutChat.css';
 
 /*
@@ -117,6 +117,12 @@ const QUESTIONS = [
                   </span>
                 </li>
               ))}
+              {internshipCertificates.map((c) => (
+                <li key={c.id}>
+                  <b>{c.title}</b>
+                  <span>Internship completion certificate · {c.label}</span>
+                </li>
+              ))}
             </ul>
             <a href="#experience" className="ac__link">
               View them <ArrowUpRight aria-hidden="true" />
@@ -227,7 +233,7 @@ export default function AboutChat({ onClose }) {
             <br />
             anything.
           </h2>
-          <p className="ac__lead">Pick a question and I'll answer from my actual work: internships, projects, degree and certificates.</p>
+          <p className="ac__lead">This is an automated portfolio assistant, not a live chat. Pick a question and it answers from my work; for a real reply, use Contact.</p>
         </header>
 
         <div className="ac__window" data-tour="about">
@@ -236,7 +242,7 @@ export default function AboutChat({ onClose }) {
             <div>
               <b>{profile.name}</b>
               <span className="ac__status">
-                <i aria-hidden="true" /> online · usually replies instantly
+                <i aria-hidden="true" /> automated assistant · answers are pre-written
               </span>
             </div>
             {onClose && (
@@ -247,7 +253,7 @@ export default function AboutChat({ onClose }) {
             )}
           </div>
 
-          <div className="ac__thread" ref={thread} role="log" aria-live="polite" aria-label="Conversation with Aditya" data-lenis-prevent>
+          <div className="ac__thread" ref={thread} role="log" aria-live="polite" aria-label="Conversation with the portfolio assistant" data-lenis-prevent>
             {messages.map((m, i) => (
               <div key={i} className={`ac__msg ac__msg--${m.from}`}>
                 {m.from === 'him' && (i === 0 || messages[i - 1].from !== 'him') ? <Face size={30} /> : <span className="ac__gap" aria-hidden="true" />}
@@ -257,7 +263,7 @@ export default function AboutChat({ onClose }) {
             {typing && (
               <div className="ac__msg ac__msg--him">
                 <span className="ac__gap" aria-hidden="true" />
-                <p className="ac__bubble ac__typing" aria-label="Aditya is typing">
+                <p className="ac__bubble ac__typing" aria-label="The assistant is preparing an answer">
                   <i />
                   <i />
                   <i />

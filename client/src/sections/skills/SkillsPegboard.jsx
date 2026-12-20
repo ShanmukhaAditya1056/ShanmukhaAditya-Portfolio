@@ -4,7 +4,7 @@ import { Draggable } from 'gsap/Draggable';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import projects from '../../../../shared/projects.json';
 import { CASE_STUDY_PATH } from '../../data/caseStudies.js';
-import { CATS, SHORT, TOOLKIT, TOTAL, skillGroups, usedIn } from './skillsData.js';
+import { CATS, SHORT, TOOLKIT, TOTAL, levelOf, skillGroups, usedIn } from './skillsData.js';
 import EvidenceLink from './Evidence.jsx';
 import { Link } from '../../lib/router.jsx';
 import './SkillsPegboard.css';
@@ -229,7 +229,7 @@ export default function SkillsPegboard() {
             The workshop wall.
           </h2>
           <p className="pb__lead">
-            {TOTAL} skills hanging on the board, {TOOLKIT.length} creative tools in the drawers. {canDrag ? 'Pull a tag off its hook, or click it,' : 'Tap a tag'} to see where I used it.
+            {TOTAL} skills hanging on the board, {TOOLKIT.length} creative tools in the drawers. {canDrag ? 'Pull a tag off its hook, or click it,' : 'Tap a tag'} to see where I used it. Dashed tags are ones I have used in projects or am still learning.
           </p>
         </header>
 
@@ -273,7 +273,7 @@ export default function SkillsPegboard() {
                       <li key={s} className="pb__peg" style={{ '--r': `${TILT[i % TILT.length]}deg` }}>
                         <span className="pb__hook" aria-hidden="true" />
                         <span className="pb__sway" data-skill={s}>
-                          <button type="button" data-skill={s} className={`pb__tag${picked === s ? ' is-on' : ''}${state}`} onClick={() => pick(s)} aria-pressed={picked === s}>
+                          <button type="button" data-skill={s} className={`pb__tag${picked === s ? ' is-on' : ''}${state}${levelOf(s) ? ' is-light' : ''}`} title={levelOf(s) || undefined} onClick={() => pick(s)} aria-pressed={picked === s}>
                             <span className="pb__eyelet" aria-hidden="true" />
                             {s}
                           </button>
@@ -291,6 +291,7 @@ export default function SkillsPegboard() {
               <>
                 <p className={`pb__k pb__k--${tone(group.title)}`}>{SHORT[group.title]}</p>
                 <h3 className="pb__h">{picked}</h3>
+                {levelOf(picked) && <p className="pb__level">{levelOf(picked)}</p>}
                 {uses.length ? (
                   <ul className="pb__uses">
                     {uses.map((u, i) => (

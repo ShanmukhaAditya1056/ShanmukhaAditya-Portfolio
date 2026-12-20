@@ -2,12 +2,14 @@
   {
     "id": "cyberguard-ai",
     "title": "CyberGuard AI",
-    "outcome": "Hybrid mobile and web security platform delivering real-time phishing URL detection via Google Safe Browsing APIs, multi-hop redirect resolution, and Wi-Fi security inspection.",
+    "outcome": "Android security app with a web build: on-device phishing checks for links, SMS and QR codes, app-permission malware scoring, breach lookups and Wi-Fi safety checks.",
     "stack": [
-      "React",
       "Flutter",
+      "Dart",
+      "React",
       "Node.js",
-      "Safe Browsing API"
+      "MongoDB",
+      "Machine Learning"
     ],
     "icon": "shield",
     "accent": [
@@ -28,12 +30,16 @@
   {
     "id": "mulegraph-ai",
     "title": "MuleGraph AI",
-    "outcome": "Financial intelligence and anti-mule fraud investigation dashboard featuring interactive transaction network visualization, device fingerprinting, and immutable audit logging.",
+    "outcome": "Money-mule investigation platform: a web console, an Android app and a customer reporting portal, with rule and Random Forest scoring, network graphs and case management. Built and tested on synthetic data.",
     "stack": [
-      "MERN Stack",
-      "Graph Visualization",
-      "JWT",
-      "Tailwind CSS"
+      "React",
+      "TypeScript",
+      "Node.js",
+      "FastAPI",
+      "PostgreSQL",
+      "Neo4j",
+      "Flutter",
+      "Firebase"
     ],
     "icon": "network",
     "accent": [
@@ -88,7 +94,7 @@
       "Tailwind CSS",
       "Vite",
       "Prisma",
-      "PostgreSQL",
+      "Node.js",
       "Docker",
       "Firebase"
     ],
@@ -107,7 +113,7 @@
     "media": {
       "type": "screenshot",
       "src": "/projects/devtrack.webp",
-      "alt": "DevTrack live demo: the workspace sign-in screen"
+      "alt": "DevTrack dashboard with sample data: requirements, QA results, open defects and the traceability graph"
     }
   },
   {
@@ -136,6 +142,33 @@
     "media": {
       "type": "preview",
       "variant": "crypto"
+    }
+  },
+  {
+    "id": "bookflix",
+    "title": "Bookflix",
+    "outcome": "Book recommendation platform: a Spring Boot API with a React front end, and a separate service that suggests books from their text, your genres and what you liked.",
+    "stack": [
+      "Java",
+      "Spring Boot",
+      "MySQL",
+      "React",
+      "FastAPI",
+      "scikit-learn"
+    ],
+    "icon": "library",
+    "accent": [
+      "#F59E0B",
+      "#0EA5E9"
+    ],
+    "demoUrl": "",
+    "repoUrl": "https://github.com/ShanmukhaAditya1056/bookflix",
+    "categories": [
+      "fullstack"
+    ],
+    "media": {
+      "type": "preview",
+      "variant": "repo"
     }
   }
 ]

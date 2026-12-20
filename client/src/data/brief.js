@@ -18,7 +18,7 @@ export const featuredProjects = ['mulegraph-ai', 'devtrack', 'cyberguard-ai'];
 
 /** Skills at a glance. DevOps tools are named from DevTrack's stack and the deployments; marked as learning. */
 export const skillSummary = [
-  { group: 'Full-stack', items: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'REST APIs', 'JWT & RBAC', 'SQL (Oracle certified)'] },
+  { group: 'Full-stack', items: ['React.js', 'TypeScript', 'Node.js', 'Express.js', 'MongoDB', 'PostgreSQL', 'REST APIs', 'JWT & RBAC', 'SQL (Oracle certified)'] },
   { group: 'DevOps', note: 'learning', items: ['Docker', 'CI/CD', 'Git/GitHub', 'Vercel'] },
   { group: 'Security', items: ['Wireshark', 'Nmap', 'Network traffic analysis', 'Kali Linux'] },
 ];

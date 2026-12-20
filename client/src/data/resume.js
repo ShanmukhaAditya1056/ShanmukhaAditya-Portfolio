@@ -33,6 +33,7 @@ export const resume = {
       track: 'fs',
       items: [
         { label: 'JavaScript (ES6+)' },
+        { label: 'TypeScript' },
         { label: 'Java' },
         { label: 'Python' },
         { label: 'HTML5' },
@@ -69,6 +70,7 @@ export const resume = {
       items: [
         { label: 'MongoDB (CRUD operations, indexing strategy)', tag: 'MongoDB' },
         { label: 'SQL (Oracle DB)', tag: 'SQL' },
+        { label: 'PostgreSQL', tag: 'SQL' },
       ],
     },
     {
@@ -86,11 +88,11 @@ export const resume = {
       track: 'fs',
       bullets: [
         {
-          text: 'Built a MERN-stack application by designing RESTful APIs for efficient CRUD operations; implemented robust server-side validation that improved data processing speeds by 30% and reduced average API response time by 25%.',
+          text: 'Built a MERN-stack application by designing RESTful APIs for efficient CRUD operations; implemented server-side validation of request data.',
           tags: ['React', 'Node.js', 'Express', 'MongoDB', 'REST APIs'],
         },
         {
-          text: 'Architected an Axios HTTP client with automated JWT interceptors and silent token-refresh logic, decreasing session drops by 20% and improving application stability for approximately 150 active users.',
+          text: 'Architected an Axios HTTP client with automated JWT interceptors and silent token-refresh logic, keeping sessions alive without repeated sign-ins.',
           tags: ['Axios', 'JWT'],
         },
       ],
@@ -103,11 +105,11 @@ export const resume = {
       track: 'sec',
       bullets: [
         {
-          text: 'Monitored real-time network traffic and managed firewall configurations, securing 200+ enterprise endpoints and maintaining 99.9% network uptime across the organization.',
+          text: 'Monitored real-time network traffic and managed firewall configurations, helping keep enterprise endpoints secure.',
           tags: ['Network security'],
         },
         {
-          text: 'Conducted 15+ security audits and vulnerability assessments, identifying and remediating 10+ critical risks to reduce the overall attack surface by an estimated 40%.',
+          text: 'Conducted security audits and vulnerability assessments, identifying and remediating risks to reduce the attack surface.',
           tags: ['Security audits'],
         },
       ],
@@ -132,16 +134,40 @@ export const resume = {
   ],
   projects: [
     {
+      name: 'MuleGraph AI',
+      stack: 'React, TypeScript, Node.js, FastAPI, PostgreSQL, Neo4j, Flutter',
+      bullets: [
+        {
+          text: 'Built a money-mule investigation platform: web console, Android app and customer reporting portal over an Express API with role-based access.',
+          tags: ['React', 'Node.js', 'Express', 'RBAC', 'REST APIs'],
+        },
+        {
+          text: 'Scored payments with explainable rules and a Random Forest served by FastAPI, trained and tested on synthetic data only.',
+          tags: ['SQL'],
+        },
+      ],
+    },
+    {
+      name: 'DevTrack',
+      stack: 'JavaScript, Vite, Tailwind CSS, Firebase, Node.js, Docker',
+      bullets: [
+        {
+          text: 'Built a software lifecycle workspace linking requirements, sprint tasks, test runs, bugs and releases in a traceability matrix, with four user roles.',
+          tags: ['RBAC', 'Git'],
+        },
+      ],
+    },
+    {
       name: 'Library Management System',
       dates: '01/2025 – 05/2025',
       stack: 'React, Node.js, Express, MongoDB, JWT',
       bullets: [
         {
-          text: 'Developed a centralized platform to automate multi-college library operations, streamlining administrative workflows and reducing manual overhead for 5+ institutions.',
+          text: 'Developed a centralized platform to automate multi-college library operations, streamlining administrative workflows across colleges.',
           tags: ['React', 'Node.js', 'Express', 'MongoDB'],
         },
         {
-          text: 'Designed optimized MongoDB schemas with strategic indexing, cutting average query retrieval time by 40%.',
+          text: 'Designed MongoDB schemas with indexes for catalogue, membership and loan queries.',
           tags: ['MongoDB'],
         },
         {
@@ -156,11 +182,11 @@ export const resume = {
       stack: 'React, CSS, JavaScript, Automated Pipelines',
       bullets: [
         {
-          text: 'Deployed a fully responsive portfolio website showcasing technical projects with an optimized UI/UX, achieving a 95+ Lighthouse performance score.',
+          text: 'Deployed a responsive portfolio website showcasing technical projects.',
           tags: ['React', 'UI/UX'],
         },
         {
-          text: 'Implemented an event-driven contact pipeline to reliably capture visitor messages, reducing manual follow-up response time by 50%.',
+          text: 'Implemented a contact pipeline that validates visitor messages and emails them through a Node.js API.',
           tags: [],
         },
       ],

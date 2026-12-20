@@ -106,9 +106,10 @@ function buildCommands() {
     items: [
       { id: 'case-mulegraph', label: 'Open MuleGraph AI Case Study', hint: '/projects/mulegraph-ai', keywords: 'featured fraud graph transfer explorer pixi', Icon: Network, run: () => navigate('/projects/mulegraph-ai') },
       { id: 'case-devtrack', label: 'Open DevTrack Case Study', hint: '/projects/devtrack', keywords: 'featured traceability requirement sdlc', Icon: Route, run: () => navigate('/projects/devtrack') },
-      { id: 'case-cyberguard', label: 'Open CyberGuard AI Case Study', hint: '/projects/cyberguard-ai', keywords: 'phishing url redirect safe browsing ssrf security', Icon: ShieldCheck, run: () => navigate('/projects/cyberguard-ai') },
-      { id: 'case-library', label: 'Open Library System Case Study', hint: '/projects/multi-college-library', keywords: 'library multi college tenant jwt token rotation mern', Icon: Library, run: () => navigate('/projects/multi-college-library') },
+      { id: 'case-cyberguard', label: 'Open CyberGuard AI Case Study', hint: '/projects/cyberguard-ai', keywords: 'phishing url sms qr malware android security', Icon: ShieldCheck, run: () => navigate('/projects/cyberguard-ai') },
+      { id: 'case-library', label: 'Open Library System Case Study', hint: '/projects/multi-college-library', keywords: 'library multi college roles jwt loans mern', Icon: Library, run: () => navigate('/projects/multi-college-library') },
       { id: 'case-crypto', label: 'Open Hybrid Cryptographic Framework Case Study', hint: '/projects/hybrid-crypto-framework', keywords: 'crypto aes rsa encryption e2e signature replay capstone', Icon: KeyRound, run: () => navigate('/projects/hybrid-crypto-framework') },
+      { id: 'case-bookflix', label: 'Open Bookflix Case Study', hint: '/projects/bookflix', keywords: 'books recommendation spring boot java fastapi tf-idf', Icon: Library, run: () => navigate('/projects/bookflix') },
       { id: 'playground', label: 'Open the Playground', hint: 'Creative frontend experiments', keywords: 'lab demos webgl three spline babylon', Icon: Sparkles, run: () => navigate('/playground') },
       { id: 'gallery', label: 'Enter the 3D Gallery', hint: 'Babylon.js project stations', keywords: 'babylon 3d gallery', Icon: Box, run: () => navigate('/gallery') },
       { id: 'intro', label: 'Replay the Signature Intro', keywords: 'intro loader signature animation', Icon: PenLine, run: () => window.dispatchEvent(new CustomEvent(OPEN_INTRO_EVENT)) },

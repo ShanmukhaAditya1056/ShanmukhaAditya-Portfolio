@@ -130,6 +130,15 @@
   transform-origin: 50% -10px;
   box-shadow: 3px 4px 0 rgb(30 23 18 / 0.35);
 }
+.pb__tag.is-light {
+  border-style: dashed;
+}
+.pb__level {
+  margin: 0 0 8px;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .pb__zone--backend .pb__tag {
   background: var(--be);
 }
@@ -231,7 +240,7 @@
 }
 .pb__boxes {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   align-items: end;
   margin: 0;

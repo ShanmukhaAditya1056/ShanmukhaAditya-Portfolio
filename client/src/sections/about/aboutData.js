@@ -8,6 +8,9 @@ import projects from '../../../../shared/projects.json';
 
 export { profile, certifications, workExperience };
 
+/** Completion certificates from internships, listed apart from the professional certifications */
+export const internshipCertificates = workExperience.filter((j) => j.certificate).map((j) => ({ id: j.id, ...j.certificate }));
+
 export const EVIDENCE = [
   { value: workExperience.length, label: 'Internships' },
   { value: projects.length, label: 'Documented projects' },
@@ -30,7 +33,7 @@ export const PATH = [
 ];
 
 export const EXTRA =
-  'My strongest work sits where product engineering meets security: a fraud-investigation dashboard with immutable audit logging, and an SDLC platform whose traceability matrix links requirements to sprint tasks and QA test runs.';
+  'My strongest work sits where product engineering meets security: a money-mule investigation platform built on synthetic data, and a lifecycle platform whose traceability matrix links requirements to sprint tasks and QA test runs.';
 
 /** The case studies the About copy points at */
 export const CASE_STUDIES = [

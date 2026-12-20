@@ -23,7 +23,7 @@ export const skillGroups = [
   {
     title: 'Frontend',
     blurb: 'Component-driven interfaces that stay fast and accessible.',
-    skills: ['React.js', 'JavaScript (ES6+)', 'HTML5', 'CSS3', 'Tailwind CSS', 'Material UI', 'Bootstrap'],
+    skills: ['React.js', 'JavaScript (ES6+)', 'HTML5', 'CSS3', 'Tailwind CSS', 'Material UI', 'Bootstrap', 'TypeScript', 'Flutter'],
   },
   {
     title: 'Backend & APIs',
@@ -36,6 +36,12 @@ export const skillGroups = [
       'RESTful APIs',
       'JWT & RBAC Auth',
       'Axios Interceptors',
+      'Java',
+      'Spring Boot',
+      'Python',
+      'FastAPI',
+      'PostgreSQL',
+      'Firebase',
     ],
   },
   {
@@ -47,6 +53,9 @@ export const skillGroups = [
       'Network Traffic Analysis',
       'Git/GitHub',
       'Postman',
+      'Docker',
+      'GitHub Actions',
+      'Machine Learning',
     ],
   },
 ];

@@ -4,7 +4,7 @@ import HoloID from '../../components/about/HoloID.jsx';
 import { LogoMark } from '../../components/Logo.jsx';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../components/ui/dialog.jsx';
 import { Link } from '../../lib/router.jsx';
-import { APPROACH, CASE_STUDIES, EDU, EVIDENCE, EXTRA, PATH, PORTRAIT, certifications, prefersReducedMotion, profile } from './aboutData.js';
+import { APPROACH, CASE_STUDIES, EDU, EVIDENCE, EXTRA, PATH, PORTRAIT, certifications, internshipCertificates, prefersReducedMotion, profile } from './aboutData.js';
 import './AboutDesk.css';
 
 /*
@@ -58,6 +58,12 @@ const NOTES = {
                 {c.issuer}
                 {c.issued ? ` · ${c.issued}` : ''}
               </span>
+            </li>
+          ))}
+          {internshipCertificates.map((c) => (
+            <li key={c.id}>
+              <b>{c.title}</b>
+              <span>Internship completion certificate · {c.label}</span>
             </li>
           ))}
         </ul>
@@ -272,7 +278,7 @@ export default function AboutDesk({ onChat }) {
 
             {obj(
               'phone',
-              'Phone: 1 new message from Aditya. Opens a chat with him',
+              'Phone: 1 new message. Opens an automated assistant that answers questions about Aditya',
               <span className={`ad__phone${buzz ? ' is-buzzing' : ''}`}>
                 <span className="ad__unread" aria-hidden="true">
                   1

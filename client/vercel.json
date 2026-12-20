@@ -17,6 +17,10 @@
       "destination": "/projects/multi-college-library.html"
     },
     {
+      "source": "/projects/bookflix",
+      "destination": "/projects/bookflix.html"
+    },
+    {
       "source": "/projects/hybrid-crypto-framework",
       "destination": "/projects/hybrid-crypto-framework.html"
     },

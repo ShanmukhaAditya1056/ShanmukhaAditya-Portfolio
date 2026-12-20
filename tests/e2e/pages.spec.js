@@ -1,7 +1,7 @@
 import { expect, openHome, test } from './fixtures.js';
 
 // Everything that loads code or assets on demand, under the production CSP: no errors, no missing files.
-const ROUTES = ['/recruiter', '/hr', '/playground', '/projects/mulegraph-ai', '/projects/devtrack', '/projects/cyberguard-ai', '/projects/multi-college-library', '/projects/hybrid-crypto-framework'];
+const ROUTES = ['/recruiter', '/hr', '/playground', '/projects/mulegraph-ai', '/projects/devtrack', '/projects/cyberguard-ai', '/projects/multi-college-library', '/projects/hybrid-crypto-framework', '/projects/bookflix'];
 
 test('preview sends the production security headers', async ({ request }) => {
   const headers = (await request.get('/')).headers();

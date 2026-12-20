@@ -19,14 +19,16 @@ export const EVIDENCE = {
     { skill: 'React.js', where: 'Library System client with Axios interceptor', arch: 'multi-college-library' },
   ],
   'Backend & APIs': [
-    { skill: 'JWT & RBAC Auth', where: 'MuleGraph AI investigator / analyst / admin roles', to: '/projects/mulegraph-ai#decision' },
-    { skill: 'Axios Interceptors', where: 'Library System silent token rotation', arch: 'multi-college-library' },
-    { skill: 'MongoDB', where: 'MuleGraph AI $graphLookup cycle detection', to: '/projects/mulegraph-ai#decision' },
+    { skill: 'JWT & RBAC Auth', where: 'Library System role-scoped access', arch: 'multi-college-library' },
+    { skill: 'Axios Interceptors', where: 'Library System shared token refresh', arch: 'multi-college-library' },
+    { skill: 'MongoDB', where: 'Library System conditional copy updates', arch: 'multi-college-library' },
+    { skill: 'Python', where: 'MuleGraph AI scoring service', to: '/projects/mulegraph-ai' },
   ],
   'Cybersecurity & Tools': [
     { skill: 'Wireshark', where: 'Packet-capture analysis at CareCs', href: '#experience' },
     { skill: 'Network Traffic Analysis', where: 'CareCs cybersecurity internship', href: '#experience' },
     { skill: 'Linux (Kali/Ubuntu)', where: 'Kali Linux tooling during the CareCs internship', href: '#experience' },
+    { skill: 'GitHub Actions', where: 'DevTrack CI workflow', to: '/projects/devtrack' },
   ],
 };
 
@@ -54,12 +56,18 @@ export const CATS = ['All', '3D', 'Graphics', 'Motion', 'UI'];
 export const SHORT = { Frontend: 'FRONTEND', 'Backend & APIs': 'BACKEND', 'Cybersecurity & Tools': 'SECURITY' };
 export const TOTAL = skillGroups.reduce((n, g) => n + g.skills.length, 0);
 
+/* Skills without a mark are the ones used in internships or claimed on the résumé. */
+export const LEVELS = {
+  'Used in my projects': ['TypeScript', 'Flutter', 'Java', 'Spring Boot', 'Python', 'FastAPI', 'PostgreSQL', 'Firebase', 'Machine Learning'],
+  Learning: ['Docker', 'GitHub Actions'],
+};
+export const levelOf = (skill) => Object.keys(LEVELS).find((level) => LEVELS[level].includes(skill)) ?? '';
+
 /* How a skill is spelled in project stacks, where that differs from its name here. */
 const STACK_NAMES = {
-  'React.js': ['React', 'React.js', 'MERN Stack'],
-  'Node.js': ['Node.js', 'MERN Stack'],
-  'Express.js': ['Express.js', 'MERN Stack'],
-  MongoDB: ['MongoDB', 'MERN Stack'],
+  'React.js': ['React', 'React.js'],
+  Python: ['Python', 'FastAPI', 'scikit-learn'],
+  'Machine Learning': ['Machine Learning', 'scikit-learn'],
   'JWT & RBAC Auth': ['JWT'],
 };
 

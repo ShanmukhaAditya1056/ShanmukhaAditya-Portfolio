@@ -8,192 +8,153 @@
  */
 export const projectArchitecture = {
   'cyberguard-ai': {
-    tagline: 'Real-time phishing URL detection with multi-hop redirect resolution.',
+    tagline: 'On-device phishing, malware, breach and Wi-Fi checks, with a web build.',
     nodes: [
-      { label: 'Flutter / React Client', detail: 'Submits the URL to scan and streams verdicts back to the mobile or web UI.' },
-      { label: 'Express API + Rate Limiter', detail: 'Per-IP sliding-window limiter and strict body schema stop abuse before any outbound request is made.' },
-      { label: 'Multi-Hop Redirect Resolver', detail: 'Follows shortener and tracking redirects manually, hop by hop, with a hard cap and an abort timeout per hop.' },
-      { label: 'Google Safe Browsing Hash-Prefix API + Local Threat Scorer', detail: 'Every URL in the chain is canonicalised, SHA-256 hashed and looked up by prefix; a local heuristic scorer weighs the full chain.' },
-      { label: 'Socket.io Real-Time Alert Console', detail: 'Verdicts and chain details are pushed live to the alert console without polling.' },
+      { label: 'Flutter App / React Web Client', detail: 'Android app for links, SMS, QR codes, installed apps and Wi-Fi; the browser build covers what the web platform allows.' },
+      { label: 'Detection Engines', detail: 'Rules plus small models exported as JSON. The app runs them on the device; the web server runs JavaScript ports of the same engines.' },
+      { label: 'Threat Fusion', detail: 'Weighs each source by trust and confidence, lets a highly trusted source raise the verdict and records when sources disagree.' },
+      { label: 'Local Storage / MongoDB', detail: 'The app keeps history in encrypted Hive boxes; the web build stores it in MongoDB behind a session cookie.' },
     ],
     decisions: [
-      'Resolves obfuscated URL shorteners across up to 5 hops before hash-prefix querying to prevent SSRF and evasion — every hop is checked against private, loopback and link-local ranges before it is fetched.',
-      'Uses SHA-256 prefix caching to minimise external API latency and preserve user privacy: only 4-byte hash prefixes ever leave the server, and repeated prefixes are served from an in-memory TTL cache.',
-      'Each hop is a HEAD request with redirect: "manual" and a 3 s AbortController timeout, so a slow or malicious host cannot stall the worker.',
-      'Verdicts are scored on the whole chain, not just the final URL, so a clean landing page behind a flagged intermediate still raises an alert.',
+      'An on-device model can miss a URL that a major threat feed already lists, so a source above a trust threshold, reporting a high score with enough confidence, lifts the verdict to at least “dangerous”.',
+      'A source that is switched off, offline or failing is left out of the average instead of counting as a clean result, so an outage never makes a link look safer.',
+      'Password breach checks send only the first five characters of the SHA-1 hash and compare the rest on the device.',
+      'The web server reads the same model files as the app, so the phone and the browser cannot drift apart on what counts as phishing.',
     ],
     snippet: {
       language: 'javascript',
-      filename: 'server/utils/resolveRedirectChainAndScan.js',
-      code: `const MAX_HOPS = 5;
-const HOP_TIMEOUT_MS = 3000;
+      filename: 'web/server/src/engines/fusionEngine.js',
+      code: `// 1. Trust x confidence weighted mean
+let weightedSum = 0;
+let weightTotal = 0;
+for (const v of verdicts) {
+  const w = v.trustWeight * v.confidence;
+  weightedSum += w * v.maliciousScore;
+  weightTotal += w;
+}
+let score = weightTotal === 0 ? 0 : Math.round(weightedSum / weightTotal);
 
-export async function resolveRedirectChainAndScan(targetUrl) {
-  const chain = [];
-  let current = targetUrl;
-  for (let hop = 0; hop < MAX_HOPS; hop++) {
-    assertPublicHost(current); // SSRF guard: rejects private, loopback and link-local ranges
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), HOP_TIMEOUT_MS);
-    const res = await fetch(current, { method: 'HEAD', redirect: 'manual', signal: ac.signal })
-      .finally(() => clearTimeout(timer));
-    chain.push({ url: current, status: res.status });
-    const next = res.headers.get('location');
-    if (!next || res.status < 300 || res.status > 399) break;
-    current = new URL(next, current).href;
-  }
-  // Safe Browsing payload: 4-byte SHA-256 prefixes of every canonicalised URL in the chain
-  const prefixes = chain.map(({ url }) => sha256(canonicalize(url)).slice(0, 8));
-  const verdict = await lookupSafeBrowsing(prefixes); // cached per prefix, 1 outbound call per batch
-  return { finalUrl: current, hops: chain.length, threatScore: scoreLocally(chain, verdict), verdict };
-}`,
-    },
-  },
-
-  'mulegraph-ai': {
-    tagline: 'Anti-mule fraud investigation with tamper-evident audit logging.',
-    nodes: [
-      { label: 'React Graph Canvas', detail: 'Interactive transaction network: accounts as nodes, transfers as weighted edges, with investigator annotations.' },
-      { label: 'JWT + RBAC Middleware', detail: 'Short-lived access tokens; investigator, analyst and admin roles gate every route and every graph query.' },
-      { label: 'Transaction Velocity & Device Fingerprint Engine', detail: 'Flags burst transfers, circular fund flows and multiple accounts sharing one device fingerprint.' },
-      { label: 'MongoDB Aggregation Pipeline', detail: '$graphLookup walks transfer chains to a bounded depth and groups by fingerprint for cluster detection.' },
-      { label: 'Immutable SHA-256 Chained Audit Log', detail: 'Every investigator action is appended with a hash of the previous entry, making history tamper-evident.' },
-    ],
-    decisions: [
-      'Detects circular fund transfers and shared device fingerprints across accounts in real time: $graphLookup with a bounded maxDepth finds A→B→C→A cycles, and a fingerprint index surfaces accounts that log in from the same device.',
-      'Implements append-only cryptographic hash chaining on audit logs so investigator actions cannot be tampered with — update and delete hooks on the collection throw, and a nightly job re-walks the chain to verify every hash.',
-      'Rate limiting is applied per user, not per IP, because investigators share office NAT; the budget scales with role.',
-      'Edge case: a transfer that arrives before its counter-party account exists is parked in a pending set and re-evaluated when the account appears, so late data never breaks cycle detection.',
-    ],
-    snippet: {
-      language: 'javascript',
-      filename: 'server/models/AuditLog.js',
-      code: `import crypto from 'node:crypto';
-import mongoose from 'mongoose';
-
-const auditSchema = new mongoose.Schema(
-  {
-    actor: { type: String, required: true },
-    action: { type: String, required: true },
-    payload: { type: Object, required: true },
-    previousHash: { type: String, default: null },
-    hash: { type: String, index: true },
-  },
-  { timestamps: { createdAt: true, updatedAt: false } }
-);
-
-// Chain each entry to the one before it: hash = SHA-256(previousHash + currentPayload)
-auditSchema.pre('save', async function chainHash() {
-  const last = await this.constructor.findOne({}, { hash: 1 }).sort({ _id: -1 }).lean();
-  this.previousHash = last?.hash ?? 'GENESIS';
-  const material = this.previousHash + JSON.stringify({ actor: this.actor, action: this.action, payload: this.payload });
-  this.hash = crypto.createHash('sha256').update(material).digest('hex');
-});
-
-// Append-only: nothing in the log can be rewritten or removed through the model
-auditSchema.pre(['updateOne', 'findOneAndUpdate', 'deleteOne', 'deleteMany'], function block() {
-  throw new Error('Audit log is append-only');
-});
-
-export default mongoose.model('AuditLog', auditSchema);`,
-    },
-  },
-
-  'multi-college-library': {
-    tagline: 'Multi-tenant circulation platform with silent token rotation.',
-    nodes: [
-      { label: 'React Client + Axios Interceptor', detail: 'All API calls go through one Axios instance whose interceptor refreshes expired tokens transparently.' },
-      { label: 'Express REST API', detail: 'Versioned REST routes for catalogue, members, loans and reservations with validated request bodies.' },
-      { label: 'Multi-Tenant RBAC Guard', detail: 'Resolves the caller’s institutionId and role from the JWT and scopes every query to that tenant.' },
-      { label: 'MongoDB Atomic Transaction Session', detail: 'Borrow and return run in a session so stock, loan and member records change together or not at all.' },
-    ],
-    decisions: [
-      'Automated Axios request/response interceptors handle silent JWT access-token rotation on 401 Unauthorized and queue concurrent failed requests without dropping user state — one refresh call is in flight at a time and every queued request is replayed with the new token.',
-      'Tenant isolation ensures college admins and students only query records scoped to their institutionId: the guard injects the tenant filter server-side, so a client can never widen the query.',
-      'Refresh tokens live in an httpOnly, SameSite cookie; access tokens stay in memory only, so XSS cannot read them and CSRF cannot use them.',
-      'Edge case: a book returned at the exact moment another student reserves it is handled inside the transaction, so stock never goes negative and the reservation queue stays ordered.',
-    ],
-    snippet: {
-      language: 'javascript',
-      filename: 'client/src/lib/api.js',
-      code: `let isRefreshing = false;
-let failedQueue = []; // requests that hit 401 while a refresh is already in flight
-
-const flushQueue = (error, token = null) => {
-  failedQueue.forEach((p) => (error ? p.reject(error) : p.resolve(token)));
-  failedQueue = [];
-};
-
-api.interceptors.response.use(
-  (res) => res,
-  async (error) => {
-    const originalRequest = error.config;
-    if (error.response?.status !== 401 || originalRequest._retry) return Promise.reject(error);
-    if (isRefreshing) {
-      // Park this request until the single refresh resolves, then retry it with the new token
-      return new Promise((resolve, reject) => failedQueue.push({ resolve, reject })).then((token) => {
-        originalRequest.headers.Authorization = \`Bearer \${token}\`;
-        return api(originalRequest);
-      });
-    }
-    originalRequest._retry = true;
-    isRefreshing = true;
-    try {
-      const { data } = await axios.post('/auth/refresh', {}, { withCredentials: true });
-      setAccessToken(data.accessToken);
-      flushQueue(null, data.accessToken);
-      originalRequest.headers.Authorization = \`Bearer \${data.accessToken}\`;
-      return api(originalRequest);
-    } catch (err) {
-      flushQueue(err);
-      logout();
-      return Promise.reject(err);
-    } finally {
-      isRefreshing = false;
-    }
-  }
+// 2. Arbitration override
+const trustedFlags = verdicts.filter(
+  (v) =>
+    v.trustWeight >= TrustWeights.trustedOverrideThreshold &&
+    v.maliciousScore >= OVERRIDE_MIN_SCORE &&
+    v.confidence >= OVERRIDE_MIN_CONFIDENCE,
 );`,
     },
   },
 
-  'devtrack-se-platform': {
-    tagline: 'SDLC platform with bidirectional traceability and live telemetry.',
+  'mulegraph-ai': {
+    tagline: 'Money-mule investigation: readable rules and a Random Forest, explained per alert.',
     nodes: [
-      { label: 'Vite + React Dashboard', detail: 'MoSCoW backlog, Kanban sprints, traceability matrix and QA telemetry views in one workspace.' },
-      { label: 'Firebase Real-Time Listener / RBAC', detail: 'Auth, workspace roles and live presence; listeners push board changes to every member instantly.' },
-      { label: 'Prisma ORM + Zod Schema Validator', detail: 'Every mutation is validated by a Zod schema before Prisma runs it inside a transaction.' },
-      { label: 'PostgreSQL Relational Store + Dockerized CI/CD Telemetry', detail: 'Requirements, tasks, test runs and pipeline events in normalised tables; a Dockerised runner feeds CI/CD telemetry.' },
+      { label: 'React Console · Flutter App · Customer Portal', detail: 'Investigators work in a React and TypeScript console with a Cytoscape.js network view; an Android app and a customer reporting portal use the same API.' },
+      { label: 'Express API + Firebase Auth', detail: 'Verifies Firebase sign-in, applies five roles and limits each organisation to its own accounts; names and UPI IDs are masked for admins and auditors.' },
+      { label: 'Redis Streams Scoring Worker', detail: 'Scores payments off the request path with rules for many senders, money passed on, quick pass-through and bursts.' },
+      { label: 'FastAPI Random Forest + SHAP', detail: 'Returns a mule probability from account features and explains which ones drove it. If it does not answer in time, the rules decide alone.' },
+      { label: 'PostgreSQL + Neo4j', detail: 'PostgreSQL is the system of record; Neo4j serves network queries, with PostgreSQL as the fallback.' },
     ],
     decisions: [
-      'Bidirectional traceability matrix links MoSCoW requirements directly to Kanban sprint tasks and QA test runs: a trace-link table with composite unique keys means coverage can be read in both directions with one join.',
-      'Real-time team invitation state machine prevents duplicate role assignments and enforces strict workspace permissions — invites move PENDING → ACCEPTED | EXPIRED | REVOKED, and a unique (workspaceId, email) constraint rejects double invites at the database.',
-      'Rate limiting on invitation and telemetry endpoints is per workspace, so one noisy CI pipeline cannot starve another team.',
-      'Edge case: linking a task that was moved to a different sprint mid-request fails inside the transaction and rolls back, so the matrix never references a task outside its sprint.',
+      'The score is a weighted mean of a transparent rule score and the model’s probability, with extra points when counterparties already have alerts. Alerts keep working if the model service is down.',
+      'Actions against an account follow maker-checker: one person proposes, another approves, and the holder can appeal a hold.',
+      'Case reports are exported as PDF and their SHA-256 is registered; the evidence check hashes a file on the device, so the file itself is never uploaded.',
+      'All data is synthetic. Results on synthetic accounts say little about real banking traffic, and no bank, NPCI or RBI system is connected.',
     ],
     snippet: {
       language: 'typescript',
-      filename: 'server/services/linkRequirement.ts',
-      code: `const LinkSchema = z.object({
-  requirementId: z.string().cuid(),
-  taskId: z.string().cuid(),
-  sprintId: z.string().cuid(),
-  priority: z.enum(['MUST', 'SHOULD', 'COULD', 'WONT']),
-});
+      filename: 'api/src/worker/scoring.ts',
+      code: `/**
+ * Blended score. With the model's answer: the weighted mean of the rule score and the model's
+ * probability (as 0-100). Without it (timeout or error): the rule score alone. Either way, up to
+ * graphBoostMax points are added when the account's counterparties already have alerts.
+ */
+export const blend = (rule: number, mlProb: number | null, boost: number, c: Config) => {
+  const base = mlProb === null ? rule : (c.ruleWeight * rule + c.mlWeight * 100 * mlProb) / (c.ruleWeight + c.mlWeight);
+  return Math.round(clamp(base + boost, 0, 100) * 100) / 100;
+};
 
-export async function linkRequirementToTask(input: unknown, actorId: string) {
-  const data = LinkSchema.parse(input); // throws a ZodError → 400 before anything touches the DB
-  const link = await prisma.$transaction(async (tx) => {
-    const task = await tx.task.findUniqueOrThrow({ where: { id: data.taskId }, select: { sprintId: true } });
-    if (task.sprintId !== data.sprintId) throw new Error('Task is not in the target sprint');
-    const created = await tx.traceLink.create({ data: { ...data, createdById: actorId } });
-    await tx.requirement.update({
-      where: { id: data.requirementId },
-      data: { priority: data.priority, coverage: { increment: 1 } },
-    });
-    return created;
+/** 0 to graphBoostMax: full marks when 3 or more counterparties already have a live alert. */
+export const graphBoost = (flaggedCounterparties: number, c: Config) =>
+  Math.round(c.graphBoostMax * Math.min(flaggedCounterparties / 3, 1) * 100) / 100;`,
+    },
+  },
+
+  'multi-college-library': {
+    tagline: 'Role-scoped library circulation for several colleges.',
+    nodes: [
+      { label: 'React Admin and Student App + Axios', detail: 'All API calls go through one Axios instance that attaches the access token and refreshes it once when it expires.' },
+      { label: 'Express REST API', detail: 'Routes for colleges, departments, libraries, books, students, staff and loans, with rate limits on public sign-in routes.' },
+      { label: 'JWT + Role Scoping', detail: 'Checks the account is still active on every request, then filters each query to the caller’s college or library.' },
+      { label: 'MongoDB with Conditional Updates', detail: 'Copy counts change only through conditional updates, so the last copy cannot be lent twice.' },
+    ],
+    decisions: [
+      'Several requests can fail with 401 at once when a token expires. They share a single refresh call and are then retried, so a session is not dropped by competing refreshes.',
+      'Access tokens last 15 minutes and refresh tokens 7 days, signed with separate secrets and tagged by type so neither works in the other’s place.',
+      'The deployment is a single MongoDB server without multi-document transactions, so a copy is claimed with one atomic conditional decrement and handed back if the loan insert fails.',
+      'Returns, renewals and fine settlement are conditional updates: a double submit gets a 409 instead of being applied twice.',
+    ],
+    snippet: {
+      language: 'javascript',
+      filename: 'api/axiosInstance.js',
+      code: `// A single shared refresh call for every request that hits 401 at once.
+let refreshPromise = null;
+
+const refreshAccessTokenOnce = () => {
+    if (!refreshPromise) {
+        const refreshToken = getRefreshToken();
+        if (!refreshToken) return Promise.reject(new Error("No refresh token"));
+
+        refreshPromise = axios
+            .post(\`\${BASE_URL}/user/refresh\`, { refreshToken })
+            .then((res) => {
+                const newAccessToken = res?.data?.accessToken;
+                if (!newAccessToken) throw new Error("Refresh response had no accessToken");
+                setAccessToken(newAccessToken);
+                return newAccessToken;
+            })
+            .finally(() => {
+                refreshPromise = null;
+            });
+    }
+    return refreshPromise;
+};`,
+    },
+  },
+
+  'devtrack-se-platform': {
+    tagline: 'Lifecycle workspace where requirements, tasks, tests, bugs and releases stay linked.',
+    nodes: [
+      { label: 'Vanilla JavaScript Single-Page App', detail: 'MoSCoW backlog, Kanban board, test runs, bug tracker, releases and the traceability matrix, built with Vite and Tailwind CSS.' },
+      { label: 'Shared Domain Rules', detail: 'Roles, permissions and traceability are pure functions used by the app, the API and the tests.' },
+      { label: 'LocalStorage + Firebase Sync', detail: 'The workspace lives in the browser and syncs to teammates through Firestore, whose security rules enforce the role table.' },
+      { label: 'Node.js API · Prisma Schema · Docker', detail: 'A Node.js API with role checks and an audit trail, a PostgreSQL data model in Prisma, and Compose and Kubernetes files for running it.' },
+    ],
+    decisions: [
+      'The traceability matrix starts from each requirement and gathers its tasks, test cases, test runs, bugs and releases. A requirement counts as verified only when the latest run of every linked test case passed.',
+      'Four roles (Owner, Developer, Tester, Viewer) come from one permission table that the app, the API and the Firestore rules all follow.',
+      'The API signs invitation links with HMAC and compares signatures in constant time, so an edited link is rejected.',
+      'The API’s audit trail chains each entry to the hash of the one before it, so editing an old entry breaks verification.',
+    ],
+    snippet: {
+      language: 'javascript',
+      filename: 'src/rules.js',
+      code: `export function buildTraceability({ requirements, tasks, testCases, testRuns, bugs, releases }) {
+  return requirements.map(req => {
+    const linkedTasks = tasks.filter(t => t.requirementIds?.includes(req.id));
+    const linkedTestCases = testCases.filter(tc => tc.requirementIds?.includes(req.id));
+    const linkedTestRuns = linkedTestCases.flatMap(tc => testRuns.filter(tr => tr.testCaseId === tc.id));
+    const linkedBugs = bugs.filter(b => b.relatedRequirementId === req.id);
+    const linkedReleases = releases.filter(r =>
+      r.id === req.targetRelease || linkedTasks.some(t => r.taskIds?.includes(t.id))
+    );
+    return {
+      requirement: req,
+      tasks: linkedTasks,
+      testCases: linkedTestCases,
+      testRuns: linkedTestRuns,
+      bugs: linkedBugs,
+      releases: linkedReleases
+    };
   });
-  await telemetry.emit('trace.linked', { linkId: link.id, requirementId: data.requirementId, taskId: data.taskId });
-  return link;
 }`,
     },
   },
@@ -246,6 +207,30 @@ export function canonicalizePacket(packet: Partial<SecurePacket>): Uint8Array {
 const canonicalData = canonicalizePacket(packet);
 const signature = await signData(canonicalData, signingPrivateKey);
 packet.signature = uint8ArrayToBase64(signature);`,
+    },
+  },
+
+  bookflix: {
+    tagline: 'Book recommendations from text, genre and popularity, with a SQL fallback.',
+    nodes: [
+      { label: 'React + TypeScript Client', detail: 'Catalogue, search, book pages, reviews, bookshelf and admin screens.' },
+      { label: 'Spring Boot API', detail: 'JWT sign-in with reader and admin roles, catalogue and interaction routes, and recommendation orchestration.' },
+      { label: 'MySQL 8.4 + Flyway', detail: 'Schema migrations and a repeatable seed of public-domain books.' },
+      { label: 'FastAPI Recommendation Service', detail: 'TF-IDF and cosine similarity with genre affinity and smoothed popularity, on a private network behind a shared token.' },
+    ],
+    decisions: [
+      'The engine is deliberately simple and explainable: text similarity, genre affinity and popularity, with no deep learning or paid AI service. A reader with only preferred genres still gets suggestions.',
+      'If the recommender is disabled, slow or failing, the API answers with a SQL ranking and marks the response as degraded instead of returning a server error.',
+      'The user id always comes from the verified token; no endpoint accepts one from the client.',
+      'Books are soft-deleted, so likes, reviews and shelves survive and the model is rebuilt without the removed title.',
+    ],
+    snippet: {
+      language: 'text',
+      filename: 'docs/ml/recommendation-engine.md',
+      code: `Established reader:  0.60 * content + 0.30 * genre + 0.10 * popularity
+Cold start:          0.75 * genre   + 0.25 * popularity
+No signals:          popularity only
+Similar books:       0.85 * cosine  + 0.10 * genre overlap + 0.05 * popularity`,
     },
   },
 };

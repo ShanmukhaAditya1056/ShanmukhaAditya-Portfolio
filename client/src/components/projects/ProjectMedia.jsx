@@ -26,25 +26,25 @@ function Window({ title, children }) {
 
 /** CyberGuard AI: URL scan with multi-hop redirect chain and a Safe Browsing verdict. */
 function CyberGuardPreview() {
-  const hops = [
-    ['bit.ly/3xQ9…', '301'],
-    ['trk.click/r?id=…', '302'],
-    ['secure-login-verify.co', '200'],
+  const checks = [
+    ['Rules engine', 'flagged'],
+    ['On-device model', 'flagged'],
+    ['Domain reputation', 'unknown'],
   ];
   return (
     <Window title="CyberGuard · URL scan">
       <div className="flex items-center border border-white/15 bg-white/[0.05] text-white/80" style={{ ...mono, fontSize: c(2.2), gap: c(1.2), padding: `${c(1.2)} ${c(1.8)}`, borderRadius: c(1.4) }}>
         <Globe2 style={{ width: c(2.4), height: c(2.4) }} className="text-av-ink" aria-hidden="true" />
-        https://bit.ly/3xQ9…
+        secure-login-verify.example
       </div>
       <ol className="flex flex-col" style={{ marginTop: c(2.2), gap: c(1.1) }}>
-        {hops.map(([url, code], i) => (
-          <li key={url} className="flex items-center justify-between text-white/75" style={{ ...mono, fontSize: c(2) }}>
+        {checks.map(([name, result], i) => (
+          <li key={name} className="flex items-center justify-between text-white/75" style={{ ...mono, fontSize: c(2) }}>
             <span className="flex items-center" style={{ gap: c(1.2) }}>
-              <span className="text-white/40">hop {i + 1}</span>
-              {url}
+              <span className="text-white/40">check {i + 1}</span>
+              {name}
             </span>
-            <span className={code === '200' ? 'text-av-ink' : 'text-white/45'}>{code}</span>
+            <span className={result === 'flagged' ? 'text-av-ink' : 'text-white/45'}>{result}</span>
           </li>
         ))}
       </ol>
@@ -52,7 +52,7 @@ function CyberGuardPreview() {
         <span className="flex items-center font-semibold text-av-ink" style={{ fontSize: c(2.3), gap: c(1) }}>
           <ShieldAlert style={{ width: c(2.6), height: c(2.6) }} aria-hidden="true" /> Phishing · high risk
         </span>
-        <span className="text-white/55" style={{ ...mono, fontSize: c(1.8) }}>Safe Browsing match</span>
+        <span className="text-white/55" style={{ ...mono, fontSize: c(1.8) }}>On-device verdict</span>
       </div>
     </Window>
   );
