@@ -7,18 +7,19 @@ import './IntroLoader.css';
 /** Fired on window as the page is revealed (hero entrance waits for it). `detail.heroLanding`: the hero is on his way into the card. */
 export const INTRO_DONE_EVENT = 'portfolio:intro-done';
 
-const MAX_WAIT = 4; // never wait longer than this for fonts and the hero image (s)
+const MAX_WAIT = 2.5; // never wait longer than this for fonts and the hero image (s)
+const FAILSAFE_MS = 10_000;
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Intro, played on every page load (and again from "Replay intro"). A spotlight searches a dark stage while fonts
+ * Intro, played once per session (lib/intro.js) and again from "Replay intro". A spotlight searches a dark stage while fonts
  * and the hero image load (intro/spotlight.js), finds him and opens up to reveal the page; the hero then jumps
  * into the empty hero card, sinks in to the waist (intro/actor.js) and says hi (sections/Hero.jsx).
  * Click, Enter, Space or Esc skips it: the page shows straight away with him already in the card.
- * `force` (replay) scrolls to the top first; `short` plays it faster. Reduced motion: a plain fade, no hero flight.
+ * `force` (replay) scrolls to the top first. Reduced motion: a plain fade, no hero flight.
  */
-export default function IntroLoader({ force = false, short = false }) {
+export default function IntroLoader({ force = false }) {
   const [visible, setVisible] = useState(true);
   const rootRef = useRef(null);
 
@@ -30,7 +31,6 @@ export default function IntroLoader({ force = false, short = false }) {
     const prevOverflow = html.style.overflow;
     const page = [document.getElementById('main'), document.querySelector('.site-chrome'), document.querySelector('footer')].filter(Boolean);
     const reduced = reducedMotion();
-    const k = short ? 0.6 : 1;
     let state = 'loading'; // → 'leaving'
     let cancelled = false;
     let actor = null;
@@ -52,7 +52,7 @@ export default function IntroLoader({ force = false, short = false }) {
       if (!reduced) {
         emptyBox();
         actor = createActor(root); // on the intro layer, not in the stage: each intro writes its stage's HTML
-        show = spotlight({ root, stage, actor, k });
+        show = spotlight({ root, stage, actor });
       }
       const entered = show ? show.enter().then() : Promise.resolve();
       const assets = Promise.race([Promise.all([document.fonts?.ready, actor?.ready()]), new Promise((r) => setTimeout(r, MAX_WAIT * 1000))]);
@@ -82,6 +82,13 @@ export default function IntroLoader({ force = false, short = false }) {
       Promise.all([entered, assets]).then(() => self.leave(false));
     }, root);
 
+    // never leave a visitor behind the overlay, whatever happens inside the animation
+    const failsafe = setTimeout(() => {
+      reveal(false);
+      document.querySelector('#home .hr__card')?.classList.remove('is-empty');
+      finish();
+    }, FAILSAFE_MS);
+
     const skip = () => ctx.leave(true);
     const onKey = (e) => {
       if (e.code === 'Space' || e.key === 'Enter' || e.key === 'Escape') {
@@ -94,6 +101,7 @@ export default function IntroLoader({ force = false, short = false }) {
 
     return () => {
       cancelled = true;
+      clearTimeout(failsafe);
       window.removeEventListener('keydown', onKey);
       root.removeEventListener('click', skip);
       show?.stop();

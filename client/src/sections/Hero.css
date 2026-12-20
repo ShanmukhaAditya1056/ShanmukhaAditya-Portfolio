@@ -317,6 +317,20 @@ html.paper .hr__sticker:nth-child(1) {
 .hr__hint-touch {
   display: none;
 }
+/* small laptops and tablets in landscape: the columns sit close, so the left label must not reach the text */
+@media (min-width: 900px) and (max-width: 1249px) {
+  .hr__sticker:nth-child(2) {
+    left: -12%;
+  }
+}
+/* on laptops the card sits near the right edge: hang the right labels from its right side so they stay on screen */
+@media (min-width: 900px) and (max-width: 1439px) {
+  .hr__sticker:nth-child(1),
+  .hr__sticker:nth-child(3) {
+    left: auto;
+    right: -14%;
+  }
+}
 @media (pointer: coarse) {
   .hr__hint-fine {
     display: none;

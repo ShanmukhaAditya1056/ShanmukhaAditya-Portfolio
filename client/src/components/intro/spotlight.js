@@ -5,7 +5,7 @@
  */
 import gsap from 'gsap';
 
-export default function spotlight({ root, stage, actor, k }) {
+export default function spotlight({ root, stage, actor }) {
   stage.innerHTML = `
     <i class="is__floor"></i>
     <i class="is__dark"></i>
@@ -33,11 +33,10 @@ export default function spotlight({ root, stage, actor, k }) {
       // a wandering search round the edges of the stage (he stands in the middle, so it keeps missing him)
       const stops = [
         [0.5, 0.15],
-        [0.86, 0.2],
-        [0.86, 0.72],
+        [0.86, 0.3],
       ];
       tl = gsap.timeline();
-      stops.forEach(([x, y]) => tl.to(spot, { x: () => vw() * x, y: () => vh() * y, duration: 0.85 * k, ease: 'sine.inOut', onUpdate: draw }));
+      stops.forEach(([x, y]) => tl.to(spot, { x: () => vw() * x, y: () => vh() * y, duration: 0.55, ease: 'sine.inOut', onUpdate: draw }));
       return tl;
     },
     leave(reveal) {
@@ -45,20 +44,20 @@ export default function spotlight({ root, stage, actor, k }) {
       tl = gsap
         .timeline()
         // found him
-        .to(spot, { x: actor.p.x, y: actor.p.y - h * 0.5, r: h * 0.62, duration: 0.6 * k, ease: 'power3.out', onUpdate: draw })
+        .to(spot, { x: actor.p.x, y: actor.p.y - h * 0.5, r: h * 0.62, duration: 0.4, ease: 'power3.out', onUpdate: draw })
         .add(() => (line.innerHTML = 'Found him.'))
-        .to(actor.p, { y: `-=${h * 0.12}`, duration: 0.2 * k, ease: 'power2.out', yoyo: true, repeat: 1, onUpdate: actor.render }, '+=0.15')
+        .to(actor.p, { y: `-=${h * 0.12}`, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1, onUpdate: actor.render }, '+=0.05')
         // the spot opens up over the whole page
         .add(() => {
           actor.detach();
           reveal();
-        }, '+=0.2')
+        }, '+=0.05')
         .to(line, { opacity: 0, duration: 0.25 })
-        .to(spot, { r: () => Math.hypot(vw(), vh()), duration: 0.9 * k, ease: 'power2.in', onUpdate: draw }, '<')
-        .to(floor, { opacity: 0, duration: 0.6 * k, ease: 'power1.in' }, '<0.2');
+        .to(spot, { r: () => Math.hypot(vw(), vh()), duration: 0.6, ease: 'power2.in', onUpdate: draw }, '<')
+        .to(floor, { opacity: 0, duration: 0.4, ease: 'power1.in' }, '<0.15');
       return tl;
     },
-    landing: { duration: 0.9 * k, arc: 200 },
+    landing: { duration: 0.7, arc: 200 },
     stop: () => tl?.kill(),
   };
 }

@@ -9,6 +9,23 @@
   user-select: none;
   pointer-events: none; /* clicks pass through the empty space around the drawing */
 }
+/* something to read or press is underneath: shrink into the corner until wanted (lib/petShy.js) */
+.pet {
+  transform-origin: bottom left;
+  transition:
+    translate 0.3s ease,
+    scale 0.3s ease,
+    opacity 0.3s ease;
+}
+.pet.is-shy:not(:hover):not(:focus-within):not(.is-peek):not(.is-held) {
+  translate: -55% 30%;
+  scale: 0.6;
+  opacity: 0.85;
+}
+.pet.is-shy:not(:hover):not(:focus-within) .cloud--say,
+.cloud--say.is-covering {
+  visibility: hidden;
+}
 .pet.is-peek {
   z-index: 9001; /* pops up over the résumé backdrop for a look */
 }

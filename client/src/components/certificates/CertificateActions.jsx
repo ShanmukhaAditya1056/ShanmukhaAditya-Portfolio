@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Download, Eye } from 'lucide-react';
 import './CertificateActions.css';
 
@@ -6,41 +6,14 @@ import './CertificateActions.css';
 const loadCertificateViewer = () => import('./CertificateViewer.jsx');
 const CertificateViewer = lazy(loadCertificateViewer);
 
-/* ---------- certificate files: only link what actually exists ---------- */
-const fileChecks = new Map();
-/** True once the file is confirmed to exist (SPA fallbacks answer missing files with index.html). */
-function useFileAvailable(url) {
-  const [ok, setOk] = useState(() => fileChecks.get(url) === true);
-  useEffect(() => {
-    if (!url) return undefined;
-    let alive = true;
-    if (!fileChecks.has(url)) {
-      fileChecks.set(
-        url,
-        fetch(url, { method: 'HEAD' })
-          .then((r) => r.ok && !(r.headers.get('content-type') || '').includes('text/html'))
-          .catch(() => false)
-      );
-    }
-    Promise.resolve(fileChecks.get(url)).then((v) => {
-      fileChecks.set(url, v);
-      if (alive) setOk(v);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [url]);
-  return ok;
-}
-
 /**
  * View / Download for a certificate (data/experienceData.js). With an `image` and `envelope`, a plain click on
- * View opens the envelope viewer; ctrl/cmd/shift/middle clicks still open the file. Missing files show "pending".
+ * View opens the envelope viewer; ctrl/cmd/shift/middle clicks still open the file. A certificate with no `file`
+ * says so; tests/unit/data.test.js checks that every listed file exists, so nothing is requested blindly.
  */
 export default function CertificateActions({ cert }) {
-  const available = useFileAvailable(cert.file);
   const [viewing, setViewing] = useState(false);
-  if (!cert.file || !available) return <span className="ex__pending">Certificate file pending</span>;
+  if (!cert.file) return <span className="ex__pending">Certificate file not available yet</span>;
   const envelope = Boolean(cert.image && cert.envelope);
   const onView = (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

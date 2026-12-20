@@ -249,6 +249,32 @@
   font-weight: 800;
 }
 
+.cr__direct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.cr__direct span {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cr__direct a {
+  display: inline-block;
+  padding: 4px 0;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cr__direct a:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 2px;
+}
+
 /* ---------- the player ---------- */
 .cr__deck {
   display: grid;

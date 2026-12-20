@@ -63,6 +63,7 @@ function Item({ job, open, onToggle, onCert }) {
 export default function ExpReceipt() {
   const feed = useRef(null);
   const tl = useRef(null);
+  const tear = useRef(null); // the old receipt leaving, while it is leaving
   const slips = useRef({});
   const [mode, setMode] = useState('all');
   const [open, setOpen] = useState(() => new Set([workExperience[0].id]));
@@ -106,6 +107,7 @@ export default function ExpReceipt() {
     return () => {
       io.disconnect();
       tl.current?.revert();
+      tear.current?.revert();
     };
   }, [print]);
 
@@ -114,20 +116,32 @@ export default function ExpReceipt() {
     if (printed.current) print();
   }, [mode, print]);
 
-  /** A key on the printer: tear the current receipt off, then print the chosen one. */
+  /** A key on the printer: tear the current receipt off, then print the chosen one. A newer key interrupts. */
   const choose = (m) => {
-    if (m === mode || printing) return;
     const el = feed.current;
+    const tearing = !!tear.current;
+    if (m === mode && !tearing) return;
     if (reduced() || !printed.current) return setMode(m);
+    tear.current?.revert();
+    tear.current = null;
     tl.current?.revert();
+    el.style.transform = '';
+    el.style.opacity = '';
+    if (tearing || printing) {
+      // no second tear: feed the new choice straight out
+      if (m === mode) return print();
+      el.style.height = '0px';
+      return setMode(m);
+    }
     setPrinting(true);
-    animate(el, {
+    tear.current = animate(el, {
       translateY: [0, 60],
       rotate: [0, 5],
       opacity: [1, 0],
       duration: 320,
       ease: 'inQuad',
       onComplete: () => {
+        tear.current = null;
         el.style.transform = '';
         el.style.opacity = '';
         el.style.height = '0px';

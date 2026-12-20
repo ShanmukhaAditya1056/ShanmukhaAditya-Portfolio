@@ -7,6 +7,7 @@ import { PET_TOUR_EVENT } from '../../lib/pet.js';
 import { chooseAudience, doneAsking, takeAskTurn } from '../../lib/audience.js';
 import { createEngine, markGreeted } from './engine.js';
 import { createTour } from './tour.js';
+import { coversContent } from '../../lib/petShy.js';
 import { installClock, installEasterEggs, installHoverLines, installMeasure, installSectionLines } from './features.js';
 import { BEST_PROJECT, COPY_FAIL, COPY_LINE, MENU } from './lines.js';
 import Cloud from './Cloud.jsx';
@@ -64,6 +65,34 @@ export default function Compass({ onHide, startTour }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- startTour only matters on mount
 
   useEffect(() => api.current?.emit('path', path), [path]);
+
+  // Step aside when text or a control is underneath; hovering or focusing brings it back (Compass.css .is-shy).
+  useEffect(() => {
+    const el = rootRef.current;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      // offset* ignore CSS transforms, so the answer doesn't change once it has moved aside
+      const rect = { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight };
+      rect.right = rect.left + rect.width;
+      rect.bottom = rect.top + rect.height;
+      const ignore = '.pet, .pet-ruler, .site-bg';
+      el.classList.toggle('is-shy', coversContent(rect, ignore));
+      // a passing remark is dropped rather than shown over something (menus and tour stops were asked for)
+      const say = el.querySelector('.cloud--say');
+      if (say) say.classList.toggle('is-covering', coversContent(say.getBoundingClientRect(), ignore));
+    };
+    const queue = () => (frame ||= requestAnimationFrame(check));
+    const poll = setInterval(queue, 700); // content also moves without a scroll (printer, drawers, pages)
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      clearInterval(poll);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, []);
 
   // While the stage asks, the corner Compass is away (the stage's big one lands on its spot afterwards).
   // classList, not className: the engine keeps its own classes on this element.

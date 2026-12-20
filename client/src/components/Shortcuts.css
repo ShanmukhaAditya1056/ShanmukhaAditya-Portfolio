@@ -42,14 +42,14 @@
   border: 0 solid rgb(var(--rgb-ink));
 }
 .kb__tick--tl {
-  top: -1px;
-  left: -1px;
+  top: 0;
+  left: 0;
   border-top-width: 2px;
   border-left-width: 2px;
 }
 .kb__tick--br {
-  right: -1px;
-  bottom: -1px;
+  right: 0;
+  bottom: 0;
   border-right-width: 2px;
   border-bottom-width: 2px;
 }

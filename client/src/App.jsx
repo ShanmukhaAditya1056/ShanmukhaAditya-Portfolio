@@ -9,7 +9,8 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Footer from './components/footer/FooterKerb.jsx';
 import { CASE_STUDIES } from './data/caseStudies.js';
 import { profile } from './data/profile.js';
-import { registerPreload, useLocation } from './lib/router.jsx';
+import { markIntroSeen, shouldPlayIntro } from './lib/intro.js';
+import { registerPreload, useLocation, useScrollRestore } from './lib/router.jsx';
 import { OPEN_RESUME_EVENT } from './lib/resume.js';
 import Hero from './sections/Hero.jsx';
 import TapeBreak from './components/TapeBreak.jsx';
@@ -83,14 +84,17 @@ function RouteFallback() {
  *  z-0  fixed blueprint grid  (SiteBackground / index.css .site-bg)
  *  z-20 content
  *  z-40 section rail · z-70 full-screen menu (z-75 its button) · z-80 dialogs · z-90 command palette
- *  z-[9999] intro: every page load, and again from Replay intro (footer / command palette)
+ *  z-[9999] intro: once per browser session (lib/intro.js), and again from Replay intro (footer / command palette)
  */
 export default function App() {
   const { path, hash } = useLocation();
   const route = resolve(path);
-  const [introRun, setIntroRun] = useState(1); // 1 = plays on load
-  // Links straight to a recruiter / HR summary get the short intro: a taste of the design, then the facts.
-  const [shortIntro] = useState(() => route.name === 'brief');
+  const [intro, setIntro] = useState(() => ({ run: shouldPlayIntro(route.name) ? 1 : 0, replay: false }));
+  const replayIntro = () => setIntro((i) => ({ run: i.run + 1, replay: true }));
+  useEffect(() => {
+    if (intro.run) markIntroSeen();
+  }, [intro.run]);
+  const restore = useScrollRestore();
   const [resumeOpen, setResumeOpen] = useState(false);
   const first = useRef(true);
 
@@ -107,7 +111,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const open = () => setIntroRun((r) => r + 1);
+    const open = () => setIntro((i) => ({ run: i.run + 1, replay: true }));
     window.addEventListener(OPEN_INTRO_EVENT, open);
     return () => window.removeEventListener(OPEN_INTRO_EVENT, open);
   }, []);
@@ -119,6 +123,13 @@ export default function App() {
     const isFirst = first.current;
     first.current = false;
     const id = hash.slice(1);
+    const y = restore(); // set when Back / Forward returns to a page that had been scrolled
+    if (y !== null) {
+      const jump = () => window.scrollTo({ top: y, behavior: 'instant' });
+      jump();
+      const timers = [setTimeout(jump, 150), setTimeout(jump, 600)]; // after lazy pages and sections render
+      return () => timers.forEach(clearTimeout);
+    }
     if (id) {
       const jump = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
       jump();
@@ -151,9 +162,11 @@ export default function App() {
       >
         Skip to content
       </a>
-      <ErrorBoundary key={introRun} fallback={null} onError={unlockPage}>
-        <IntroLoader force={introRun > 1} short={shortIntro && introRun === 1} />
-      </ErrorBoundary>
+      {intro.run > 0 && (
+        <ErrorBoundary key={intro.run} fallback={null} onError={unlockPage}>
+          <IntroLoader force={intro.replay} />
+        </ErrorBoundary>
+      )}
       <SiteBackground />
       <ErrorBoundary fallback={null}>
         <SiteNav route={route.name} />
@@ -169,7 +182,7 @@ export default function App() {
       </main>
       {route.name !== 'gallery' && (
         <ErrorBoundary resetKey={path} fallback={null}>
-          <Footer onReplayIntro={() => setIntroRun((r) => r + 1)} />
+          <Footer onReplayIntro={replayIntro} />
         </ErrorBoundary>
       )}
       {route.name !== 'gallery' && (

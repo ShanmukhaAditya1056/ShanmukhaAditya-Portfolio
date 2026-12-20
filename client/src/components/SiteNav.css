@@ -370,7 +370,7 @@
 .menu__num {
   font: 500 12px var(--mono);
   letter-spacing: 0.12em;
-  opacity: 0.6;
+  opacity: 0.8;
   transition: opacity 0.3s;
 }
 .menu__text {
@@ -399,8 +399,8 @@
 /* while browsing, the other rows drop to outline drawings */
 .menu__nav:hover .menu__link:not(.is-peek) .menu__text,
 .menu__nav:focus-within .menu__link:not(.is-peek) .menu__text {
-  color: transparent;
-  -webkit-text-stroke-color: rgb(var(--rgb-ink) / 0.55);
+  color: rgb(var(--rgb-ink) / 0.6); /* faded, still readable: 4:1 on the ground */
+  -webkit-text-stroke-color: rgb(var(--rgb-ink) / 0.6);
 }
 .menu__link.is-peek .menu__text {
   transform: translateX(12px);

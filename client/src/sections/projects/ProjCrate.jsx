@@ -4,7 +4,9 @@ import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProjectMedia from '../../components/projects/ProjectMedia.jsx';
+import { CASE_STUDY_PATH } from '../../data/caseStudies.js';
 import usePortfolioProjects from '../../hooks/usePortfolioProjects.js';
+import { Link } from '../../lib/router.jsx';
 import { ProjHead, ProjectActions, cats, fine, ordered, reduced, shortTitle, useProjectDialogs } from './projShared.jsx';
 import './ProjCrate.css';
 
@@ -217,6 +219,21 @@ export default function ProjCrate() {
                 <ChevronRight aria-hidden="true" />
               </button>
             </div>
+            <nav className="cr__direct" aria-label="Open a project directly">
+              <span>Straight to a project:</span>
+              {projects.map((p) =>
+                CASE_STUDY_PATH[p.id] ? (
+                  <Link key={p.id} to={CASE_STUDY_PATH[p.id]}>
+                    {shortTitle(p.title)}
+                  </Link>
+                ) : p.repoUrl ? (
+                  <a key={p.id} href={p.repoUrl} target="_blank" rel="noopener noreferrer">
+                    {shortTitle(p.title)}
+                    <span className="sr-only"> on GitHub (opens in a new tab)</span>
+                  </a>
+                ) : null
+              )}
+            </nav>
             <ol className="cr__index" aria-label="Records in the crate">
               {projects.map((p, i) => (
                 <li key={p.id}>

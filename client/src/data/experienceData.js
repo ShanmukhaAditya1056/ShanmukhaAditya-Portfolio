@@ -91,8 +91,7 @@ export const certifications = [
     id: 'fullstack-professional',
     title: 'Full-Stack Web Development Professional Certificate',
     issuer: 'Professional Certificate',
-    file: '/certificates/full-stack-web-development.pdf',
-    downloadName: 'Shanmukha-Aditya-Full-Stack-Certificate.pdf',
+    // no file yet: add `file` and `downloadName` when the certificate is in client/public/certificates/
     summary: 'End-to-end MERN architecture, REST API security, and deployment workflows.',
     competencies: ['MERN Architecture', 'REST API Security', 'Deployment Workflows', 'CI/CD'],
   },
