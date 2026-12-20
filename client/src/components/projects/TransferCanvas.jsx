@@ -4,6 +4,7 @@ import 'pixi.js/unsafe-eval'; // Pixi v8 needs this when the page forbids eval-s
 import { ACCOUNTS, RISK, TRANSFERS, byId, inr } from './transferData.js';
 import TransferGraph from './TransferGraph.jsx';
 import { num, useThemeVersion } from '../../lib/palette.js';
+import { hasWebGL } from '../../lib/webgl.js';
 
 const VIEW_W = 660;
 const VIEW_H = 400;
@@ -37,10 +38,11 @@ export default function TransferCanvas({ selected, onSelect }) {
   const api = useRef(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(() => !hasWebGL());
   const theme = useThemeVersion(); // day/night: rebuild with the new colours
 
   useEffect(() => {
+    if (failed) return undefined;
     let app = null;
     const INK = num('ink');
     const RED = num('red');

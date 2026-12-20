@@ -19,6 +19,7 @@ import '@babylonjs/core/Animations/animatable'; // scene.beginAnimation
 import projects from '../../../shared/projects.json';
 import { css, hex, useThemeVersion } from '../lib/palette.js';
 import { Link } from '../lib/router.jsx';
+import { hasWebGL } from '../lib/webgl.js';
 
 /** Three stations, laid out on a circle. Content comes from shared/projects.json; tone is a palette name (lib/palette.js). */
 const STATIONS = [
@@ -71,10 +72,12 @@ export default function Gallery() {
   const canvas = useRef(null);
   const api = useRef(null);
   const [active, setActive] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(() => !hasWebGL());
+  const [lost, setLost] = useState(false);
   const theme = useThemeVersion(); // day/night: rebuild the scene in the new colours
 
   useEffect(() => {
+    if (failed) return undefined;
     let engine;
     try {
       engine = new Engine(canvas.current, true, { preserveDrawingBuffer: false, stencil: true });
@@ -159,6 +162,9 @@ export default function Gallery() {
 
     if (!reduced) scene.registerBeforeRender(() => (ring.rotation.y += 0.002));
     engine.runRenderLoop(() => scene.render());
+    // Babylon rebuilds its GPU resources itself; this only tells the visitor what is happening
+    engine.onContextLostObservable.add(() => setLost(true));
+    engine.onContextRestoredObservable.add(() => setLost(false));
     const onResize = () => engine.resize();
     window.addEventListener('resize', onResize);
     api.current = { focus };
@@ -170,7 +176,7 @@ export default function Gallery() {
       scene.dispose();
       engine.dispose();
     };
-  }, [theme]);
+  }, [theme, failed]);
 
   useEffect(() => api.current?.focus(active), [active]);
 
@@ -202,7 +208,16 @@ export default function Gallery() {
             <Link to={station.path} className="text-link mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold">
               <BookOpen className="size-4" aria-hidden="true" /> {station.path.startsWith('/projects') ? 'Read the case study' : 'See it in Projects'}
             </Link>
-            {failed && <p className="mt-3 text-[13px] text-blossom-soft">3D is unavailable in this browser; the stations are listed above.</p>}
+            {failed && (
+              <p className="mt-3 text-[13px] text-blossom-soft" role="status">
+                3D is unavailable in this browser; the stations are listed above.
+              </p>
+            )}
+            {lost && (
+              <p className="mt-3 text-[13px] text-blossom-soft" role="status">
+                The graphics context was lost. The room returns when the browser restores it.
+              </p>
+            )}
           </div>
         </div>
       </div>

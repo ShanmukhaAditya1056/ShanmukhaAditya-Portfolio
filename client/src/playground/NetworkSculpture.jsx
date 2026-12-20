@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { getProject, types } from '@theatre/core';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { hex, useThemeVersion } from '../lib/palette.js';
+import { hasWebGL } from '../lib/webgl.js';
 
 /**
  * Network sculpture: Three.js geometry + materials, rendered through React Three Fiber, with a
@@ -61,10 +62,33 @@ function useNetwork(count = 140, radius = 2.6) {
   }, [count, radius]);
 }
 
+/** Flat drawing of the sculpture for browsers without WebGL. */
+function StaticNetwork() {
+  const nodes = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * Math.PI * 2;
+    const r = i % 2 ? 76 : 96;
+    return [160 + Math.cos(a) * r * 1.3, 100 + Math.sin(a) * r];
+  });
+  return (
+    <svg viewBox="0 0 320 200" className="h-full w-full" role="img" aria-label="Still drawing of the network sculpture: a knot inside a ring of linked nodes">
+      <g stroke="rgb(var(--rgb-ink))" strokeOpacity="0.35" fill="none">
+        {nodes.map(([x, y], i) => (
+          <path key={i} d={`M${x} ${y} L${nodes[(i + 1) % 28].join(' ')} M${x} ${y} L${nodes[(i + 5) % 28].join(' ')}`} />
+        ))}
+      </g>
+      <path d="M160 62c48 0 62 62 18 70s-70-44-42-60 72 12 52 44-84 22-76-14 24-40 48-40z" fill="none" stroke="rgb(var(--rgb-red))" strokeWidth="11" strokeLinecap="round" />
+      {nodes.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="3.5" fill={i % 5 === 0 ? 'rgb(var(--rgb-ink))' : 'rgb(var(--rgb-red))'} />
+      ))}
+    </svg>
+  );
+}
+
 function Sculpture({ reduced }) {
   const group = useRef();
   const nodes = useRef();
   const { pts, lines } = useNetwork();
+  useEffect(() => () => lines.dispose(), [lines]); // passed as a prop, so R3F does not free it
   useEffect(() => {
     const m = new THREE.Matrix4();
     pts.forEach((p, i) => nodes.current.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z)));
@@ -118,8 +142,11 @@ export default function NetworkSculpture() {
   const [playing, setPlaying] = useState(false);
   const theme = useThemeVersion(); // day/night: remount the scene in the new colours
   const [position, setPosition] = useState(0);
+  const [supported] = useState(hasWebGL);
+  const [lost, setLost] = useState(false);
 
   useEffect(() => {
+    if (!supported) return undefined;
     let raf = 0;
     const tick = () => {
       setPosition(sheet.sequence.position);
@@ -151,10 +178,36 @@ export default function NetworkSculpture() {
     play();
   };
 
+  // three restores its own GPU state; preventDefault is what allows the browser to give the context back
+  const watchContext = ({ gl }) => {
+    gl.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      setLost(true);
+    });
+    gl.domElement.addEventListener('webglcontextrestored', () => setLost(false));
+  };
+
+  if (!supported)
+    return (
+      <div data-webgl="unavailable">
+        <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-av-cream">
+          <StaticNetwork />
+        </div>
+        <p className="mt-3 text-[13px] text-ivory/75" role="status">
+          3D is not available in this browser, so this is a still drawing. Turning on hardware acceleration usually fixes it.
+        </p>
+      </div>
+    );
+
   return (
     <div>
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-av-cream">
-        <Canvas key={theme} dpr={[1, 1.5]} camera={{ position: [0, 1.5, 9], fov: 45 }} gl={{ antialias: true }} data-engine="r3f" aria-hidden="true">
+        {lost && (
+          <p className="absolute inset-0 z-10 grid place-items-center bg-av-cream p-4 text-center text-[13px] text-ivory" role="status">
+            The graphics context was lost. The sculpture returns when the browser restores it.
+          </p>
+        )}
+        <Canvas key={theme} dpr={[1, 1.5]} camera={{ position: [0, 1.5, 9], fov: 45 }} gl={{ antialias: true }} onCreated={watchContext} data-engine="r3f" aria-hidden="true">
           <color attach="background" args={[hex('cream')]} />
           <ambientLight intensity={0.4} />
           <directionalLight position={[4, 6, 5]} intensity={2.2} color={hex('ink')} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
 import { SECTIONS_READY_EVENT } from '../hooks/useScrollSpy.js';
 import About from './About.jsx';
@@ -48,5 +49,9 @@ export default function HomeRest() {
     return undefined;
   }, [go, count]);
 
-  return SECTIONS.slice(0, count).map((Section, i) => <Section key={i} />);
+  return SECTIONS.slice(0, count).map((Section, i) => (
+    <ErrorBoundary key={i} name="section" title="This section did not load.">
+      <Section />
+    </ErrorBoundary>
+  ));
 }

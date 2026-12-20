@@ -33,6 +33,7 @@ export default function AskStage({ home, onDone }) {
   const entrance = useRef(null);
   const flying = useRef(false);
   const hold = useRef(null);
+  const flights = useRef([]); // exit timelines, so none fires onDone after the stage is gone
   const helloFor = useRef(null); // the pick being greeted; any click or key moves on
   const petBefore = useRef(null); // where Compass stood before the stage closed up around the hello
   const [picked, setPicked] = useState(null);
@@ -60,6 +61,8 @@ export default function AskStage({ home, onDone }) {
     }, root);
     return () => {
       ctx.revert();
+      hold.current?.kill();
+      flights.current.forEach((t) => t.kill());
       html.classList.remove('is-asking');
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -74,6 +77,7 @@ export default function AskStage({ home, onDone }) {
     entrance.current?.progress(1); // skipped mid-entrance: land everything first
     const q = gsap.utils.selector(rootRef.current);
     const tl = gsap.timeline({ onComplete: done });
+    flights.current.push(tl);
     tl.to(q('.ask__copy, .ask__opts, .ask__skip, .ask__hello'), { opacity: 0, y: -14, duration: 0.3, ease: 'power1.in' });
     const to = home()?.getBoundingClientRect();
     const from = petRef.current.querySelector('svg').getBoundingClientRect();
@@ -109,8 +113,9 @@ export default function AskStage({ home, onDone }) {
     const q = gsap.utils.selector(root);
     const card = root.querySelector(`[data-id="${id}"]`);
     card.classList.add('is-picked');
-    gsap
-      .timeline({ onComplete: greet })
+    const out = gsap.timeline({ onComplete: greet });
+    flights.current.push(out);
+    out
       .to(q('.ask__opt:not(.is-picked)'), { opacity: 0, y: 14, duration: 0.25 })
       .to(card, { scale: 1.03, duration: 0.18, yoyo: true, repeat: 1 })
       .to(q('.ask__copy, .ask__opts, .ask__skip'), { opacity: 0, y: -14, duration: 0.3, ease: 'power1.in' });

@@ -5,6 +5,7 @@ import SiteNav from './components/SiteNav.jsx';
 import CommandPalette, { OPEN_INTRO_EVENT } from './components/CommandPalette.jsx';
 import Shortcuts from './components/Shortcuts.jsx';
 import SitePet from './components/pet/SitePet.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Footer from './components/footer/FooterKerb.jsx';
 import { CASE_STUDIES } from './data/caseStudies.js';
 import { profile } from './data/profile.js';
@@ -49,6 +50,12 @@ function resolve(path) {
   if (path === '/recruiter') return { name: 'brief', kind: 'recruiter', title: `Recruiter summary | ${profile.name}` };
   if (path === '/hr') return { name: 'brief', kind: 'hr', title: `HR fact sheet | ${profile.name}` };
   return { name: 'notfound', title: `Page not found | ${profile.name}` };
+}
+
+/** The intro hides the page and locks scrolling; if it breaks, give both back. */
+function unlockPage() {
+  document.documentElement.style.overflow = '';
+  for (const el of document.querySelectorAll('#main, .site-chrome, footer')) el.style.opacity = '';
 }
 
 function Home() {
@@ -144,25 +151,43 @@ export default function App() {
       >
         Skip to content
       </a>
-      <IntroLoader key={introRun} force={introRun > 1} short={shortIntro && introRun === 1} />
+      <ErrorBoundary key={introRun} fallback={null} onError={unlockPage}>
+        <IntroLoader force={introRun > 1} short={shortIntro && introRun === 1} />
+      </ErrorBoundary>
       <SiteBackground />
-      <SiteNav route={route.name} />
-      <CommandPalette />
-      <Shortcuts />
+      <ErrorBoundary fallback={null}>
+        <SiteNav route={route.name} />
+      </ErrorBoundary>
+      <ErrorBoundary resetKey={path} fallback={null}>
+        <CommandPalette />
+        <Shortcuts />
+      </ErrorBoundary>
       <main id="main">
-        <Suspense fallback={<RouteFallback />}>{page}</Suspense>
+        <ErrorBoundary resetKey={path} name="page" title="This page did not load.">
+          <Suspense fallback={<RouteFallback />}>{page}</Suspense>
+        </ErrorBoundary>
       </main>
-      {route.name !== 'gallery' && <Footer onReplayIntro={() => setIntroRun((r) => r + 1)} />}
-      {route.name !== 'gallery' && <SitePet />}
+      {route.name !== 'gallery' && (
+        <ErrorBoundary resetKey={path} fallback={null}>
+          <Footer onReplayIntro={() => setIntroRun((r) => r + 1)} />
+        </ErrorBoundary>
+      )}
+      {route.name !== 'gallery' && (
+        <ErrorBoundary resetKey={path} fallback={null}>
+          <SitePet />
+        </ErrorBoundary>
+      )}
       <div className="print-block" aria-hidden="true">
         <span>{profile.name}</span>
         <span>Portfolio · drawing set</span>
         <span>{window.location.host}</span>
       </div>
       {resumeOpen && (
-        <Suspense fallback={null}>
-          <ResumeViewer onClose={() => setResumeOpen(false)} />
-        </Suspense>
+        <ErrorBoundary fallback={null} onError={() => (setResumeOpen(false), window.open(profile.resume, '_blank', 'noopener'))}>
+          <Suspense fallback={null}>
+            <ResumeViewer onClose={() => setResumeOpen(false)} />
+          </Suspense>
+        </ErrorBoundary>
       )}
       <Toaster
         position="bottom-center"

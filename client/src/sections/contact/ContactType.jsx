@@ -193,7 +193,10 @@ export default function ContactType() {
   }, []);
   useEffect(() => {
     if (!canDrag) return undefined;
-    const [lv] = Draggable.create(lever.current, {
+    // held here: React empties the refs before an unmounting component's effect cleanup runs
+    const leverEl = lever.current;
+    const paperEl = paper.current;
+    const [lv] = Draggable.create(leverEl, {
       type: 'rotation',
       bounds: { minRotation: 0, maxRotation: 50 },
       dragClickables: true,
@@ -203,22 +206,23 @@ export default function ContactType() {
           setTimeout(() => (justDragged.current = false), 0);
           returnRef.current();
         }
-        gsap.to(lever.current, { rotation: 0, duration: 0.35, ease: 'back.out(3)' });
+        gsap.to(leverEl, { rotation: 0, duration: 0.35, ease: 'back.out(3)' });
       },
     });
-    const [sheet] = Draggable.create(paper.current, {
+    const [sheet] = Draggable.create(paperEl, {
       type: 'y',
       trigger: grip.current,
       bounds: { minY: -120, maxY: 0 },
       onRelease() {
         if (this.y < -70) formEl.current?.requestSubmit();
-        gsap.to(paper.current, { y: 0, duration: 0.45, ease: 'back.out(2)' });
+        gsap.to(paperEl, { y: 0, duration: 0.45, ease: 'back.out(2)' });
       },
     });
     return () => {
       lv.kill();
       sheet.kill();
-      gsap.set([lever.current, paper.current], { clearProps: 'transform' });
+      gsap.killTweensOf([leverEl, paperEl]);
+      gsap.set([leverEl, paperEl], { clearProps: 'transform' });
     };
   }, [canDrag]);
 
@@ -227,14 +231,15 @@ export default function ContactType() {
     if (status.type !== 'success') return undefined;
     setCopy({ ...sent.current, ref: status.ref });
     if (reduced()) return undefined;
+    const paperEl = paper.current;
     const tl = gsap
       .timeline()
-      .to(paper.current, { yPercent: -60, opacity: 0, duration: 0.55, ease: 'power2.in' })
-      .set(paper.current, { yPercent: 40 })
-      .to(paper.current, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'power3.out', clearProps: 'opacity' });
+      .to(paperEl, { yPercent: -60, opacity: 0, duration: 0.55, ease: 'power2.in' })
+      .set(paperEl, { yPercent: 40 })
+      .to(paperEl, { yPercent: 0, opacity: 1, duration: 0.6, ease: 'power3.out', clearProps: 'opacity' });
     return () => {
       tl.kill();
-      gsap.set(paper.current, { yPercent: 0, opacity: 1, clearProps: 'opacity' });
+      gsap.set(paperEl, { yPercent: 0, opacity: 1, clearProps: 'opacity' });
     };
   }, [status]);
 

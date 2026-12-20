@@ -64,7 +64,8 @@ export default function Hero() {
   useEffect(() => {
     const eyes = whites.current;
     if (!eyes || reduced) return undefined;
-    const moves = irises.current.map((el) => ({
+    const irisEls = [...irises.current]; // React empties the refs before cleanup runs
+    const moves = irisEls.map((el) => ({
       x: gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3.out' }),
       y: gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3.out' }),
     }));
@@ -128,7 +129,7 @@ export default function Hero() {
       window.removeEventListener('touchmove', onTouch);
       document.documentElement.removeEventListener('mouseleave', onLeave);
       clearTimeout(idle);
-      gsap.killTweensOf(irises.current);
+      gsap.killTweensOf(irisEls);
     };
   }, [reduced]);
 

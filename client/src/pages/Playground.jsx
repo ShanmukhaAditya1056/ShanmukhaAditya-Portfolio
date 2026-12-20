@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { ArrowLeft, Play, X } from 'lucide-react';
+import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import { Link, navigate, preloadRoute } from '../lib/router.jsx';
 
 /**
@@ -87,15 +88,17 @@ function Experiment({ exp, active, onLaunch, onClose }) {
       <p className="mt-1.5 text-[13px] text-ivory/75">Controls: {exp.controls}</p>
       {active && Component && (
         <div className="mt-4" aria-live="polite">
-          <Suspense
-            fallback={
-              <div className="grid aspect-[16/10] place-items-center rounded-xl border border-white/12 bg-av-cream" role="status">
-                <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/75">Loading {exp.tools[0]}…</span>
-              </div>
-            }
-          >
-            <Component />
-          </Suspense>
+          <ErrorBoundary name={exp.id} title="This experiment could not start.">
+            <Suspense
+              fallback={
+                <div className="grid aspect-[16/10] place-items-center rounded-xl border border-white/12 bg-av-cream" role="status">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/75">Loading {exp.tools[0]}…</span>
+                </div>
+              }
+            >
+              <Component />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
     </article>

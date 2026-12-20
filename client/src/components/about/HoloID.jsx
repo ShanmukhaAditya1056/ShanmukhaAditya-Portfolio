@@ -40,6 +40,7 @@ export default function HoloID({ reduced = false }) {
   const stage = useRef(null);
   const card = useRef(null);
   const statusRef = useRef(null); // text written imperatively (decode effect), never by React
+  const scanTl = useRef(null);
   const rosette = useRosette();
   const [flipped, setFlipped] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -142,7 +143,7 @@ export default function HoloID({ reduced = false }) {
     }
     const o = { p: 0 };
     const target = 'ACCESS GRANTED';
-    gsap
+    scanTl.current = gsap
       .timeline({ onComplete: finish })
       .fromTo(stage.current.querySelector('.hid__beam'), { top: '0%', autoAlpha: 1 }, { top: '100%', duration: 1.1, ease: 'power2.inOut' })
       .to(stage.current.querySelector('.hid__beam'), { autoAlpha: 0, duration: 0.2 })
@@ -164,16 +165,21 @@ export default function HoloID({ reduced = false }) {
   // Scan once the first time the card is seen
   useEffect(() => {
     statusRef.current.textContent = 'STANDBY';
+    let timer = 0;
     const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
-        setTimeout(scan, 700);
+        timer = setTimeout(scan, 700);
       },
       { threshold: 0.6 }
     );
     io.observe(stage.current);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
+      scanTl.current?.kill();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
