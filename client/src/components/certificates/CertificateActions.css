@@ -26,5 +26,5 @@
 }
 .ex__pending {
   font: italic 400 12px var(--mono, ui-monospace, monospace);
-  opacity: 0.55;
+  opacity: 0.75;
 }

@@ -268,7 +268,13 @@ export default function CommandPalette() {
     } else if (e.key === 'End' && flat.length) {
       e.preventDefault();
       setCursor(flat.length - 1);
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'Tab') {
+      // the options are reached with the arrows; Tab stays between the field and the close button
+      e.preventDefault();
+      const stops = [...e.currentTarget.querySelectorAll('input, button:not([tabindex="-1"])')];
+      const at = stops.indexOf(document.activeElement);
+      stops[(at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus();
+    } else if (e.key === 'Enter' && e.target === inputRef.current) {
       e.preventDefault();
       run(flat[cursor]);
     } else if (e.key === 'Escape') {

@@ -18,7 +18,7 @@
     opacity 0.3s ease;
 }
 .pet.is-shy:not(:hover):not(:focus-within):not(.is-peek):not(.is-held) {
-  translate: -55% 30%;
+  translate: -50% 30%;
   scale: 0.6;
   opacity: 0.85;
 }

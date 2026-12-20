@@ -210,7 +210,7 @@ html.paper .ad__desk {
   margin-bottom: calc(var(--u) * 0.3);
   font-weight: 700;
   font-size: calc(var(--u) * 1.45);
-  color: rgb(var(--rgb-red-text));
+  color: #9e2a20; /* the page stays light at night, so the red stays dark */
 }
 
 /* ID card on its lanyard */

@@ -179,8 +179,11 @@ export default function AboutDesk({ onChat }) {
   };
 
   const obj = (id, label, children, extra = '') => (
-    <button type="button" className={`ad__obj ad__obj--${id}${active === id ? ' is-on' : ''} ${extra}`} onClick={() => pick(id)} aria-label={label} aria-pressed={id === 'id' || id === 'phone' ? undefined : active === id}>
+    <button type="button" className={`ad__obj ad__obj--${id}${active === id ? ' is-on' : ''} ${extra}`} onClick={() => pick(id)} aria-pressed={id === 'id' || id === 'phone' ? undefined : active === id}>
       {children}
+      {/* named from its content, so what is written on the object is part of its name (WCAG 2.5.3).
+          Last, so the :nth-child rules on the things inside still count from the first. */}
+      <span className="sr-only">. {label}</span>
     </button>
   );
 
@@ -316,7 +319,14 @@ export default function AboutDesk({ onChat }) {
       </div>
 
       <Dialog open={idOpen} onOpenChange={setIdOpen}>
-        <DialogContent size="md">
+        {/* opened from state, not a DialogTrigger, so the card on the desk is refocused by hand */}
+        <DialogContent
+          size="md"
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            root.current?.querySelector('.ad__obj--id')?.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Clearance card</DialogTitle>
             <DialogDescription>Tilt it, drag it, or tap it to flip.</DialogDescription>

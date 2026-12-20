@@ -523,7 +523,7 @@
 .cy__tray-empty {
   font: 500 12px var(--mono);
   color: var(--cream);
-  opacity: 0.7;
+  opacity: 0.85;
 }
 .cy__done {
   position: relative;

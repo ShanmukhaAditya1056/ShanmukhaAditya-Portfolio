@@ -69,7 +69,7 @@ function Details({ account, onSelect }) {
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-mono text-[15px] font-bold text-white">{account.id}</h3>
-          <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold" style={{ color: risk.color, borderColor: `color-mix(in srgb, ${risk.color} 50%, transparent)` }}>
+          <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold" style={{ color: account.risk === 'high' ? 'rgb(var(--rgb-red-text))' : risk.color, borderColor: `color-mix(in srgb, ${risk.color} 50%, transparent)` }}>
             {risk.label}
           </span>
         </div>
