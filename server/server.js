@@ -35,6 +35,8 @@ app.use(
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
         // The client fetches `portfolio`-tagged repositories straight from GitHub (client/src/hooks/usePortfolioProjects.js).
         'connect-src': ["'self'", 'https://api.github.com', 'https://raw.githubusercontent.com'],
+        'worker-src': ["'self'", 'blob:'],
+        'frame-ancestors': ["'none'"],
       },
     },
   })

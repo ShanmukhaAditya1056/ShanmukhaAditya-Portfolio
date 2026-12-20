@@ -130,6 +130,9 @@ export function SubmitLabel({ form, ready, busy, done }) {
 export function FormStatus({ status, className }) {
   return (
     <div aria-live="polite">
+      {status.type === 'sending' && status.slow && (
+        <p className={className}>The mail server was asleep and is waking up. This can take up to a minute; your message is safe.</p>
+      )}
       {status.type === 'success' && (
         <div role="status" className={`${className} is-ok`}>
           <SuccessCheck size={44} />
@@ -139,9 +142,12 @@ export function FormStatus({ status, className }) {
         </div>
       )}
       {status.type === 'error' && (
-        <p role="alert" className={`${className} is-bad`}>
-          {status.message}
-        </p>
+        <div className={`${className} is-bad`}>
+          <p role="alert">{status.message} What you typed is still here.</p>
+          <button type="submit" className="cs__btn">
+            Try again
+          </button>
+        </div>
       )}
     </div>
   );

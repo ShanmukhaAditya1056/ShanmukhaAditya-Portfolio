@@ -475,6 +475,9 @@
 .cy__status p {
   margin: 0;
 }
+.cy__status.is-bad p {
+  flex: 1;
+}
 .cy__status.is-bad {
   background: #ffd9cf;
   font-weight: 600;

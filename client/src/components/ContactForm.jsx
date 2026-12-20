@@ -12,6 +12,20 @@ const MIN_FILL_MS = 2500;
 const COOLDOWN_MS = 30_000;
 const COOLDOWN_KEY = 'contact:lastSentAt';
 
+// The mail server sleeps when idle (Render's free tier) and can take most of a minute to answer the first request.
+const SEND_TIMEOUT_MS = 70_000;
+const SLOW_MS = 6000;
+
+let warmed = false;
+/** Wake the server before the visitor presses send. Failures are ignored; the next call tries again. */
+export function warmUpServer() {
+  if (warmed) return;
+  warmed = true;
+  api.get('/api/health', { timeout: SEND_TIMEOUT_MS }).catch(() => {
+    warmed = false;
+  });
+}
+
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const TAG_RE = /<\/?[a-z!?][^>]*>/i;
 const CRLF_RE = /[\r\n]/;
@@ -88,6 +102,7 @@ export function useContactForm() {
   const [signName, setSignName] = useState('');
   const mountTimestamp = useRef(Date.now());
   const typer = useRef(0);
+  const inFlight = useRef(false); // state updates too late to stop a second Enter in the same tick
 
   // Cooldown countdown (persisted in localStorage so a reload doesn't reset it).
   useEffect(() => {
@@ -124,7 +139,7 @@ export function useContactForm() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (inFlight.current) return;
 
     const left = readCooldown();
     if (left > 0) {
@@ -154,11 +169,13 @@ export function useContactForm() {
       return;
     }
 
+    inFlight.current = true;
     setIsSubmitting(true);
     setStatus({ type: 'sending' });
     const toastId = toast.loading('Sending your message…');
+    const slow = setTimeout(() => setStatus({ type: 'sending', slow: true }), SLOW_MS);
     try {
-      await api.post('/api/contact', clean);
+      await api.post('/api/contact', clean, { timeout: SEND_TIMEOUT_MS });
       writeCooldown();
       setCooldownLeft(COOLDOWN_MS);
       toast.success("Thanks! Your message is on its way — I'll reply soon.", { id: toastId });
@@ -195,6 +212,8 @@ export function useContactForm() {
         toast.error(res.data?.error || 'Could not send right now. Please email me directly.', { id: toastId });
       }
     } finally {
+      clearTimeout(slow);
+      inFlight.current = false;
       setIsSubmitting(false);
     }
   };

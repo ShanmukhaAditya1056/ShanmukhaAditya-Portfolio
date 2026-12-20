@@ -46,7 +46,8 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const fresh = cache.repos && Date.now() - cache.at < CACHE_MS;
-  if (!fresh || req.query.refresh === '1') {
+  // forcing a refetch is a development aid; in production it would let anyone spend the GitHub quota
+  if (!fresh || (req.query.refresh === '1' && process.env.NODE_ENV !== 'production')) {
     try {
       cache = { at: Date.now(), repos: await fetchRepos() };
     } catch (err) {

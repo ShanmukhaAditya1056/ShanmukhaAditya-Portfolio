@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
 import { ArrowUp, Bell, CornerDownLeft, RotateCw } from 'lucide-react';
 import CopyButton from '../../components/CopyButton.jsx';
-import { CHECKS, Honeypot, SUBJECTS, useContactForm } from '../../components/ContactForm.jsx';
+import { CHECKS, Honeypot, SUBJECTS, useContactForm, warmUpServer } from '../../components/ContactForm.jsx';
 import { profile } from '../../data/profile.js';
 import { ContactHead, FieldNote, FormStatus, LineValue, ResumeActions, SubmitLabel, emailHint, fine, reduced, useDirectLines, useIstClock } from './contactShared.jsx';
 import './ContactType.css';
@@ -184,6 +184,20 @@ export default function ContactType() {
     sent.current = { ...values };
     form.onSubmit(e);
   };
+
+  // wake the mail server while the visitor is still a screen or two away
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        warmUpServer();
+        io.disconnect();
+      },
+      { rootMargin: '800px' }
+    );
+    io.observe(formEl.current);
+    return () => io.disconnect();
+  }, []);
 
   // with a mouse: flick the lever to return the carriage, pull the sheet up by its tab to send it
   useEffect(() => {

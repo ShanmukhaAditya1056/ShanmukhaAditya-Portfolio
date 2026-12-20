@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import rateLimit from 'express-rate-limit';
@@ -17,10 +18,21 @@ const contactLimiter = rateLimit({
   message: { success: false, error: 'Too many messages from this connection. Please try again in 15 minutes.' },
 });
 
+// A visitor whose response was lost will press send again: remember recent messages so each is mailed once.
+const DUPLICATE_MS = 10 * 60 * 1000;
+const delivered = new Map(); // fingerprint → time delivered
+const sending = new Set();
+const fingerprint = ({ email, subject, message }) => createHash('sha256').update(JSON.stringify([email, subject, message])).digest('hex');
+const wasDelivered = (key) => {
+  for (const [k, at] of delivered) if (Date.now() - at > DUPLICATE_MS) delivered.delete(k);
+  return delivered.has(key);
+};
+
 const ok = (res, status, body) => res.status(status).json({ success: true, ...body });
 const fail = (res, status, error, errors) => res.status(status).json({ success: false, error, message: error, ...(errors ? { errors } : {}) });
 
 router.post('/', contactLimiter, async (req, res, next) => {
+  let key;
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
 
@@ -38,6 +50,12 @@ router.post('/', contactLimiter, async (req, res, next) => {
       return fail(res, 400, 'Please fix the highlighted fields.', fieldErrors(parsed.error));
     }
     const { name, email, subject, message } = parsed.data;
+
+    const print = fingerprint(parsed.data);
+    if (wasDelivered(print)) return ok(res, 201, { message: 'Message received.' });
+    if (sending.has(print)) return fail(res, 409, 'This message is already on its way. Give it a moment.');
+    sending.add(print);
+    key = print;
 
     // 3. Email verification pipeline: disposable blocklist → MX → mailbox existence.
     const verification = await verifyEmail(email);
@@ -68,7 +86,7 @@ router.post('/', contactLimiter, async (req, res, next) => {
         mailed = true;
         console.log('[mail] owner notified', owner?.messageId || '');
         if (process.env.SEND_AUTO_REPLY !== 'false') {
-          sendVisitorAck({ name, email, subject, message })
+          sendVisitorAck({ name, email })
             .then((ack) => ack && console.log('[mail] auto-reply sent', ack.messageId || ''))
             .catch((err) => console.warn('[mail] auto-reply failed:', err.message));
         }
@@ -92,9 +110,12 @@ router.post('/', contactLimiter, async (req, res, next) => {
     }
     if (!mailed && !id) throw mailError || new Error('No delivery channel succeeded');
 
+    delivered.set(key, Date.now());
     return ok(res, 201, { message: 'Message received.', id });
   } catch (err) {
     return next(err);
+  } finally {
+    if (key) sending.delete(key);
   }
 });
 
