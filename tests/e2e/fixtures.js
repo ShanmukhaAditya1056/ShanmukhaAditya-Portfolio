@@ -13,8 +13,9 @@ export const test = base.extend({
     async ({ page, baseURL }, use) => {
       const problems = [];
       page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-      // Firefox logs a font fetch that a reload or navigation cancelled; fonts come from Google, not this site
-      page.on('console', (m) => m.type() === 'error' && !m.text().includes('downloadable font') && problems.push(`console: ${m.text()}`));
+      // Firefox logs a font fetch that a reload or navigation cancelled, and any browser logs a failed lookup when the
+      // machine is offline; both are Google Fonts, not this site (same-origin failures are caught by the response check)
+      page.on('console', (m) => m.type() === 'error' && !/downloadable font|ERR_NAME_NOT_RESOLVED|ERR_INTERNET_DISCONNECTED/.test(m.text()) && problems.push(`console: ${m.text()}`));
       page.on('response', (r) => r.status() >= 400 && r.url().startsWith(baseURL) && problems.push(`http ${r.status()}: ${r.url()}`));
       await page.route('**/api/contact', (r) => r.fulfill(json({ success: true, message: 'Message received.' }, 201)));
       await page.route('**/api/health', (r) => r.fulfill(json({ success: true, status: 'ok' })));
@@ -31,6 +32,7 @@ export const test = base.extend({
 export async function openHome(page, path = '/') {
   await page.addInitScript(() => {
     localStorage.setItem('sa-audience', 'visitor');
+    sessionStorage.setItem('sa-intro-seen', '1'); // the intro has its own tests; a slow browser must not turn it into a race here
   });
   await page.goto(path);
   const intro = page.locator('.intro');

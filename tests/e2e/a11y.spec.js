@@ -11,6 +11,7 @@ const summary = (violations) =>
 for (const theme of ['day', 'night']) {
   for (const path of PAGES) {
     test(`has no WCAG A/AA violations: ${path} (${theme})`, async ({ page }) => {
+      test.slow(); // the 3D pages are software-rendered in CI and on a busy laptop
       // Reduced motion: everything is in its final place, so nothing is measured half faded in.
       await page.emulateMedia({ reducedMotion: 'reduce' });
       if (theme === 'night') await page.addInitScript(() => localStorage.setItem('sa-theme', 'paper'));
