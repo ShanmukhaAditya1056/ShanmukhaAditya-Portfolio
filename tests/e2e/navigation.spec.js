@@ -9,6 +9,7 @@ const PAGES = [
 ];
 
 test('leaving the home page does not blank the site', async ({ page, problems }) => {
+  test.slow(); // five page loads, with 3D, in one test
   for (const [path, heading] of PAGES) {
     await openHome(page);
     await page.locator('#contact').scrollIntoViewIfNeeded();
@@ -19,6 +20,7 @@ test('leaving the home page does not blank the site', async ({ page, problems })
 });
 
 test('survives rapid navigation', async ({ page, problems }) => {
+  test.slow(); // thirty navigations, with 3D, in one test
   await openHome(page);
   for (let round = 0; round < 3; round += 1) {
     for (const [path] of PAGES) {

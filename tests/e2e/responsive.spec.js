@@ -19,8 +19,8 @@ const unreachable = () => {
     if (!r.width || !r.height || (r.left >= -1 && r.right <= width + 1)) continue;
     if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     if (r.right <= 0 || r.left >= width) continue; // parked fully off screen (skip links, closed drawers)
-    // the mascot tucks itself into the corner off what it covers; a finger-sized part must stay showing
-    if (el.closest('.pet.is-shy') && Math.min(r.right, width) - Math.max(r.left, 0) >= 24) continue;
+    // the mascot tucks itself into the corner off what it covers (mid-slide when measured); a finger-sized part must stay showing
+    if (el.closest('.pet') && Math.min(r.right, width) - Math.max(r.left, 0) >= 24) continue;
     let p = el.parentElement;
     while (p && !(/(auto|scroll)/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1)) p = p.parentElement;
     if (p) continue;

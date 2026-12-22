@@ -16,4 +16,6 @@ export const escapeHtml = (s = '') =>
 export const hasTags = (s = '') => /<\/?[a-z!?][^>]*>/i.test(String(s));
 
 /** Remove ASCII control characters except \n and \t (used for the multi-line message). */
+// the control characters are the point of this expression
+// eslint-disable-next-line no-control-regex
 export const stripControl = (s = '') => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');

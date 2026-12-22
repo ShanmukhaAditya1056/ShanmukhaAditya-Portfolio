@@ -10,7 +10,7 @@ Branch `audit/production-readiness`. Nothing has been pushed or deployed.
 - [x] Phase 3: intro, navigation, receipt, projects, shortcuts, hero overlap, mascot
 - [x] Phase 4: data and content checked against the project repositories
 - [x] Phase 5: 13 screen sizes, axe on both themes, dialog focus
-- [ ] Phase 6: performance and SEO
+- [x] Phase 6: performance and SEO
 - [ ] Phase 7: lint, CI, full cross-browser run, final report
 
 ## Content corrections (phase 4)

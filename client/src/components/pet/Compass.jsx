@@ -82,12 +82,23 @@ export default function Compass({ onHide, startTour }) {
       const say = el.querySelector('.cloud--say');
       if (say) say.classList.toggle('is-covering', coversContent(say.getBoundingClientRect(), ignore));
     };
-    const queue = () => (frame ||= requestAnimationFrame(check));
-    const poll = setInterval(queue, 700); // content also moves without a scroll (printer, drawers, pages)
+    // The check forces layout (about 50 ms on a long page), so it waits until scrolling stops, never runs in a
+    // hidden tab, and otherwise only checks every few seconds.
+    let wait = 0;
+    const queue = () => {
+      clearTimeout(wait);
+      wait = setTimeout(() => {
+        wait = 0;
+        if (!document.hidden) frame ||= requestAnimationFrame(check);
+      }, 250);
+    };
+    const poll = setInterval(() => !wait && queue(), 4000); // content also moves without a scroll (printer, drawers, pages)
+    queue();
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     return () => {
       clearInterval(poll);
+      clearTimeout(wait);
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', queue);
       window.removeEventListener('resize', queue);

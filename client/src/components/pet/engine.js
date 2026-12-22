@@ -228,7 +228,7 @@ export function createEngine({ el, body, eyes, ruler, rulerMark, setCloud }) {
     let walking = false;
 
     // reading ruler along the bottom edge while scrolling (Compass itself stays in its corner)
-    const ruling = longPage() && now < rulerUntil;
+    const ruling = now < rulerUntil && longPage(); // cheap test first: longPage() reads scrollHeight, which forces layout
     if (ruling) {
       const p = Math.min(1, Math.max(0, window.scrollY / scrollMax()));
       rulerMark.style.transform = `translateX(${(p * window.innerWidth).toFixed(1)}px)`;

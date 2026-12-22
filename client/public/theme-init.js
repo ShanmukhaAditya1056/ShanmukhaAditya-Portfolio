@@ -8,3 +8,16 @@ try {
 } catch (e) {
   /* storage blocked: stay day */
 }
+
+// A first visit to the home page opens on the intro, whose figure is the largest thing on screen: fetch it early.
+try {
+  if (location.pathname === '/' && !sessionStorage.getItem('sa-intro-seen')) {
+    var figure = document.createElement('link');
+    figure.rel = 'preload';
+    figure.as = 'image';
+    figure.href = '/avatar/hero-full.webp';
+    document.head.appendChild(figure);
+  }
+} catch (e) {
+  /* storage blocked: the intro fetches it itself */
+}

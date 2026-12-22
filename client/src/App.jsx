@@ -73,7 +73,7 @@ function Home() {
 
 function RouteFallback() {
   return (
-    <div className="grid min-h-[60vh] place-items-center" role="status">
+    <div className="grid min-h-[100svh] place-items-center" role="status">
       <span className="font-mono text-[12px] uppercase tracking-[0.2em] text-ivory/60">Loading…</span>
     </div>
   );

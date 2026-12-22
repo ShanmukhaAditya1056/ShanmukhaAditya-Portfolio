@@ -6,7 +6,8 @@
  *  - after the build, one HTML file per case study (dist/projects/<slug>.html) with its own title,
  *    description, canonical URL, share card (public/og/<slug>.png) and static copy, plus dist/sitemap.xml.
  *    Link previews (LinkedIn, WhatsApp, X) never run JavaScript, so they only see these.
- *    vercel.json must rewrite each /projects/<slug> to its file; the build fails if one is missing.
+ *    The same is done for /recruiter, /hr, /playground and /gallery.
+ *    vercel.json must rewrite each of these routes to its file; the build fails if one is missing.
  * React's createRoot() replaces #root on mount. For JS visitors the static copy is visually
  * hidden (screen-reader-only styles); with JS disabled a <noscript> style shows it.
  * Data comes from the same files the React app renders, so nothing drifts.
@@ -147,6 +148,30 @@ function caseStudyPages() {
   });
 }
 
+/** The other routes worth their own title, description and share card. */
+const OTHER_PAGES = [
+  ['/recruiter', 'Recruiter summary', 'Skills, experience, featured projects, education, certifications and résumé on one page.', '0.6'],
+  ['/hr', 'HR fact sheet', 'Candidate details, internships, education and certifications on one page.', '0.6'],
+  ['/playground', 'Playground', 'Creative frontend experiments: 3D, canvas and motion, one at a time.', '0.5'],
+  ['/gallery', '3D Gallery', 'The projects as stations in a Babylon.js gallery.', '0.5'],
+];
+
+function otherPages() {
+  return OTHER_PAGES.map(([path, name, about, priority]) => {
+    const description = `${profile.name}: ${about}`;
+    return {
+      path,
+      priority,
+      type: 'website',
+      title: `${name} | ${profile.name}`,
+      description,
+      image: '/og-image.png',
+      imageAlt: `${profile.name}: portfolio card in blueprint style`,
+      body: `<div class="seo-static"><header><h1>${esc(name)} | ${esc(profile.name)}</h1><p>${esc(about)}</p></header><main><p><a href="/">Portfolio home</a></p></main></div>`,
+    };
+  });
+}
+
 /** Swap one head tag's value; every tag must be found exactly once, so a template change fails the build. */
 function setTag(html, pattern, value, label) {
   const re = new RegExp(pattern);
@@ -161,7 +186,7 @@ function pageHtml(base, page) {
   html = setTag(html, '(<title>)([^<]*)(</title>)', esc(page.title), 'title');
   html = setTag(html, meta('name', 'description'), esc(page.description), 'description');
   html = setTag(html, '(<link rel="canonical" href=")([^"]*)(")', url, 'canonical');
-  html = setTag(html, meta('property', 'og:type'), 'article', 'og:type');
+  html = setTag(html, meta('property', 'og:type'), page.type ?? 'article', 'og:type');
   html = setTag(html, meta('property', 'og:url'), url, 'og:url');
   for (const [attr, prefix] of [['property', 'og'], ['name', 'twitter']]) {
     html = setTag(html, meta(attr, `${prefix}:title`), esc(page.title), `${prefix}:title`);
@@ -171,7 +196,8 @@ function pageHtml(base, page) {
   }
   const home = staticPage();
   if (!html.includes(home)) throw new Error('[seo] static copy not found in index.html');
-  return html.replace(home, page.body);
+  // the hero figure is preloaded for the home page only
+  return html.replace(home, page.body).replace(/\s*<link rel="preload" as="image"[^>]*>/, '');
 }
 
 function sitemap(paths) {
@@ -203,7 +229,9 @@ export default function seoPlugin() {
     closeBundle() {
       const indexFile = path.join(outDir, 'index.html');
       if (!fs.existsSync(indexFile)) return; // dev server / SSR builds
-      const pages = caseStudyPages();
+      const cases = caseStudyPages();
+      const others = otherPages();
+      const pages = [...cases, ...others];
       checkRewrites(pages);
       const base = fs.readFileSync(indexFile, 'utf8');
       for (const page of pages) {
@@ -211,7 +239,7 @@ export default function seoPlugin() {
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, pageHtml(base, page));
       }
-      const paths = [['/', '1.0'], ...pages.map((p) => [p.path, '0.8']), ['/playground', '0.5'], ['/gallery', '0.5']];
+      const paths = [['/', '1.0'], ...cases.map((p) => [p.path, '0.8']), ...others.map((p) => [p.path, p.priority])];
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap(paths));
     },
     transformIndexHtml(html) {

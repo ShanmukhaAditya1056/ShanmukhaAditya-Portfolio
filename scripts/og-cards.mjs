@@ -4,6 +4,7 @@
  *
  *   node scripts/og-cards.mjs
  */
+/* global document */
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
