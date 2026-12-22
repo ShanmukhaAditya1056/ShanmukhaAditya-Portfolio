@@ -44,7 +44,8 @@ test('a page chunk that fails to load shows recovery, not a blank screen', async
 test('every playground experiment launches and closes, one at a time', async ({ page, problems }) => {
   await page.goto('/playground');
   await page.getByRole('button', { name: /Launch Network sculpture/ }).click();
-  await expect(page.locator('#exp-card-network canvas')).toBeVisible({ timeout: 20_000 });
+  // a browser without WebGL (Firefox on a CI runner) gets the still drawing, which is the behaviour being promised
+  await expect(page.locator('#exp-card-network canvas, #exp-card-network svg[role="img"]').first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: /Launch Desktop sculpture/ }).click();
   await expect(page.locator('#exp-card-network canvas')).toHaveCount(0);
   await expect(page.locator('#exp-card-sculpture [data-engine]')).toBeVisible();
