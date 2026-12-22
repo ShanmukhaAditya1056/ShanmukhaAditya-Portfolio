@@ -107,6 +107,9 @@ export default function IntroLoader({ force = false }) {
       show?.stop();
       actor?.remove();
       ctx.revert();
+      // revert() restores the page's opacity from GSAP's cache; when the "hide" and "reveal" sets land in
+      // one tick Firefox replays them in the wrong order and leaves the whole page invisible
+      for (const el of page) el.style.opacity = '';
       html.style.overflow = prevOverflow;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

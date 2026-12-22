@@ -54,7 +54,7 @@ function SystemFlow({ nodes, baseId }) {
                     : 'border-white/20 bg-white/5 text-white/85 hover:border-white/45 hover:bg-white/10'
                 }`}
               >
-                <span className="mt-0.5 shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] leading-none text-white/75 md:absolute md:-top-2.5 md:left-2 md:mt-0">
+                <span className="mt-0.5 shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] leading-none text-white/90 md:absolute md:-top-2.5 md:left-2 md:mt-0">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span>{node.label}</span>
@@ -147,7 +147,7 @@ function CodeSnippet({ snippet }) {
             <i className="size-2.5 rounded-full bg-av-ink" />
           </span>
           <span className="truncate font-mono text-[12px] text-white/70">{snippet.filename}</span>
-          <span className="hidden rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-white/75 sm:inline">{snippet.language}</span>
+          <span className="hidden rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-white/90 sm:inline">{snippet.language}</span>
         </div>
         <button
           type="button"

@@ -39,7 +39,7 @@ for (const [width, height] of SIZES) {
       if (path === '/') await openHome(page);
       else {
         await page.goto(path);
-        await expect(page.locator('h1').first()).toBeVisible();
+        await expect(page.locator('h1').first(), `${path} shows its heading`).toBeVisible();
       }
       for (const id of path === '/' ? ['about', 'skills', 'experience', 'projects', 'contact'] : [null]) {
         if (id) await page.locator(`#${id}`).scrollIntoViewIfNeeded();

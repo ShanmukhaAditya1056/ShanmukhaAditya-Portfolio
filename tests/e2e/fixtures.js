@@ -13,7 +13,8 @@ export const test = base.extend({
     async ({ page, baseURL }, use) => {
       const problems = [];
       page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-      page.on('console', (m) => m.type() === 'error' && problems.push(`console: ${m.text()}`));
+      // Firefox logs a font fetch that a reload or navigation cancelled; fonts come from Google, not this site
+      page.on('console', (m) => m.type() === 'error' && !m.text().includes('downloadable font') && problems.push(`console: ${m.text()}`));
       page.on('response', (r) => r.status() >= 400 && r.url().startsWith(baseURL) && problems.push(`http ${r.status()}: ${r.url()}`));
       await page.route('**/api/contact', (r) => r.fulfill(json({ success: true, message: 'Message received.' }, 201)));
       await page.route('**/api/health', (r) => r.fulfill(json({ success: true, status: 'ok' })));
@@ -35,6 +36,7 @@ export async function openHome(page, path = '/') {
   const intro = page.locator('.intro');
   if (await intro.isVisible()) await page.keyboard.press('Escape');
   await expect(intro).toHaveCount(0);
+  await expect(page.locator('#main')).toHaveCSS('opacity', '1'); // the intro must hand the page back visible
   await expect(page.locator('#contact')).toBeAttached({ timeout: 20_000 });
 }
 

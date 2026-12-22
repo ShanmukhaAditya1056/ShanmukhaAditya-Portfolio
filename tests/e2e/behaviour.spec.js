@@ -8,6 +8,7 @@ test.describe('intro', () => {
     await expect(page.locator('.intro')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.locator('.intro')).toHaveCount(0);
+    await expect(page.locator('#main')).toHaveCSS('opacity', '1');
     await page.reload();
     await expect(page.locator('.intro')).toHaveCount(0);
     await expect(page.locator('h1')).toBeVisible();

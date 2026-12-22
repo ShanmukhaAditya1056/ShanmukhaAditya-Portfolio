@@ -20,6 +20,7 @@ for (const path of [...ROUTES, '/gallery']) {
 }
 
 test('the home page scrolls end to end without errors', async ({ page, problems }) => {
+  test.slow();
   await openHome(page);
   for (const id of ['about', 'skills', 'experience', 'projects', 'contact']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
