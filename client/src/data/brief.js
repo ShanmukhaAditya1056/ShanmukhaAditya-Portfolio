@@ -11,6 +11,8 @@ export const candidate = {
   background: 'Cybersecurity',
   relocation: 'Open to relocation',
   cgpa: '8.5',
+  // The hero's "Open to work" badge (sections/Hero.jsx); set open: false to hide it.
+  availability: { open: true, graduating: 'May 2027' },
 };
 
 /** Case-study slugs (data/caseStudies.js), best first. */

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { Box, Briefcase, Compass, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Footprints, Home, Keyboard, KeyRound, Layers, Library, Lightbulb, Mail, Network, PenLine, Route, Search, ShieldCheck, Sparkles, User } from 'lucide-react';
+import { Box, Briefcase, Compass, Contact, Copy, CornerDownLeft, ExternalLink, FileText, FolderGit2, Footprints, Home, Keyboard, KeyRound, Layers, Library, Lightbulb, Mail, Network, PenLine, Route, Search, Share2, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { profile } from '../data/profile.js';
 import { openResume } from '../lib/resume.js';
@@ -11,6 +11,8 @@ import localProjects from '../../../shared/projects.json';
 import { assembleEmail } from '../lib/contactEmail.js';
 import { goToSection, navigate } from '../lib/router.jsx';
 import { PET_TOGGLE_EVENT, PET_TOUR_EVENT } from '../lib/pet.js';
+import { sharePortfolio } from '../lib/share.js';
+import { saveContact } from '../lib/vcard.js';
 
 /* ---------- events shared with the navbar and project cards ---------- */
 
@@ -82,6 +84,22 @@ function buildCommands() {
         keywords: 'pet mascot buddy companion compass hide show',
         Icon: Compass,
         run: () => window.dispatchEvent(new Event(PET_TOGGLE_EVENT)),
+      },
+      {
+        id: 'share',
+        label: 'Share This Portfolio',
+        hint: 'QR code, copy link, LinkedIn, email',
+        keywords: 'share link qr copy url linkedin email send',
+        Icon: Share2,
+        run: sharePortfolio,
+      },
+      {
+        id: 'save-contact',
+        label: 'Save Contact Card',
+        hint: 'Download a .vcf for your phone or address book',
+        keywords: 'vcard vcf contact phone address book save download',
+        Icon: Contact,
+        run: saveContact,
       },
       {
         id: 'copy-email',

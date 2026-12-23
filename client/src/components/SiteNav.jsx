@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { Box, Command, Download, FileText, Sparkles } from 'lucide-react';
+import { Box, Command, Download, FileText, Share2, Sparkles } from 'lucide-react';
 import { navItems, profile } from '../data/profile.js';
 import useScrollSpy from '../hooks/useScrollSpy.js';
 import { goToSection, Link, useLocation } from '../lib/router.jsx';
 import { AUDIENCES, chooseAudience } from '../lib/audience.js';
 import { isPaper, PAPER_CHANGE_EVENT, setPaper } from '../lib/paperMode.js';
 import { onResumeLinkClick } from '../lib/resume.js';
+import { sharePortfolio } from '../lib/share.js';
 import { LogoMark } from './Logo.jsx';
 import { GitHubIcon, LinkedInIcon } from './BrandIcons.jsx';
 import { MOD_KEY, openCommandPalette } from './CommandPalette.jsx';
@@ -509,6 +510,11 @@ export default function SiteNav({ route = 'home' }) {
       {route === 'home' && <SectionRail active={active} />}
       <div className="corner">
         {!open && <AudienceSwitch />}
+        {!open && (
+          <button type="button" className="paper-btn share-btn" aria-label="Share this portfolio" title="Share this portfolio" onClick={sharePortfolio}>
+            <Share2 aria-hidden="true" />
+          </button>
+        )}
         {!open && <PaperToggle />}
         <button
           ref={button}

@@ -2,11 +2,12 @@ import { profile } from '../../data/profile.js';
 import { onResumeLinkClick } from '../../lib/resume.js';
 import { useContactEmail } from '../../lib/contactEmail.js';
 import { Link } from '../../lib/router.jsx';
+import { sharePortfolio } from '../../lib/share.js';
 import { OPEN_SHORTCUTS_EVENT } from '../CommandPalette.jsx';
 
 /*
  * The footer's links and extras as data:
- * `elsewhere` (GitHub, LinkedIn, email, résumé) and `extras` (playground, replay intro, keyboard shortcuts).
+ * `elsewhere` (GitHub, LinkedIn, email, résumé) and `extras` (share, playground, replay intro, keyboard shortcuts).
  * `kbd` marks the keyboard-only item.
  */
 export function useFooterItems(onReplayIntro) {
@@ -18,6 +19,7 @@ export function useFooterItems(onReplayIntro) {
     { k: 'resume', label: 'Résumé', href: profile.resume, onClick: onResumeLinkClick },
   ];
   const extras = [
+    { k: 'share', label: 'Share this portfolio', onClick: sharePortfolio },
     { k: 'playground', label: 'Playground', to: '/playground' },
     { k: 'intro', label: 'Replay intro', onClick: onReplayIntro },
     { k: 'keys', label: 'Keyboard shortcuts', onClick: () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT)), kbd: true },

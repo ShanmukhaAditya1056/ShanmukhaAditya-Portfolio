@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Draggable } from 'gsap/Draggable';
-import { ArrowUp, Bell, CornerDownLeft, RotateCw } from 'lucide-react';
+import { ArrowUp, Bell, CornerDownLeft, RotateCw, UserPlus } from 'lucide-react';
 import CopyButton from '../../components/CopyButton.jsx';
 import { CHECKS, Honeypot, SUBJECTS, useContactForm, warmUpServer } from '../../components/ContactForm.jsx';
 import { profile } from '../../data/profile.js';
+import { saveContact } from '../../lib/vcard.js';
 import { ContactHead, FieldNote, FormStatus, LineValue, ResumeActions, SubmitLabel, emailHint, fine, reduced, useDirectLines, useIstClock } from './contactShared.jsx';
 import './ContactType.css';
 
@@ -29,7 +30,11 @@ function Rolodex() {
   const lines = useDirectLines();
   const clock = useIstClock();
   const tabs = useRef(null);
-  const cards = [...lines.map((l) => ({ ...l, kind: 'line' })), { k: 'resume', label: 'Résumé', kind: 'resume' }];
+  const cards = [
+    ...lines.map((l) => ({ ...l, kind: 'line' })),
+    { k: 'resume', label: 'Résumé', kind: 'resume' },
+    { k: 'vcard', label: 'Contact card', kind: 'vcard' },
+  ];
   const [pick, setPick] = useState(0);
   const [spins, setSpins] = useState(0);
   const card = cards[pick] ?? cards[0];
@@ -61,6 +66,12 @@ function Rolodex() {
           <div className="cy__card-row">
             <LineValue line={card} className="cy__card-v" />
             <CopyButton value={card.copy} label={card.label} className="cs__copy" />
+          </div>
+        ) : card.kind === 'vcard' ? (
+          <div className="cy__card-row cy__card-row--cv">
+            <button type="button" className="cs__btn" onClick={saveContact}>
+              <UserPlus aria-hidden="true" /> Save to contacts<span className="sr-only"> (downloads a .vcf file)</span>
+            </button>
           </div>
         ) : (
           <div className="cy__card-row cy__card-row--cv">

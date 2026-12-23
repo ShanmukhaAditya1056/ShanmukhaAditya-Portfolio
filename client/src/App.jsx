@@ -12,6 +12,8 @@ import { profile } from './data/profile.js';
 import { markIntroSeen, shouldPlayIntro } from './lib/intro.js';
 import { registerPreload, useLocation, useScrollRestore } from './lib/router.jsx';
 import { OPEN_RESUME_EVENT } from './lib/resume.js';
+import { OPEN_SHARE_EVENT, SHARE_URL } from './lib/share.js';
+import { Analytics } from '@vercel/analytics/react';
 import Hero from './sections/Hero.jsx';
 import TapeBreak from './components/TapeBreak.jsx';
 
@@ -30,6 +32,9 @@ const Brief = lazy(loadBrief);
 registerPreload({ '/recruiter': loadBrief, '/hr': loadBrief });
 const loadResume = () => import('./components/resume/ResumeViewer.jsx');
 const ResumeViewer = lazy(loadResume);
+const ShareCard = lazy(() => import('./components/share/ShareCard.jsx'));
+// Vercel Web Analytics (cookieless) only on the production domain: its script exists only there.
+const onVercel = window.location.hostname === new URL(SHARE_URL).hostname;
 
 /** Layer 1: one fixed blueprint grid behind every page (styles in index.css → .site-bg). */
 function SiteBackground() {
@@ -96,7 +101,15 @@ export default function App() {
   }, [intro.run]);
   const restore = useScrollRestore();
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const first = useRef(true);
+
+  // Share card: opened from the nav, the footer or the command palette on computers (lib/share.js).
+  useEffect(() => {
+    const open = () => setShareOpen(true);
+    window.addEventListener(OPEN_SHARE_EVENT, open);
+    return () => window.removeEventListener(OPEN_SHARE_EVENT, open);
+  }, []);
 
   // Résumé viewer: opened from any résumé link (lib/resume.js); its chunk is fetched once the browser is idle.
   useEffect(() => {
@@ -202,6 +215,14 @@ export default function App() {
           </Suspense>
         </ErrorBoundary>
       )}
+      {shareOpen && (
+        <ErrorBoundary fallback={null} onError={() => setShareOpen(false)}>
+          <Suspense fallback={null}>
+            <ShareCard onClose={() => setShareOpen(false)} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+      {onVercel && <Analytics />}
       <Toaster
         position="bottom-center"
         toastOptions={{

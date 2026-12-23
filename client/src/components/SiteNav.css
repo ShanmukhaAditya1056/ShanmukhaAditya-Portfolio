@@ -169,6 +169,17 @@
 .paper-btn:focus-visible svg {
   transform: rotate(90deg);
 }
+/* share: same tab as the night toggle, its icon nudges instead of turning */
+.share-btn:hover svg,
+.share-btn:focus-visible svg {
+  transform: translate(1px, -1px);
+}
+/* the narrowest phones have room for three corner buttons beside the logo; share stays in the footer and palette */
+@media (max-width: 359px) {
+  .share-btn {
+    display: none;
+  }
+}
 .menu-btn:hover,
 .menu-btn:focus-visible,
 .paper-btn:hover,

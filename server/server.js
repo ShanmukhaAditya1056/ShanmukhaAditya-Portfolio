@@ -9,6 +9,7 @@ import cors from 'cors';
 import contactRouter from './routes/contact.js';
 import projectsRouter from './routes/projects.js';
 import githubProjectsRouter from './routes/githubProjects.js';
+import githubActivityRouter from './routes/githubActivity.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 5000;
@@ -35,6 +36,8 @@ app.use(
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
         // The client fetches `portfolio`-tagged repositories straight from GitHub (client/src/hooks/usePortfolioProjects.js).
         'connect-src': ["'self'", 'https://api.github.com', 'https://raw.githubusercontent.com'],
+        // GitHub avatar in the activity box under Projects
+        'img-src': ["'self'", 'data:', 'https://avatars.githubusercontent.com'],
         'worker-src': ["'self'", 'blob:'],
         'frame-ancestors': ["'none'"],
       },
@@ -79,6 +82,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/contact', contactRouter);
 app.use('/api/projects', projectsRouter);
 app.use('/api/github-projects', githubProjectsRouter);
+app.use('/api/github-activity', githubActivityRouter);
 app.use('/api', (_req, res) => res.status(404).json({ success: false, message: 'Not found.' }));
 
 // ---- Static React build (production) ----

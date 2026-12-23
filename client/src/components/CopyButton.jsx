@@ -2,24 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { u } from '../lib/u.js';
-
-async function writeClipboard(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  // Fallback for non-secure contexts (e.g. LAN IP during development).
-  const el = document.createElement('textarea');
-  el.value = text;
-  el.setAttribute('readonly', '');
-  el.style.position = 'fixed';
-  el.style.opacity = '0';
-  document.body.appendChild(el);
-  el.select();
-  const ok = document.execCommand('copy');
-  document.body.removeChild(el);
-  if (!ok) throw new Error('Copy failed');
-}
+import { writeClipboard } from '../lib/clipboard.js';
 
 export default function CopyButton({ value, label, scaled = false, className = 'grid shrink-0 place-items-center rounded-full border border-white/35 text-white transition hover:border-cream hover:text-cream' }) {
   const [copied, setCopied] = useState(false);

@@ -4,6 +4,25 @@ import { test as base, expect } from '@playwright/test';
 const projects = JSON.parse(readFileSync(new URL('../../shared/projects.json', import.meta.url)));
 const json = (body, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+/** A year of made-up days for /api/github-activity: every 5th day has (i % 9) contributions. */
+const start = Date.UTC(2025, 11, 21);
+const days = Array.from({ length: 367 }, (_, i) => {
+  const count = i % 5 === 0 ? i % 9 : 0;
+  return { date: new Date(start + i * 864e5).toISOString().slice(0, 10), count, level: Math.min(4, Math.ceil(count / 2)) };
+});
+export const githubActivity = {
+  login: 'ShanmukhaAditya1056',
+  name: 'Aditya',
+  avatarUrl: '/logo-mark.svg', // same-origin, so the test needs no network
+  profileUrl: 'https://github.com/ShanmukhaAditya1056',
+  repos: 36,
+  followers: 1,
+  stars: 2,
+  contributions: days.reduce((s, d) => s + d.count, 0),
+  days,
+  fetchedAt: '2026-12-22T00:00:00.000Z',
+};
+
 /**
  * Every test runs with the API and GitHub mocked, so no test can send a real email or depend on a
  * third party. `problems` collects page errors, console errors and failed same-origin requests.
@@ -21,6 +40,7 @@ export const test = base.extend({
       await page.route('**/api/health', (r) => r.fulfill(json({ success: true, status: 'ok' })));
       await page.route('**/api/projects', (r) => r.fulfill(json({ success: true, data: projects })));
       await page.route('**/api/github-projects', (r) => r.fulfill(json({ success: true, data: [] })));
+      await page.route('**/api/github-activity', (r) => r.fulfill(json({ success: true, data: githubActivity })));
       await page.route('https://api.github.com/**', (r) => r.fulfill(json([])));
       await use(problems);
     },

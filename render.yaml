@@ -33,6 +33,9 @@ services:
         value: abstract
       - key: EMAIL_VERIFICATION_API_KEY
         sync: false
+      # Any GitHub token, no scopes: GitHub activity box (contribution calendar via GraphQL) and higher rate limits.
+      - key: GITHUB_TOKEN
+        sync: false
       # Only needed if the React app is hosted elsewhere (e.g. Vercel); same-origin is always allowed.
       - key: CLIENT_ORIGIN
         value: ""

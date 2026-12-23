@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ArrowRight, Send, FileText } from 'lucide-react';
 import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
 import { profile } from '../data/profile.js';
+import { candidate } from '../data/brief.js';
 import { onResumeLinkClick } from '../lib/resume.js';
 import { HERO_CUT, HERO_GAZE, HERO_HELLO, HERO_IRISES, HERO_LANDED_EVENT, HERO_REST, HERO_VIEW, HERO_WHITES } from '../lib/heroFigure.js';
 import './Hero.css';
@@ -145,7 +146,7 @@ export default function Hero() {
       // hidden until the entrance plays (set before first paint by useLayoutEffect)
       gsap.set(q('.hr__line > span'), { yPercent: 110 });
       gsap.set(q('.hr__squiggle path'), { strokeDashoffset: 1 });
-      gsap.set(q('.hr__tagline, .hr__intro, .hr__ctas'), { autoAlpha: 0, y: 16 });
+      gsap.set(q('.hr__open, .hr__tagline, .hr__intro, .hr__ctas'), { autoAlpha: 0, y: 16 });
       gsap.set(q('.hr__card'), { autoAlpha: 0, scale: 0.86, rotation: -6 }); // on top of the CSS tilt (rotate)
       gsap.set(q('.hr__sticker, .hr__hint'), { autoAlpha: 0, scale: 0.6 });
     }, el);
@@ -158,7 +159,7 @@ export default function Hero() {
           .timeline({ defaults: { ease: 'power3.out' } })
           .to(q('.hr__line > span'), { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }, 0.1)
           .to(q('.hr__squiggle path'), { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, 0.6)
-          .to(q('.hr__tagline, .hr__intro, .hr__ctas'), { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 0.5)
+          .to(q('.hr__open, .hr__tagline, .hr__intro, .hr__ctas'), { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.1 }, 0.5)
           .to(q('.hr__card'), { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(1.6)' }, landing ? 0.2 : 0.7)
           .call(() => landing || hi(), null, 0.85)
           .to(q('.hr__sticker'), { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2.2)', stagger: 0.12 }, 1.6)
@@ -192,6 +193,16 @@ export default function Hero() {
     <section id="home" aria-label="Home" className="hr" ref={root}>
       <div className="hr__inner">
         <div className="hr__copy">
+          {candidate.availability.open && (
+            <p className="hr__open">
+              <span className="hr__open-dot" aria-hidden="true" />
+              <b>Open to work</b>
+              <span className="hr__open-sep">·</span>
+              <span className="hr__open-what">
+                {candidate.seeking} · <span className="hr__open-nb">Graduating {candidate.availability.graduating}</span>
+              </span>
+            </p>
+          )}
           <h1 tabIndex={-1} className="hr__name">
             <span className="hr__line">
               <span>Shanmukha</span>

@@ -7,7 +7,9 @@ import ProjectMedia from '../../components/projects/ProjectMedia.jsx';
 import { CASE_STUDY_PATH } from '../../data/caseStudies.js';
 import usePortfolioProjects from '../../hooks/usePortfolioProjects.js';
 import { Link } from '../../lib/router.jsx';
+import ErrorBoundary from '../../components/ErrorBoundary.jsx';
 import { ProjHead, ProjectActions, cats, fine, ordered, reduced, shortTitle, useProjectDialogs } from './projShared.jsx';
+import GithubActivity from './GithubActivity.jsx';
 import './ProjCrate.css';
 
 gsap.registerPlugin(Draggable);
@@ -309,6 +311,10 @@ export default function ProjCrate() {
             </AnimatePresence>
           </div>
         </div>
+
+        <ErrorBoundary name="github-activity" fallback={null}>
+          <GithubActivity />
+        </ErrorBoundary>
 
         {/* print: every record's notes, one after another (print.css) */}
         <ol className="cr__print">

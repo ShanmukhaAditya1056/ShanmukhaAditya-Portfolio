@@ -79,6 +79,17 @@ HTTPS) and verify your Gmail address as a sender in Brevo; `CONTACT_FROM` must u
 SMTP keeps working locally and on paid instances. If mail fails but MongoDB is up, the message is still
 stored and the visitor gets a success response; the failure is logged as `[mail] owner notification failed`.
 
+**GitHub activity box** (under Projects): `/api/github-activity` fetches profile numbers and the contribution
+calendar server-side and caches them for an hour. Set `GITHUB_TOKEN` (any token, no scopes) on the server to read
+the calendar from GitHub's GraphQL API; without it the public contributions page is parsed instead.
+
+**Share, install, analytics:** the share card's QR code (`client/public/share-qr.svg`) and the install icons are
+drawn by `node scripts/share-qr.mjs` from `SHARE_URL` in `client/src/lib/share.js`; rerun it if the domain changes.
+`client/public/sw.js` makes the site installable and lets visited pages open offline (production, https only;
+bump `VERSION` in it to drop old caches). Vercel Web Analytics loads only on the production domain; turn it on
+under the project's Analytics tab in Vercel. The hero's "Open to work" badge is `candidate.availability` in
+`client/src/data/brief.js`.
+
 If you host the client separately (Vercel, Netlify):
 - set `VITE_API_URL=https://your-api.example.com` when building the client
 - set `VITE_GITHUB_USER=<github-username>` to pull repositories from a different account than the one linked in `client/src/data/profile.js`

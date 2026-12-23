@@ -1,0 +1,237 @@
+/* GitHub activity (GithubActivity.jsx): a paper card under the record crate. Like the other Projects objects it
+   keeps fixed colours (paper, dark ink) in both themes; only its outline and shadow follow the page ink. */
+.gh {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  max-width: 900px;
+  margin: clamp(48px, 7vw, 88px) auto 0;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--dark);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+/* ---------- avatar, name, profile link ---------- */
+.gh__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+.gh__avatar {
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--dark);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.gh__who {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gh__eyebrow {
+  margin: 0;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5a4b3f;
+}
+.gh__user {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.gh__cta {
+  margin-left: auto;
+}
+
+/* ---------- the four numbers ---------- */
+.gh__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.gh__stat {
+  padding: 10px 12px;
+  border: 2px solid var(--dark);
+  border-radius: 8px;
+  background: var(--cream);
+}
+.gh__stat dt {
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5a4b3f;
+}
+.gh__stat dd {
+  margin: 4px 0 0;
+  font: 800 24px var(--mono);
+  line-height: 1.1;
+}
+
+/* ---------- contribution calendar ---------- */
+.gh__map {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+.gh__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border-radius: 4px;
+}
+.gh__scroll:focus-visible,
+.gh a:focus-visible {
+  outline: 3px solid rgb(var(--rgb-red));
+  outline-offset: 3px;
+}
+.gh__scroll svg {
+  display: block;
+  margin: 0 auto;
+  touch-action: pan-x;
+}
+.gh__axis text {
+  fill: #5a4b3f;
+  font: 500 10px var(--mono);
+}
+.gh__day {
+  fill: rgb(30 23 18 / 0.08);
+  background: rgb(30 23 18 / 0.08);
+}
+.gh__day--1 {
+  fill: var(--gold);
+  background: var(--gold);
+}
+.gh__day--2 {
+  fill: var(--coral);
+  background: var(--coral);
+}
+.gh__day--3 {
+  fill: #bf3a2f;
+  background: #bf3a2f;
+}
+.gh__day--4 {
+  fill: var(--dark);
+  background: var(--dark);
+}
+rect.gh__day:hover {
+  stroke: var(--dark);
+  stroke-width: 1.5;
+}
+.gh__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font: 500 10.5px var(--mono);
+  color: #5a4b3f;
+}
+.gh__legend .gh__day {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+.gh__legend .gh__day:first-of-type {
+  margin-left: 4px;
+}
+.gh__legend .gh__day:last-of-type {
+  margin-right: 4px;
+}
+.gh__tip {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--dark);
+  color: var(--cream);
+  font: 500 12px var(--mono);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% calc(-100% - 8px);
+  animation: gh-tip 0.15s ease-out;
+}
+.gh__tip b {
+  font-weight: 800;
+}
+@keyframes gh-tip {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- loading, empty, error ---------- */
+.gh__skel {
+  border-radius: 6px;
+  background: rgb(30 23 18 / 0.1);
+  animation: gh-pulse 1.4s ease-in-out infinite;
+}
+.gh__avatar.gh__skel {
+  border-radius: 50%;
+}
+.gh__skel--num {
+  display: inline-block;
+  width: 3ch;
+  height: 0.9em;
+  vertical-align: middle;
+}
+.gh__skel--map {
+  height: 136px; /* the calendar (116) + legend */
+}
+@keyframes gh-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.gh__note,
+.gh__error p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.gh__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 2px dashed var(--dark);
+  border-radius: 8px;
+}
+
+@media (max-width: 720px) {
+  .gh__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gh__stat dd {
+    font-size: 20px;
+  }
+}
+@media (max-width: 420px) {
+  .gh__cta {
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh__tip,
+  .gh__skel {
+    animation: none;
+  }
+}
+@media print {
+  .gh {
+    display: none;
+  }
+}
