@@ -145,7 +145,7 @@ export default function GithubActivity() {
   const url = data?.profileUrl || profile.github;
 
   return (
-    <section ref={ref} className="gh" aria-labelledby="gh-title" aria-busy={status === 'loading'}>
+    <section ref={ref} className="gh" aria-labelledby="gh-title" aria-busy={status === 'loading' || Boolean(data?.waiting)}>
       <header className="gh__head">
         {data?.avatarUrl ? (
           <img src={data.avatarUrl} alt="" width="44" height="44" loading="lazy" className="gh__avatar" />
@@ -177,18 +177,18 @@ export default function GithubActivity() {
             {STATS.map(([k, label]) => (
               <div key={k} className="gh__stat">
                 <dt>{label}</dt>
-                <dd>{data ? (data[k] == null ? '—' : nf.format(data[k])) : <span className="gh__skel gh__skel--num" aria-hidden="true" />}</dd>
+                <dd>{data?.[k] != null ? nf.format(data[k]) : data && !data.waiting ? '—' : <span className="gh__skel gh__skel--num" aria-hidden="true" />}</dd>
               </div>
             ))}
           </dl>
-          {!data ? (
+          {!data || (data.waiting && !data.days?.length) ? (
             <div className="gh__map gh__skel gh__skel--map" aria-hidden="true" />
           ) : data.days?.length ? (
             <Heatmap days={data.days} total={data.contributions ?? data.days.reduce((s, d) => s + d.count, 0)} />
           ) : (
             <p className="gh__note">Contribution graph unavailable right now.</p>
           )}
-          {status === 'loading' && <span className="sr-only">Loading GitHub activity…</span>}
+          {(status === 'loading' || data?.waiting) && <span className="sr-only">Loading GitHub activity…</span>}
         </>
       )}
     </section>

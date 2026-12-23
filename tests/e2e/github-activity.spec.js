@@ -83,3 +83,31 @@ test('when the API is rate-limited, the browser fetches the numbers from GitHub 
   await expect(stats.filter({ hasText: 'Followers' })).toContainText('9');
   await expect(box(page).locator('rect.gh__day')).toHaveCount(days.length);
 });
+
+test('while the API wakes up, the numbers show first and the graph follows', async ({ page }) => {
+  const ok = (body) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/github-activity', async (r) => {
+    await new Promise((resolve) => setTimeout(resolve, 25_000)); // a sleeping Render instance
+    await r.fulfill(ok({ success: true, data: githubActivity }));
+  });
+  await page.route('https://api.github.com/users/*/repos*', (r) => r.fulfill(ok([{ stargazers_count: 2 }])));
+  await page.route(/api\.github\.com\/users\/[^/]+$/, (r) =>
+    r.fulfill(ok({ login: githubActivity.login, name: 'Aditya', avatar_url: '/logo-mark.svg', html_url: githubActivity.profileUrl, public_repos: 36, followers: 1 }))
+  );
+  await openHome(page);
+  await box(page).scrollIntoViewIfNeeded();
+  const stats = box(page).locator('.gh__stat');
+  await expect(stats.filter({ hasText: 'Repositories' })).toContainText('36', { timeout: 15_000 });
+  await expect(box(page).locator('rect.gh__day')).toHaveCount(0);
+  await expect(box(page).getByText('Contribution graph unavailable')).toHaveCount(0);
+  await expect(box(page).locator('rect.gh__day')).toHaveCount(githubActivity.days.length, { timeout: 30_000 });
+  await expect(stats.filter({ hasText: 'Contributions' })).toContainText(String(githubActivity.contributions));
+});
+
+test('no GitHub data is kept in browser storage', async ({ page }) => {
+  await openHome(page);
+  await box(page).scrollIntoViewIfNeeded();
+  await expect(box(page).locator('rect.gh__day').first()).toBeAttached();
+  const keys = await page.evaluate(() => [...Object.keys(sessionStorage), ...Object.keys(localStorage)]);
+  expect(keys.filter((k) => k.startsWith('portfolio:github'))).toEqual([]);
+});

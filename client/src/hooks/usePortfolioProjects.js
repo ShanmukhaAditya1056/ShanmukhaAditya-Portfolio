@@ -5,9 +5,9 @@ import { mergeProjects, isPortfolioRepo } from '../lib/githubProjects.js';
 import { attachReadmeSummaries } from '../../../shared/readmeSummary.mjs';
 import useProjects from './useProjects.js';
 
-const CACHE_KEY = 'portfolio:github-repos:v3';
-// Short cache in production (GitHub allows 60 unauthenticated calls/hour per IP); none in dev,
-// so a topic added on GitHub shows up on the next reload of localhost.
+// Short in-memory cache in production (GitHub allows 60 unauthenticated calls/hour per IP); none in dev,
+// so a topic added on GitHub shows up on the next reload of localhost. Not in sessionStorage, so the repository
+// list never sits in the browser's storage.
 const CACHE_TTL_MS = import.meta.env.DEV ? 0 : 5 * 60 * 1000;
 const GITHUB_API = 'https://api.github.com';
 
@@ -24,26 +24,18 @@ export function githubUsername() {
   return match ? match[1] : 'ShanmukhaAditya1056';
 }
 
-function readCache() {
-  if (!CACHE_TTL_MS) return null;
-  try {
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const { at, repos } = JSON.parse(raw);
-    if (!Array.isArray(repos) || Date.now() - at > CACHE_TTL_MS) return null;
-    return repos;
-  } catch {
-    return null;
-  }
-}
+let memo = { at: 0, repos: null };
 
-function writeCache(repos) {
-  if (!CACHE_TTL_MS) return;
-  try {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), repos }));
-  } catch {
-    /* storage unavailable (private mode / quota) — just refetch next time */
-  }
+const readCache = () => (CACHE_TTL_MS && memo.repos && Date.now() - memo.at < CACHE_TTL_MS ? memo.repos : null);
+const writeCache = (repos) => {
+  if (CACHE_TTL_MS) memo = { at: Date.now(), repos };
+};
+
+// Remove the copies older versions of the site left in sessionStorage.
+try {
+  for (const key of ['portfolio:github-repos:v3', 'portfolio:github-repos:v2', 'portfolio:github-repos']) sessionStorage.removeItem(key);
+} catch {
+  /* storage blocked: nothing to remove */
 }
 
 /** 1st choice: our own API (server-side cache, shared quota). Throws on 404 / network / proxy errors. */

@@ -2,27 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import api from '../lib/api.js';
 import { githubUsername } from './usePortfolioProjects.js';
 
-const CACHE_KEY = 'portfolio:github-activity:v1';
-// The API caches for an hour; the tab keeps its copy for 10 minutes. No cache in dev.
+// The API caches for an hour; this tab keeps its copy in memory for 10 minutes (no cache in dev). Kept out of
+// sessionStorage on purpose, so GitHub data never sits in the browser's storage.
 const CACHE_TTL_MS = import.meta.env.DEV ? 0 : 10 * 60 * 1000;
+let memo = { at: 0, data: null };
 
-function readCache() {
-  if (!CACHE_TTL_MS) return null;
-  try {
-    const { at, data } = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null') || {};
-    return data && Date.now() - at < CACHE_TTL_MS ? data : null;
-  } catch {
-    return null;
-  }
-}
+const readCache = () => (CACHE_TTL_MS && memo.data && Date.now() - memo.at < CACHE_TTL_MS ? memo.data : null);
+const writeCache = (data) => {
+  if (CACHE_TTL_MS) memo = { at: Date.now(), data };
+};
 
-function writeCache(data) {
-  if (!CACHE_TTL_MS) return;
-  try {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
-  } catch {
-    /* storage unavailable: refetch next time */
-  }
+// Remove the copy older versions of the site left in sessionStorage.
+try {
+  sessionStorage.removeItem('portfolio:github-activity:v1');
+} catch {
+  /* storage blocked: nothing to remove */
 }
 
 const GITHUB_API = 'https://api.github.com';
@@ -47,24 +41,53 @@ async function statsFromGitHub(user, signal) {
   };
 }
 
-/** Our API first (shared cache, token server-side); whatever it could not get, from GitHub directly. */
-async function loadActivity(signal) {
-  let data = null;
+// Render's free tier sleeps when idle and takes up to a minute to wake: wait that long for our API, but show the
+// numbers from GitHub after a few seconds so the box is not empty meanwhile.
+const API_TIMEOUT_MS = 90_000;
+const SHOW_STATS_AFTER_MS = 8_000;
+const WAITING = Symbol('waiting');
+const isAbort = (err) => err?.name === 'AbortError';
+
+/** Our API's data, or null if it failed. */
+async function fromApi(signal) {
   try {
-    const res = await api.get('/api/github-activity', { signal, timeout: 15000 });
-    if (res.data?.success && res.data.data) data = res.data.data;
+    const res = await api.get('/api/github-activity', { signal, timeout: API_TIMEOUT_MS });
+    return res.data?.success && res.data.data ? res.data.data : null;
   } catch (err) {
-    if (err?.name === 'AbortError') throw err;
-  }
-  if (data && !data.partial) return data;
-  const stats = await statsFromGitHub(data?.login || githubUsername(), signal).catch((err) => {
-    if (err?.name === 'AbortError') throw err;
+    if (isAbort(err) || signal.aborted) throw err;
     return null;
-  });
-  if (!data && !stats) throw new Error('GitHub activity unavailable');
-  const merged = { contributions: null, days: null, ...data };
+  }
+}
+
+/** Server data with any gaps filled from the browser's own GitHub call. */
+function merge(server, stats) {
+  if (!server && !stats) return null;
+  const merged = { contributions: null, days: null, ...server };
   for (const [k, v] of Object.entries(stats || {})) if (merged[k] == null) merged[k] = v;
   return { ...merged, partial: ['repos', 'followers', 'stars', 'days'].some((k) => merged[k] == null) };
+}
+
+/**
+ * Our API first (shared cache, token server-side); whatever it could not get, from GitHub directly.
+ * `publish(data, waiting)` may be called twice: numbers first while the server wakes, then everything.
+ */
+async function loadActivity(signal, publish) {
+  const apiCall = fromApi(signal);
+  const first = await Promise.race([apiCall, new Promise((r) => setTimeout(() => r(WAITING), SHOW_STATS_AFTER_MS))]);
+  if (first && first !== WAITING && !first.partial) return publish(first, false);
+
+  const stats = await statsFromGitHub(first?.login || githubUsername(), signal).catch((err) => {
+    if (isAbort(err)) throw err;
+    return null;
+  });
+  let server = first;
+  if (first === WAITING) {
+    if (stats) publish(merge(null, stats), true);
+    server = await apiCall;
+  }
+  const data = merge(server, stats);
+  if (!data) throw new Error('GitHub activity unavailable');
+  return publish(data, false);
 }
 
 /**
@@ -93,14 +116,14 @@ export default function useGithubActivity() {
   useEffect(() => {
     if (!near || state.status === 'ready') return undefined;
     const controller = new AbortController();
-    loadActivity(controller.signal)
-      .then((data) => {
-        if (!data.partial) writeCache(data); // a partial copy is not kept, so the next visit tries again
-        setState({ status: 'ready', data });
-      })
-      .catch((err) => {
-        if (err?.name !== 'AbortError') setState({ status: 'error', data: null });
-      });
+    const publish = (data, waiting) => {
+      if (controller.signal.aborted) return;
+      if (!data.partial) writeCache(data); // a partial copy is not kept, so the next visit tries again
+      setState({ status: 'ready', data: { ...data, waiting } });
+    };
+    loadActivity(controller.signal, publish).catch((err) => {
+      if (!isAbort(err) && !controller.signal.aborted) setState({ status: 'error', data: null });
+    });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [near, attempt]);

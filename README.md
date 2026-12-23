@@ -82,6 +82,10 @@ stored and the visitor gets a success response; the failure is logged as `[mail]
 **GitHub activity box** (under Projects): `/api/github-activity` fetches profile numbers and the contribution
 calendar server-side and caches them for an hour. Set `GITHUB_TOKEN` (any token, no scopes) on the server to read
 the calendar from GitHub's GraphQL API; without it the public contributions page is parsed instead.
+Use a fine-grained token with read-only access to public repositories and an expiry date, and keep it in
+Render's environment only. Nothing secret reaches the browser: `tests/unit/secrets.test.js` fails if code under
+`client/src` reads a server secret or a secret-looking `VITE_` variable. GitHub data is cached in memory only,
+not in session or local storage.
 
 **Share, install, analytics:** the share card's QR code (`client/public/share-qr.svg`) and the install icons are
 drawn by `node scripts/share-qr.mjs` from `SHARE_URL` in `client/src/lib/share.js`; rerun it if the domain changes.

@@ -38,6 +38,7 @@ test.describe('share on a computer', () => {
     await page.locator('footer').getByRole('button', { name: 'Share this portfolio' }).click();
     await expect(page.getByRole('dialog', { name: 'Share this portfolio' })).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Share this portfolio' })).toHaveCount(0);
     await page.keyboard.press('Control+k');
     const search = page.getByRole('combobox', { name: 'Search commands' });
     await expect(search).toBeFocused();
