@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../lib/api.js';
+import { githubUsername } from './usePortfolioProjects.js';
 
 const CACHE_KEY = 'portfolio:github-activity:v1';
 // The API caches for an hour; the tab keeps its copy for 10 minutes. No cache in dev.
@@ -22,6 +23,48 @@ function writeCache(data) {
   } catch {
     /* storage unavailable: refetch next time */
   }
+}
+
+const GITHUB_API = 'https://api.github.com';
+
+/** Profile numbers straight from GitHub on the visitor's own quota, for when the server could not get them. */
+async function statsFromGitHub(user, signal) {
+  const get = async (path) => {
+    const res = await fetch(`${GITHUB_API}${path}`, { signal, headers: { Accept: 'application/vnd.github+json' } });
+    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+    return res.json();
+  };
+  const u = encodeURIComponent(user);
+  const [profile, repos] = await Promise.all([get(`/users/${u}`), get(`/users/${u}/repos?type=owner&per_page=100`)]);
+  return {
+    login: profile.login,
+    name: profile.name?.trim() || profile.login,
+    avatarUrl: profile.avatar_url,
+    profileUrl: profile.html_url,
+    repos: profile.public_repos,
+    followers: profile.followers,
+    stars: Array.isArray(repos) ? repos.reduce((s, r) => s + (r.stargazers_count || 0), 0) : null,
+  };
+}
+
+/** Our API first (shared cache, token server-side); whatever it could not get, from GitHub directly. */
+async function loadActivity(signal) {
+  let data = null;
+  try {
+    const res = await api.get('/api/github-activity', { signal, timeout: 15000 });
+    if (res.data?.success && res.data.data) data = res.data.data;
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+  }
+  if (data && !data.partial) return data;
+  const stats = await statsFromGitHub(data?.login || githubUsername(), signal).catch((err) => {
+    if (err?.name === 'AbortError') throw err;
+    return null;
+  });
+  if (!data && !stats) throw new Error('GitHub activity unavailable');
+  const merged = { contributions: null, days: null, ...data };
+  for (const [k, v] of Object.entries(stats || {})) if (merged[k] == null) merged[k] = v;
+  return { ...merged, partial: ['repos', 'followers', 'stars', 'days'].some((k) => merged[k] == null) };
 }
 
 /**
@@ -50,12 +93,10 @@ export default function useGithubActivity() {
   useEffect(() => {
     if (!near || state.status === 'ready') return undefined;
     const controller = new AbortController();
-    api
-      .get('/api/github-activity', { signal: controller.signal, timeout: 15000 })
-      .then(({ data }) => {
-        if (!data?.success || !data.data) throw new Error('unexpected payload');
-        writeCache(data.data);
-        setState({ status: 'ready', data: data.data });
+    loadActivity(controller.signal)
+      .then((data) => {
+        if (!data.partial) writeCache(data); // a partial copy is not kept, so the next visit tries again
+        setState({ status: 'ready', data });
       })
       .catch((err) => {
         if (err?.name !== 'AbortError') setState({ status: 'error', data: null });

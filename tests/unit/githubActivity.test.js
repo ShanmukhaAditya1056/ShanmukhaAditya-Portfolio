@@ -107,7 +107,7 @@ describe('GET /api/github-activity', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('public, max-age=600');
     const { data } = await res.json();
-    expect(data).toMatchObject({ login: 'ShanmukhaAditya1056', name: 'Aditya', repos: 36, followers: 1, stars: 2, contributions: 1332 });
+    expect(data).toMatchObject({ login: 'ShanmukhaAditya1056', name: 'Aditya', repos: 36, followers: 1, stars: 2, contributions: 1332, partial: false });
     expect(data.days).toHaveLength(2);
     expect(calls.some((c) => c.url.endsWith('/graphql'))).toBe(false);
     expect(calls.every((c) => !c.init?.headers?.Authorization)).toBe(true);
@@ -132,7 +132,7 @@ describe('GET /api/github-activity', () => {
   it('still sends the numbers when the calendar is unavailable', async () => {
     mockGitHub({ page: () => html('nope', 503) });
     const { data } = await (await realFetch(await start())).json();
-    expect(data).toMatchObject({ repos: 36, stars: 2, contributions: null, days: null });
+    expect(data).toMatchObject({ repos: 36, stars: 2, contributions: null, days: null, partial: true });
   });
 
   it('serves repeat requests from the cache', async () => {
@@ -162,8 +162,17 @@ describe('GET /api/github-activity', () => {
     expect((await res.json()).data.repos).toBe(36);
   });
 
+  it('sends the calendar alone when the API is rate-limited', async () => {
+    mockGitHub({ user: () => json({ message: 'rate limited' }, 403), repos: () => json({ message: 'rate limited' }, 403) });
+    const res = await realFetch(await start());
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    expect(data).toMatchObject({ login: 'ShanmukhaAditya1056', repos: null, followers: null, stars: null, contributions: 1332, partial: true });
+    expect(data.days).toHaveLength(2);
+  });
+
   it('answers 502 when GitHub fails and nothing is cached', async () => {
-    mockGitHub({ user: () => json({ message: 'rate limited' }, 403) });
+    mockGitHub({ user: () => json({ message: 'rate limited' }, 403), page: () => html('nope', 503) });
     const res = await realFetch(await start());
     expect(res.status).toBe(502);
     expect((await res.json()).success).toBe(false);

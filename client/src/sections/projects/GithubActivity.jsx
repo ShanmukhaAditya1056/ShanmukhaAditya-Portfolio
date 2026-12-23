@@ -147,7 +147,7 @@ export default function GithubActivity() {
   return (
     <section ref={ref} className="gh" aria-labelledby="gh-title" aria-busy={status === 'loading'}>
       <header className="gh__head">
-        {data ? (
+        {data?.avatarUrl ? (
           <img src={data.avatarUrl} alt="" width="44" height="44" loading="lazy" className="gh__avatar" />
         ) : (
           <span className="gh__avatar gh__skel" aria-hidden="true" />

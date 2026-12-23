@@ -39,6 +39,7 @@ test('the box does not widen the page on small screens', async ({ page }) => {
 
 test('a failed load shows an error with a working retry', async ({ page }) => {
   let fail = true;
+  await page.route('https://api.github.com/**', (r) => (fail ? r.abort() : r.fallback()));
   await page.route('**/api/github-activity', (r) =>
     fail ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: githubActivity }) })
   );
@@ -58,4 +59,27 @@ test('the numbers stay when only the calendar is missing', async ({ page }) => {
   await box(page).scrollIntoViewIfNeeded();
   await expect(box(page).getByText('Contribution graph unavailable right now.')).toBeVisible();
   await expect(box(page).locator('.gh__stat').first()).toContainText('36');
+});
+
+test('when the API is rate-limited, the browser fetches the numbers from GitHub itself', async ({ page }) => {
+  const { days, contributions, login, profileUrl } = githubActivity;
+  await page.route('**/api/github-activity', (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: { login, profileUrl, avatarUrl: null, repos: null, followers: null, stars: null, contributions, days, partial: true } }),
+    })
+  );
+  const ok = (body) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('https://api.github.com/users/*/repos*', (r) => r.fulfill(ok([{ stargazers_count: 4 }, { stargazers_count: 3 }])));
+  await page.route(/api\.github\.com\/users\/[^/]+$/, (r) =>
+    r.fulfill(ok({ login, name: 'Aditya', avatar_url: '/logo-mark.svg', html_url: profileUrl, public_repos: 41, followers: 9 }))
+  );
+  await openHome(page);
+  await box(page).scrollIntoViewIfNeeded();
+  const stats = box(page).locator('.gh__stat');
+  await expect(stats.filter({ hasText: 'Repositories' })).toContainText('41');
+  await expect(stats.filter({ hasText: 'Stars' })).toContainText('7');
+  await expect(stats.filter({ hasText: 'Followers' })).toContainText('9');
+  await expect(box(page).locator('rect.gh__day')).toHaveCount(days.length);
 });

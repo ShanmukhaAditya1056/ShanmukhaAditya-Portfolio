@@ -13,6 +13,7 @@ import { Router } from 'express';
 // 1 hour in production; off in development so changes on GitHub show on the next reload.
 const CACHE_MS = process.env.NODE_ENV === 'production' ? 60 * 60 * 1000 : 0;
 const TIMEOUT_MS = 8000;
+const PARTIAL_RETRY_MS = 10 * 60 * 1000;
 const MAX_REPO_PAGES = 5;
 const GITHUB_USER =
   (process.env.OWNER_GITHUB || 'https://github.com/ShanmukhaAditya1056').match(/github\.com\/([^/?#]+)/i)?.[1] ||
@@ -111,25 +112,34 @@ async function fetchStars(user) {
   return stars;
 }
 
+/**
+ * Everything that could be fetched. The profile numbers come from api.github.com, which shared hosts (Render's free
+ * tier) often hit the unauthenticated 60/hour limit on; the calendar comes from github.com, which is not under that
+ * limit. So one can fail without the other: the missing part is null (`partial: true`) and the browser fills in the
+ * numbers itself (client/src/hooks/useGithubActivity.js). Throws only when both fail.
+ */
 export async function fetchActivity(user = GITHUB_USER) {
+  const warn = (what) => (err) => {
+    console.warn(`[github-activity] ${what} unavailable:`, err.message);
+    return null;
+  };
   const [profile, stars, calendar] = await Promise.all([
-    getJson(`https://api.github.com/users/${encodeURIComponent(user)}`),
-    fetchStars(user),
-    fetchCalendar(user).catch((err) => {
-      console.warn('[github-activity] calendar unavailable:', err.message);
-      return null;
-    }),
+    getJson(`https://api.github.com/users/${encodeURIComponent(user)}`).catch(warn('profile')),
+    fetchStars(user).catch(warn('stars')),
+    fetchCalendar(user).catch(warn('calendar')),
   ]);
+  if (!profile && !calendar) throw new Error('profile and calendar both unavailable');
   return {
-    login: profile.login,
-    name: profile.name?.trim() || profile.login,
-    avatarUrl: profile.avatar_url,
-    profileUrl: profile.html_url,
-    repos: profile.public_repos,
-    followers: profile.followers,
+    login: profile?.login ?? user,
+    name: profile?.name?.trim() || profile?.login || user,
+    avatarUrl: profile?.avatar_url ?? null,
+    profileUrl: profile?.html_url ?? `https://github.com/${user}`,
+    repos: profile?.public_repos ?? null,
+    followers: profile?.followers ?? null,
     stars,
     contributions: calendar?.contributions ?? null,
     days: calendar?.days ?? null,
+    partial: !profile || stars === null || !calendar,
     fetchedAt: new Date().toISOString(),
   };
 }
@@ -147,7 +157,15 @@ router.get('/', async (req, res) => {
       inflight ??= fetchActivity().finally(() => {
         inflight = null;
       });
-      cache = { at: Date.now(), data: await inflight };
+      const data = { ...(await inflight) };
+      // anything this round could not get comes from the last copy that had it
+      if (data.partial && cache.data) {
+        for (const k of ['avatarUrl', 'repos', 'followers', 'stars', 'contributions', 'days']) data[k] ??= cache.data[k];
+        if (data.name === data.login) data.name = cache.data.name;
+        data.partial = ['repos', 'followers', 'stars', 'days'].some((k) => data[k] == null);
+      }
+      // a partial result is kept for 10 minutes, not the full hour, so the missing part is retried sooner
+      cache = { at: Date.now() - (data.partial ? Math.max(0, CACHE_MS - PARTIAL_RETRY_MS) : 0), data };
     } catch (err) {
       console.warn('[github-activity] fetch failed:', err.message);
       if (!cache.data) return res.status(502).json({ success: false, message: 'GitHub unavailable.' });
