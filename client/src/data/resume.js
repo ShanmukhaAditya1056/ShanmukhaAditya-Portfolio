@@ -1,6 +1,6 @@
 /**
  * On-site résumé (components/resume/ResumeViewer.jsx). Same content as public/resume.pdf, so when the CV
- * changes update both. Contact is email + LinkedIn only: no phone number or address on the site.
+ * changes update both. Contact is email + LinkedIn only here; the PDF also carries a phone number.
  * `tags` are the skill-filter chips each line evidences; `track` orders experience and skill groups for the Full-stack / Security view.
  */
 export const SKILL_CHIPS = [
@@ -18,33 +18,40 @@ export const SKILL_CHIPS = [
   'Wireshark',
   'Git',
   'Postman',
-  'UI/UX',
+  'Docker',
+  'Testing',
 ];
 /** Chips that lead in the Security view. */
 export const SECURITY_CHIPS = ['Network security', 'Security audits', 'Wireshark', 'JWT', 'RBAC'];
 
 export const resume = {
-  name: 'Shanmukha Aditya M',
+  name: 'Shanmukha Aditya Madala',
   summary:
-    'Results-driven Full-Stack Software Developer specializing in the MERN stack (MongoDB, Express.js, React, Node.js) to build scalable, production-ready web applications. Proficient in architecting fortified RESTful APIs with JWT authentication and RBAC, optimizing database queries for high-performance data retrieval, and ensuring code reliability through rigorous Postman testing and Git-based version control.',
+    'Computer Science (Cybersecurity) student graduating in May 2027, with three internships in full-stack (MERN) development and network security. Builds tested REST APIs and React applications secured with JWT and RBAC.',
   skills: [
     {
-      group: 'Languages',
+      group: 'Programming Languages',
       track: 'fs',
       items: [
         { label: 'JavaScript (ES6+)' },
-        { label: 'TypeScript' },
         { label: 'Java' },
         { label: 'Python' },
+        { label: 'SQL', tag: 'SQL' },
         { label: 'HTML5' },
         { label: 'CSS3' },
-        { label: 'SQL', tag: 'SQL' },
       ],
     },
     {
       group: 'Frontend',
       track: 'fs',
-      items: [{ label: 'React.js', tag: 'React' }, { label: 'Bootstrap' }, { label: 'Material UI' }, { label: 'Axios', tag: 'Axios' }],
+      items: [
+        { label: 'React.js', tag: 'React' },
+        { label: 'Tailwind CSS' },
+        { label: 'Material UI' },
+        { label: 'Bootstrap' },
+        { label: 'Axios', tag: 'Axios' },
+        { label: 'Vite' },
+      ],
     },
     {
       group: 'Backend',
@@ -52,51 +59,36 @@ export const resume = {
       items: [
         { label: 'Node.js', tag: 'Node.js' },
         { label: 'Express.js', tag: 'Express' },
-        { label: 'REST API Development', tag: 'REST APIs' },
+        { label: 'REST APIs', tag: 'REST APIs' },
+        { label: 'FastAPI' },
+        { label: 'Socket.IO' },
       ],
     },
     {
-      group: 'Auth / Security',
-      track: 'sec',
-      items: [
-        { label: 'JWT Authentication', tag: 'JWT' },
-        { label: 'Role-Based Access Control (RBAC)', tag: 'RBAC' },
-        { label: 'Session Management' },
-      ],
-    },
-    {
-      group: 'Database',
+      group: 'Databases',
       track: 'fs',
+      items: [{ label: 'MongoDB', tag: 'MongoDB' }, { label: 'Oracle SQL', tag: 'SQL' }, { label: 'Neo4j' }, { label: 'Firebase' }],
+    },
+    {
+      group: 'Security',
+      track: 'sec',
       items: [
-        { label: 'MongoDB (CRUD operations, indexing strategy)', tag: 'MongoDB' },
-        { label: 'SQL (Oracle DB)', tag: 'SQL' },
-        { label: 'PostgreSQL', tag: 'SQL' },
+        { label: 'JWT', tag: 'JWT' },
+        { label: 'RBAC', tag: 'RBAC' },
+        { label: 'Session Management' },
+        { label: 'Vulnerability Assessment', tag: 'Security audits' },
+        { label: 'Firewall Configuration', tag: 'Network security' },
+        { label: 'Nmap', tag: 'Network security' },
+        { label: 'Wireshark', tag: 'Wireshark' },
       ],
     },
     {
-      group: 'Tools & Practices',
-      track: 'sec',
-      items: [{ label: 'Git/GitHub', tag: 'Git' }, { label: 'Postman', tag: 'Postman' }, { label: 'Wireshark', tag: 'Wireshark' }],
+      group: 'Tools and Testing',
+      track: 'fs',
+      items: [{ label: 'Git', tag: 'Git' }, { label: 'Docker', tag: 'Docker' }, { label: 'Postman', tag: 'Postman' }, { label: 'Vitest', tag: 'Testing' }],
     },
   ],
   experience: [
-    {
-      org: 'Srinidhi Innovative and Infosoft Pvt Ltd',
-      place: 'Bengaluru, India',
-      role: 'Full-Stack Web Development Intern',
-      dates: '08/2025 – 11/2025',
-      track: 'fs',
-      bullets: [
-        {
-          text: 'Built a MERN-stack application by designing RESTful APIs for efficient CRUD operations; implemented server-side validation of request data.',
-          tags: ['React', 'Node.js', 'Express', 'MongoDB', 'REST APIs'],
-        },
-        {
-          text: 'Architected an Axios HTTP client with automated JWT interceptors and silent token-refresh logic, keeping sessions alive without repeated sign-ins.',
-          tags: ['Axios', 'JWT'],
-        },
-      ],
-    },
     {
       org: 'CareCs',
       place: 'Hyderabad, India',
@@ -105,28 +97,49 @@ export const resume = {
       track: 'sec',
       bullets: [
         {
-          text: 'Monitored real-time network traffic and managed firewall configurations, helping keep enterprise endpoints secure.',
-          tags: ['Network security'],
+          text: 'Monitored network traffic and analyzed packet captures in Wireshark to help secure enterprise endpoints.',
+          tags: ['Network security', 'Wireshark'],
         },
         {
-          text: 'Conducted security audits and vulnerability assessments, identifying and remediating risks to reduce the attack surface.',
-          tags: ['Security audits'],
+          text: 'Audited systems for vulnerabilities, remediated risks and tightened firewall rules.',
+          tags: ['Security audits', 'Network security'],
+        },
+      ],
+    },
+    {
+      org: 'Srinidhi Innovative and Infosoft Pvt Ltd',
+      place: 'Bengaluru, India',
+      role: 'Full-Stack Web Development Intern',
+      dates: '08/2025 – 11/2025',
+      track: 'fs',
+      bullets: [
+        {
+          text: 'Built a MERN-stack application, designing its REST APIs for CRUD operations with server-side request validation.',
+          tags: ['React', 'Node.js', 'Express', 'MongoDB', 'REST APIs'],
+        },
+        {
+          text: 'Engineered an Axios client with JWT interceptors and silent token refresh, avoiding repeated sign-ins.',
+          tags: ['Axios', 'JWT'],
+        },
+        {
+          text: 'Optimized MongoDB queries and Express middleware, and enforced role-based access with JWT and RBAC.',
+          tags: ['MongoDB', 'Express', 'JWT', 'RBAC'],
         },
       ],
     },
     {
       org: 'Elevate Labs',
       place: 'Remote',
-      role: 'Cyber Security Intern',
+      role: 'Cybersecurity Intern',
       dates: '05/2025 – 06/2025',
       track: 'sec',
       bullets: [
         {
-          text: 'Ran Nmap scans and Wireshark captures to map open ports and spot suspicious traffic.',
+          text: 'Mapped open ports with Nmap, traced suspicious traffic in Wireshark and wrote firewall rules to block unused ports.',
           tags: ['Wireshark', 'Network security'],
         },
         {
-          text: 'Analyzed phishing emails and wrote firewall rules; awarded Best Performer.',
+          text: 'Analyzed phishing emails and earned the Best Performer award.',
           tags: ['Network security'],
         },
       ],
@@ -135,59 +148,69 @@ export const resume = {
   projects: [
     {
       name: 'MuleGraph AI',
-      stack: 'React, TypeScript, Node.js, FastAPI, PostgreSQL, Neo4j, Flutter',
+      dates: '09/2026 – 12/2026',
+      stack: 'React, Node.js, Express.js, FastAPI, PostgreSQL, Neo4j, Redis, Flutter, Docker',
       bullets: [
         {
-          text: 'Built a money-mule investigation platform: web console, Android app and customer reporting portal over an Express API with role-based access.',
+          text: 'Built a money-mule investigation platform with web, Android and customer apps, and access control for 5 staff roles.',
           tags: ['React', 'Node.js', 'Express', 'RBAC', 'REST APIs'],
         },
         {
-          text: 'Scored payments with explainable rules and a Random Forest served by FastAPI, trained and tested on synthetic data only.',
-          tags: ['SQL'],
+          text: 'Engineered a Redis Streams scoring pipeline: 6,001 load-test payments, 0 lost, 534 ms p95 payment-to-alert time.',
+          tags: ['Node.js', 'Testing'],
+        },
+        {
+          text: 'Trained a Random Forest that reached 93.7% precision and 84% recall on 7,000 held-out synthetic accounts.',
+          tags: [],
+        },
+        {
+          text: 'Automated 270 tests across API, web, mobile, load and ML, with GitHub Actions running the suites.',
+          tags: ['Testing'],
         },
       ],
     },
     {
       name: 'DevTrack',
-      stack: 'JavaScript, Vite, Tailwind CSS, Firebase, Node.js, Docker',
+      dates: '10/2026 – 12/2026',
+      stack: 'JavaScript, Vite, Tailwind CSS, Firebase, Node.js, Docker, GitHub Actions',
       bullets: [
         {
-          text: 'Built a software lifecycle workspace linking requirements, sprint tasks, test runs, bugs and releases in a traceability matrix, with four user roles.',
-          tags: ['RBAC', 'Git'],
+          text: 'Built and deployed a platform with 4 user roles that traces requirements to sprint tasks, test runs, bugs and releases.',
+          tags: ['RBAC'],
+        },
+        {
+          text: 'Set up a CI pipeline that runs 14 test suites, then builds the app and its Docker image.',
+          tags: ['Testing', 'Docker', 'Git'],
         },
       ],
     },
     {
-      name: 'Library Management System',
-      dates: '01/2025 – 05/2025',
-      stack: 'React, Node.js, Express, MongoDB, JWT',
+      name: 'Hybrid Cryptographic Framework',
+      dates: '09/2026',
+      stack: 'MERN stack, Socket.IO, Web Crypto API',
       bullets: [
         {
-          text: 'Developed a centralized platform to automate multi-college library operations, streamlining administrative workflows across colleges.',
+          text: 'Developed end-to-end encrypted messaging with AES-256-GCM, RSA-OAEP and RSA-PSS signatures.',
           tags: ['React', 'Node.js', 'Express', 'MongoDB'],
         },
         {
-          text: 'Designed MongoDB schemas with indexes for catalogue, membership and loan queries.',
-          tags: ['MongoDB'],
-        },
-        {
-          text: 'Secured backend endpoints using JWT authentication and RBAC, protecting sensitive user data across all API routes.',
-          tags: ['JWT', 'RBAC', 'REST APIs'],
+          text: 'Added replay detection and an attack simulator covering eavesdropping, tampering and replay.',
+          tags: ['Network security'],
         },
       ],
     },
     {
-      name: 'Portfolio Web Application',
-      dates: '06/2025 – 08/2025',
-      stack: 'React, CSS, JavaScript, Automated Pipelines',
+      name: 'Multi-College Library Management System',
+      dates: '01/2025 – 05/2025',
+      stack: 'MERN stack, JWT',
       bullets: [
         {
-          text: 'Deployed a responsive portfolio website showcasing technical projects.',
-          tags: ['React', 'UI/UX'],
+          text: 'Developed a platform that automates library operations across colleges, with API routes secured by JWT and RBAC.',
+          tags: ['React', 'Node.js', 'Express', 'MongoDB', 'REST APIs', 'JWT', 'RBAC'],
         },
         {
-          text: 'Implemented a contact pipeline that validates visitor messages and emails them through a Node.js API.',
-          tags: [],
+          text: 'Designed indexed database schemas for catalog, membership and loan queries.',
+          tags: ['MongoDB'],
         },
       ],
     },
@@ -201,7 +224,7 @@ export const resume = {
   education: {
     school: 'SIMATS Engineering',
     place: 'Chennai, India',
-    degree: 'B.E. in Computer Science (Cybersecurity)',
+    degree: 'B.E., Computer Science (Cybersecurity) | CGPA: 8.5/10',
     dates: '08/2023 – 05/2027',
   },
 };
