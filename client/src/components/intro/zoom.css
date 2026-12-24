@@ -1,0 +1,12 @@
+/* The intro's canvas (zoom.js) */
+.iz__view {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+/* only the hero shows through the window: don't paint the rest of the tall page while it is being scaled */
+.iz-live #main section:not(#home) {
+  visibility: hidden;
+}

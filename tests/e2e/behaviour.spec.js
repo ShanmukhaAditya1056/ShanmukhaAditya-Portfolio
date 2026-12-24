@@ -4,7 +4,7 @@ test.describe('intro', () => {
   test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem('sa-audience', 'visitor')));
 
   test('plays once per session, can be skipped from the keyboard and replayed', async ({ page, problems }) => {
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'commit' }); // on a slow machine the intro can end before the page's load event
     await expect(page.locator('.intro')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.locator('.intro')).toHaveCount(0);

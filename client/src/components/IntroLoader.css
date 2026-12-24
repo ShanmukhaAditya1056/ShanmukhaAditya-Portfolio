@@ -1,5 +1,5 @@
-/* Intro (IntroLoader.jsx + components/intro/spotlight.js, actor.js). Avatar palette tokens; the spotlight uses the
-   hero card's own fixed yellow for its lit parts, so it reads the same in day and night. */
+/* Intro (IntroLoader.jsx + components/intro/zoom.js). Avatar palette tokens. No background: the page shows through
+   the zoom's window. */
 .intro {
   position: fixed;
   inset: 0;
@@ -7,7 +7,6 @@
   overflow: hidden;
   cursor: pointer;
   color: var(--color-av-ink);
-  background: rgb(var(--rgb-ground));
 }
 .intro.is-leaving {
   cursor: default;
@@ -15,68 +14,6 @@
 .intro__stage {
   position: absolute;
   inset: 0;
-}
-
-/* the hero (intro/actor.js): fixed, placed by his feet with transforms */
-.intro-actor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 2;
-  width: auto;
-  max-width: none;
-  height: var(--actor-h, min(40vh, 360px));
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-  will-change: transform;
-  filter: drop-shadow(4px 8px 6px rgb(0 0 0 / 0.18));
-}
-.intro-actor.is-free {
-  z-index: 10000; /* out on the page, over everything while he jumps into the card */
-}
-
-/* ---------- spotlight ---------- */
-.intro--spotlight {
-  --actor-h: min(46vh, 420px, 70vw);
-  background: none;
-}
-.is__floor {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 100%, #fff4cf, #f7d55f 70%);
-}
-.is__dark {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: #15100c;
-}
-.is__line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 8%;
-  z-index: 4;
-  margin: 0;
-  text-align: center;
-  color: #f7d55f;
-  font: 600 14px/1 'JetBrains Mono', ui-monospace, monospace;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-.is__line span {
-  animation: is-dots 1s steps(2) infinite;
-}
-@keyframes is-dots {
-  50% {
-    opacity: 0;
-  }
-}
-.intro--spotlight .intro__skip {
-  border-color: rgb(247 213 95 / 0.4);
-  background: transparent;
-  color: #f7d55f;
 }
 
 /* ---------- reduced motion: a still title card that fades ---------- */
@@ -97,6 +34,7 @@
   text-transform: uppercase;
 }
 
+/* fixed colours: it sits on his yellow and on the dark code, in day and in night */
 .intro__skip {
   position: absolute;
   right: clamp(16px, 3vw, 32px);
@@ -107,22 +45,23 @@
   gap: 10px;
   min-height: 44px;
   padding: 0 14px 0 18px;
-  border: 1px solid rgb(var(--rgb-ink) / 0.28);
+  border: 1px solid rgb(247 213 95 / 0.4);
   border-radius: 999px;
-  background: var(--color-av-overlay);
-  color: var(--color-av-ink);
+  background: #1e1712;
+  color: #f7d55f;
   font: 600 14px/1 var(--font-sans);
   transition:
     border-color 0.2s,
     background-color 0.2s;
 }
 .intro__skip:hover {
-  border-color: var(--color-av-ink);
-  background: rgb(var(--rgb-ink) / 0.16);
+  border-color: #f7d55f;
+  background: #3a2e25;
 }
 .intro__skip kbd {
   padding: 4px 7px;
   border-radius: 6px;
-  background: var(--color-av-cream);
+  background: #f7d55f;
+  color: #1e1712;
   font: 600 11px/1 var(--font-sans);
 }

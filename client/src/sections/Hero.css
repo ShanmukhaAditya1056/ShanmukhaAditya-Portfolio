@@ -241,17 +241,7 @@ html.paper .hr__btn--red {
 .hr__card.is-hello .hr__hello {
   opacity: 1;
 }
-/* where the intro's hero lands (components/intro/actor.js): his whole cut-out, legs below the card */
-.hr__figure {
-  position: absolute;
-  visibility: hidden;
-  pointer-events: none;
-}
-/* waiting for the intro's hero to jump in */
-.hr__card.is-empty .hr__media {
-  opacity: 0;
-}
-/* he lands: the card bumps (the CSS scale property, apart from GSAP's pop-in transform) */
+/* the intro lands: the card bumps (the CSS scale property, apart from GSAP's pop-in transform) */
 .hr__card.is-hit {
   animation: hr-hit 0.5s ease-out;
 }

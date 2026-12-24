@@ -40,7 +40,7 @@ export const TOOLKIT = [
   { name: 'Babylon.js', cat: '3D', where: '3D project gallery', to: '/gallery' },
   { name: 'WebGL', cat: 'Graphics', where: 'Network sculpture', to: '/playground#exp-card-network' },
   { name: 'PixiJS', cat: 'Graphics', where: 'Library transfer simulator', href: '#projects' },
-  { name: 'GSAP', cat: 'Motion', where: 'Spotlight intro · hero timeline', href: '#home' },
+  { name: 'GSAP', cat: 'Motion', where: 'Infinite zoom intro · hero timeline', href: '#home' },
   { name: 'Motion', cat: 'Motion', where: 'Clearance ID springs', href: '#about' },
   { name: 'Anime.js', cat: 'Motion', where: 'Receipt printer feed', href: '#experience' },
   { name: 'Theatre.js', cat: 'Motion', where: 'Sculpture camera sequence', to: '/playground#exp-card-network' },

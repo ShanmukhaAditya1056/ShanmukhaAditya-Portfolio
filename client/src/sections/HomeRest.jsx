@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
+import { HERO_LANDED_EVENT } from '../lib/heroFigure.js';
 import { SECTIONS_READY_EVENT } from '../hooks/useScrollSpy.js';
 import About from './About.jsx';
 import Skills from './Skills.jsx';
@@ -19,7 +20,7 @@ let staged = false; // only the first home render is staged; coming back from an
 
 /**
  * Everything on the home page below the hero, in its own chunk (App.jsx). On first load the chunk downloads while
- * the intro plays, and the sections mount once it has finished, one per idle slot, so neither the intro nor the
+ * the intro plays, and the sections mount once it has landed on the page, one per idle slot, so neither the intro nor the
  * hero entrance stalls on one long task. When the last one is in: positions are re-measured, the scroll spy
  * picks the sections up, and a /#section deep link is honoured.
  */
@@ -29,9 +30,21 @@ export default function HomeRest() {
 
   useEffect(() => {
     if (go) return undefined;
+    let wait = 0;
     const start = () => setGo(true);
-    window.addEventListener(INTRO_DONE_EVENT, start, { once: true });
-    return () => window.removeEventListener(INTRO_DONE_EVENT, start);
+    // mounting the sections stalls the page for a moment: not while the intro is still zooming into it
+    const onDone = (e) => {
+      if (!e.detail?.heroLanding) return start();
+      window.addEventListener(HERO_LANDED_EVENT, start, { once: true });
+      wait = setTimeout(start, 2500); // in case it never lands
+      return undefined;
+    };
+    window.addEventListener(INTRO_DONE_EVENT, onDone, { once: true });
+    return () => {
+      clearTimeout(wait);
+      window.removeEventListener(INTRO_DONE_EVENT, onDone);
+      window.removeEventListener(HERO_LANDED_EVENT, start);
+    };
   }, [go]);
 
   useEffect(() => {

@@ -130,7 +130,7 @@ function buildCommands() {
       { id: 'case-bookflix', label: 'Open Bookflix Case Study', hint: '/projects/bookflix', keywords: 'books recommendation spring boot java fastapi tf-idf', Icon: Library, run: () => navigate('/projects/bookflix') },
       { id: 'playground', label: 'Open the Playground', hint: 'Creative frontend experiments', keywords: 'lab demos webgl three spline babylon', Icon: Sparkles, run: () => navigate('/playground') },
       { id: 'gallery', label: 'Enter the 3D Gallery', hint: 'Babylon.js project stations', keywords: 'babylon 3d gallery', Icon: Box, run: () => navigate('/gallery') },
-      { id: 'intro', label: 'Replay the Signature Intro', keywords: 'intro loader signature animation', Icon: PenLine, run: () => window.dispatchEvent(new CustomEvent(OPEN_INTRO_EVENT)) },
+      { id: 'intro', label: 'Replay the Intro', keywords: 'intro loader zoom animation', Icon: PenLine, run: () => window.dispatchEvent(new CustomEvent(OPEN_INTRO_EVENT)) },
     ],
   });
 

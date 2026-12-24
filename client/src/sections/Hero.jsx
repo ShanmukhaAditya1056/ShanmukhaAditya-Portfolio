@@ -5,7 +5,7 @@ import { INTRO_DONE_EVENT } from '../components/IntroLoader.jsx';
 import { profile } from '../data/profile.js';
 import { candidate } from '../data/brief.js';
 import { onResumeLinkClick } from '../lib/resume.js';
-import { HERO_CUT, HERO_GAZE, HERO_HELLO, HERO_IRISES, HERO_LANDED_EVENT, HERO_REST, HERO_VIEW, HERO_WHITES } from '../lib/heroFigure.js';
+import { HERO_GAZE, HERO_HELLO, HERO_IRISES, HERO_LANDED_EVENT, HERO_REST, HERO_VIEW, HERO_WHITES } from '../lib/heroFigure.js';
 import './Hero.css';
 
 /** Stack stickers around the hero card (desktop); a wrapped row under it on phones. */
@@ -29,8 +29,7 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
  * Hero: Aditya, waist-up, in a tilted sticker card (from his Intro video, lib/heroFigure.js). He says hi with a
  * namaskara and a speech bubble; then his eyes follow the cursor, or your finger on touch screens. The stack as
  * stickers.
- * Entrance waits for the intro. When the intro's hero is on his way (IntroLoader → intro/actor.js), the card
- * waits empty (.is-empty) until he lands in it (HERO_LANDED_EVENT); then he says hi. A click says hi again.
+ * Entrance waits for the intro; he says hi once it has landed on the page (HERO_LANDED_EVENT). A click says hi again.
  * prefers-reduced-motion: everything is shown in its final state.
  */
 export default function Hero() {
@@ -140,8 +139,7 @@ export default function Hero() {
     const q = gsap.utils.selector(el);
 
     let started = false;
-    let landing = false; // the intro's hero jumps in and says hi himself
-    let empty = 0;
+    let landing = false; // he says hi when the intro lands (HERO_LANDED_EVENT), not on his own
     const ctx = gsap.context(() => {
       // hidden until the entrance plays (set before first paint by useLayoutEffect)
       gsap.set(q('.hr__line > span'), { yPercent: 110 });
@@ -173,7 +171,6 @@ export default function Hero() {
     let frame = 0;
     const onDone = (e) => {
       landing = !!e.detail?.heroLanding;
-      if (landing) empty = setTimeout(() => card.current?.classList.remove('is-empty'), 6000); // never leave the box empty
       frame = requestAnimationFrame(play);
     };
     if (document.querySelector('.intro')) window.addEventListener(INTRO_DONE_EVENT, onDone, { once: true });
@@ -184,7 +181,6 @@ export default function Hero() {
       window.removeEventListener(INTRO_DONE_EVENT, onDone);
       cancelAnimationFrame(frame);
       clearTimeout(fallback);
-      clearTimeout(empty);
       ctx.revert();
     };
   }, []);
@@ -262,8 +258,6 @@ export default function Hero() {
                 onEnded={helloDone}
               />
             </span>
-            {/* where the intro's hero lands (intro/actor.js measures it): his whole cut-out, legs below the card */}
-            <span className="hr__figure" style={place(HERO_CUT)} />
           </button>
           <p key={greeting} className={`hr__bubble${greeting ? ' is-on' : ''}`} aria-hidden="true">
             Hi, I'm Aditya!
