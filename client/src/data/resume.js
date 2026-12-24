@@ -1,6 +1,7 @@
 /**
  * On-site résumé (components/resume/ResumeViewer.jsx). Same content as public/resume.pdf, so when the CV
- * changes update both. Contact is email + LinkedIn only here; the PDF also carries a phone number.
+ * changes update both. The email and profile links come from data/profile.js.
+ * `bold` is the phrase the PDF sets in bold.
  * `tags` are the skill-filter chips each line evidences; `track` orders experience and skill groups for the Full-stack / Security view.
  */
 export const SKILL_CHIPS = [
@@ -26,6 +27,9 @@ export const SECURITY_CHIPS = ['Network security', 'Security audits', 'Wireshark
 
 export const resume = {
   name: 'Shanmukha Aditya Madala',
+  phone: '+91 86887 30655',
+  location: 'Chennai, India',
+  portfolio: 'https://shanmukhaaditya-portfolio.vercel.app',
   summary:
     'Computer Science (Cybersecurity) student graduating in May 2027, with three internships in full-stack (MERN) development and network security. Builds tested REST APIs and React applications secured with JWT and RBAC.',
   skills: [
@@ -140,6 +144,7 @@ export const resume = {
         },
         {
           text: 'Analyzed phishing emails and earned the Best Performer award.',
+          bold: 'Best Performer',
           tags: ['Network security'],
         },
       ],
@@ -148,6 +153,7 @@ export const resume = {
   projects: [
     {
       name: 'MuleGraph AI',
+      link: { label: 'github.com/ShanmukhaAditya1056/mulegraph', href: 'https://github.com/ShanmukhaAditya1056/mulegraph' },
       dates: '09/2026 – 12/2026',
       stack: 'React, Node.js, Express.js, FastAPI, PostgreSQL, Neo4j, Redis, Flutter, Docker',
       bullets: [
@@ -157,20 +163,24 @@ export const resume = {
         },
         {
           text: 'Engineered a Redis Streams scoring pipeline: 6,001 load-test payments, 0 lost, 534 ms p95 payment-to-alert time.',
+          bold: '6,001 load-test payments, 0 lost',
           tags: ['Node.js', 'Testing'],
         },
         {
           text: 'Trained a Random Forest that reached 93.7% precision and 84% recall on 7,000 held-out synthetic accounts.',
+          bold: '93.7% precision',
           tags: [],
         },
         {
           text: 'Automated 270 tests across API, web, mobile, load and ML, with GitHub Actions running the suites.',
+          bold: '270 tests',
           tags: ['Testing'],
         },
       ],
     },
     {
       name: 'DevTrack',
+      link: { label: 'devtrack-ten-chi.vercel.app', href: 'https://devtrack-ten-chi.vercel.app' },
       dates: '10/2026 – 12/2026',
       stack: 'JavaScript, Vite, Tailwind CSS, Firebase, Node.js, Docker, GitHub Actions',
       bullets: [
@@ -180,12 +190,14 @@ export const resume = {
         },
         {
           text: 'Set up a CI pipeline that runs 14 test suites, then builds the app and its Docker image.',
+          bold: '14 test suites',
           tags: ['Testing', 'Docker', 'Git'],
         },
       ],
     },
     {
       name: 'Hybrid Cryptographic Framework',
+      link: { label: 'GitHub', href: 'https://github.com/ShanmukhaAditya1056/Hybrid-Cryptographic-Framework' },
       dates: '09/2026',
       stack: 'MERN stack, Socket.IO, Web Crypto API',
       bullets: [

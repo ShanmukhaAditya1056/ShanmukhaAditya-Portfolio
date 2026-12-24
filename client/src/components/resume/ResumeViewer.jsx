@@ -11,6 +11,21 @@ import './ResumeViewer.css';
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const CREASES = 0.55; // how strongly the paper remembers being crumpled
 
+const bare = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+/** A bullet's text with its `bold` phrase emphasised, as in the PDF. */
+function withBold({ text, bold }) {
+  if (!bold) return text;
+  const [before, after] = text.split(bold);
+  return (
+    <>
+      {before}
+      <b>{bold}</b>
+      {after}
+    </>
+  );
+}
+
 /** The visible part of the sheet, in viewport pixels: where the crumpled paper lands flat. */
 function sheetRect(sheet, scroller) {
   const r = sheet.getBoundingClientRect();
@@ -216,11 +231,22 @@ export default function ResumeViewer({ onClose }) {
           <header className="rs__head">
             <h2>{resume.name}</h2>
             <p className="rs__contact">
-              <a href={`mailto:${email}`}>{email}</a>
+              <span>
+                Phone: <a href={`tel:${resume.phone.replace(/\s/g, '')}`}>{resume.phone}</a>
+              </span>
               <span aria-hidden="true">·</span>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-                {profile.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-              </a>
+              <span>
+                Email: <a href={`mailto:${email}`}>{email}</a>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{resume.location}</span>
+            </p>
+            <p className="rs__contact">
+              {[resume.portfolio, profile.linkedin, profile.github].map((url) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                  {bare(url)}
+                </a>
+              ))}
             </p>
           </header>
 
@@ -233,7 +259,7 @@ export default function ResumeViewer({ onClose }) {
 
           <section className="rs__sec">
             <h3>
-              <span>02</span> Core Skills
+              <span>02</span> Skills
             </h3>
             <dl className="rs__skills">
               {lead(resume.skills).map((g) => (
@@ -270,7 +296,7 @@ export default function ResumeViewer({ onClose }) {
                 <ul>
                   {job.bullets.map((b) => (
                     <li key={b.text} className={mark(b.tags)}>
-                      {b.text}
+                      {withBold(b)}
                     </li>
                   ))}
                 </ul>
@@ -280,14 +306,19 @@ export default function ResumeViewer({ onClose }) {
 
           <section className="rs__sec">
             <h3>
-              <span>04</span> Technical Projects
+              <span>04</span> Projects
             </h3>
             {resume.projects.map((p) => (
               <div key={p.name} className="rs__entry">
                 <div className="rs__entry-h">
                   <div>
-                    <b>{p.name}</b>
-                    <i>Tech Stack: {p.stack}</i>
+                    <b>{p.name}</b>{' '}
+                    {p.link && (
+                      <a className="rs__link" href={p.link.href} target="_blank" rel="noopener noreferrer">
+                        {p.link.label}
+                      </a>
+                    )}
+                    <i>{p.stack}</i>
                   </div>
                   <div className="rs__meta">
                     <span>{p.dates}</span>
@@ -296,7 +327,7 @@ export default function ResumeViewer({ onClose }) {
                 <ul>
                   {p.bullets.map((b) => (
                     <li key={b.text} className={mark(b.tags)}>
-                      {b.text}
+                      {withBold(b)}
                     </li>
                   ))}
                 </ul>
@@ -306,23 +337,7 @@ export default function ResumeViewer({ onClose }) {
 
           <section className="rs__sec">
             <h3>
-              <span>05</span> Certifications &amp; Achievements
-            </h3>
-            <ul className="rs__plain">
-              {resume.certifications.map((c) => (
-                <li key={c.text} className={mark(c.tags)}>
-                  {c.text}
-                </li>
-              ))}
-              <li className={skill ? 'is-dim' : ''}>
-                <b>Languages:</b> {resume.languages}
-              </li>
-            </ul>
-          </section>
-
-          <section className="rs__sec">
-            <h3>
-              <span>06</span> Education
+              <span>05</span> Education
             </h3>
             <div className={`rs__entry ${skill ? 'is-dim' : ''}`}>
               <div className="rs__entry-h">
@@ -336,6 +351,26 @@ export default function ResumeViewer({ onClose }) {
                 </div>
               </div>
             </div>
+          </section>
+
+          <section className="rs__sec">
+            <h3>
+              <span>06</span> Certifications
+            </h3>
+            <ul className="rs__plain">
+              {resume.certifications.map((c) => (
+                <li key={c.text} className={mark(c.tags)}>
+                  {c.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rs__sec">
+            <h3>
+              <span>07</span> Languages
+            </h3>
+            <p className={`rs__summary ${skill ? 'is-dim' : ''}`}>{resume.languages}</p>
           </section>
         </article>
       </div>
