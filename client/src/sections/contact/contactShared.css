@@ -10,7 +10,6 @@
   --yellow: #ffe27a;
   --coral: #f08a6e;
   --gold: #f7d55f;
-  --pen: #24305e;
   position: relative;
   z-index: 1;
   color: var(--ink);

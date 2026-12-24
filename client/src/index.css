@@ -27,28 +27,22 @@ html.paper {
   --color-av-ground-2: rgb(var(--rgb-ground-2));
   --color-av-cream: rgb(var(--rgb-cream));
   --color-av-red: rgb(var(--rgb-red));
-  --color-av-red-text: rgb(var(--rgb-red-text));
   --color-av-ink: rgb(var(--rgb-ink));
   --color-av-overlay: rgb(var(--rgb-ink) / 0.06);
   --color-white: rgb(var(--rgb-ink)); /* Tailwind white/black utilities resolve into the palette too */
   --color-black: rgb(var(--rgb-cream));
 
   /* Older token names, kept so existing classes resolve into the palette */
-  --color-sky: var(--color-av-ink);
   --color-cream: var(--color-av-ink);
   --color-navy: var(--color-av-cream);
   --color-linen: var(--color-av-ink); /* primary button fill */
   --color-linen-hover: var(--color-av-ink);
   --color-ink-text: var(--color-av-cream); /* text on ink buttons */
-  --color-cyan: var(--color-av-ink);
-  --color-card: var(--color-av-overlay);
   --color-ivory: var(--color-av-ink);
   --color-ink: var(--color-av-cream);
   --color-gold: var(--color-av-ink);
   --color-gold-soft: var(--color-av-ink);
-  --color-blossom: var(--color-av-red);
   --color-blossom-soft: var(--color-av-ink);
-  --color-mist: var(--color-av-ink);
 
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 }
@@ -132,18 +126,6 @@ html.lenis {
 }
 .input[aria-invalid="true"] {
   border-color: rgb(var(--rgb-ink));
-}
-
-/* Frosted glass: toggle-group pill */
-.pillnav {
-  background: rgb(var(--rgb-cream) / 0.55);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgb(var(--rgb-ink) / 0.16);
-  box-shadow: 0 10px 30px -12px rgb(var(--rgb-shadow) / 0.28);
-}
-.pillnav {
-  border-radius: 999px;
 }
 
 /* Buttons — all linen. Primary: solid linen; secondary: frosted linen outline. */

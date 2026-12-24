@@ -85,7 +85,6 @@ export const certifications = [
     image: '/certificates/oracle-sql.jpg',
     envelope: { from: 'Oracle University', dept: 'Certification Program', postmark: '14 NOV 2024', monogram: 'O', logo: 'oracle' },
     summary: 'Query optimization, relational schema design, indexing, and ACID transaction control.',
-    competencies: ['SQL', 'Query Optimization', 'Schema Design', 'Indexing', 'ACID Transactions'],
   },
   {
     id: 'fullstack-professional',
@@ -93,7 +92,6 @@ export const certifications = [
     issuer: 'Professional Certificate',
     // no file yet: add `file` and `downloadName` when the certificate is in client/public/certificates/
     summary: 'End-to-end MERN architecture, REST API security, and deployment workflows.',
-    competencies: ['MERN Architecture', 'REST API Security', 'Deployment Workflows', 'CI/CD'],
   },
   {
     id: 'nptel-iot',
@@ -105,6 +103,5 @@ export const certifications = [
     image: '/certificates/nptel-iot.jpg',
     envelope: { from: 'NPTEL · IIT Kharagpur', dept: 'Online Certification', postmark: 'OCT 2025', monogram: 'N', logo: 'nptel' },
     summary: 'Embedded network protocols, sensor telemetry, and edge-to-cloud security architectures.',
-    competencies: ['Embedded Protocols', 'Sensor Telemetry', 'Edge-to-Cloud Security', 'MQTT'],
   },
 ];

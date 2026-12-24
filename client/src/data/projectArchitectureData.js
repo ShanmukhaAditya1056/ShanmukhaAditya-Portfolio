@@ -234,5 +234,3 @@ Similar books:       0.85 * cosine  + 0.10 * genre overlap + 0.05 * popularity`,
     },
   },
 };
-
-export default projectArchitecture;

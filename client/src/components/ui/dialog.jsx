@@ -9,7 +9,6 @@ import { cn } from '../../lib/cn.js';
  * data-state (index.css), which also honour prefers-reduced-motion.
  */
 export const Dialog = DialogPrimitive.Root;
-export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogPortal = DialogPrimitive.Portal;
 
 export const DialogOverlay = forwardRef(function DialogOverlay({ className, ...props }, ref) {

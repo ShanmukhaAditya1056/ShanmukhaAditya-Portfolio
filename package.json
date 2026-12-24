@@ -30,8 +30,5 @@
   },
   "engines": {
     "node": ">=20 <25"
-  },
-  "dependencies": {
-    "nodemon": "^3.1.14"
   }
 }
